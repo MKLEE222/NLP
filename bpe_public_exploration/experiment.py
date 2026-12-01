@@ -1,206 +1,355 @@
-"""Public BPE compute experiment; frozen before held-out evaluation."""
+"""V3: exact reset anchors in the complete pretokenizer, not merge-stage tuning.
+
+For the three pinned regexes, no alternative can cross ASCII alphanumeric
+followed by LF. Whitespace lookahead/end tests before this cut see a
+non-whitespace character before the cut, so truncation does not alter them.
+The right substring starts at LF and there are no left-context assertions.
+Consequently encode_ordinary(x+y)=encode_ordinary(x)+encode_ordinary(y)
+at these cuts. This is specific to the audited patterns and ordinary text.
+A retained cut strictly outside an edit has unchanged adjacent characters.
+All index maintenance, string copying, and complete ID list output are timed.
+No claim of sublinear total update time or novelty is implied.
+"""
 import argparse
+from array import array
+from bisect import bisect_left, bisect_right
 from collections import Counter
-import hashlib
-import pydoc
-import calendar
-import decimal
-import urllib.parse
-import traceback
+import difflib
 import functools
+import hashlib
 import json
+import os
 import pathlib
 import random
 import statistics
-import sysconfig
+import string
+import sys
 import time
-import tiktoken
+import traceback
+import tracemalloc
+import urllib.request
 import regex
+import tiktoken
+
+STRIDE = 1024  # fixed engineering choice; no development or holdout tuning
+ALNUM = frozenset(string.ascii_letters + string.digits)
+REFS = ("deaf509e8fc6e0363bd6f26d52ad42f976ec42f2",
+        "de54cf5be371a6f5e2e9f208c38def5f81d3ef02")
+PAT_HASH = {
+    "r50k_base": "bf51d578af57187876ec1c8a34fb0ee2fb3025c50ce663ac154b633ae39de092",
+    "cl100k_base": "f021c3d976978e62ee64cdad150cc3405c2e3d6e3b40407850bb9e8d9eb65899",
+    "o200k_base": "2d1b8dc11e89af71459b36004f698ab3693f59fd84f63e8ec2b49564ab857420",
+}
+METHODS = ("native_full", "piece_lru", "sparse_anchor_lru",
+           "dense_anchor_lru", "indexed_anchor")
+
+def sha(s):
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()
+
+def cuts(s, stride=STRIDE):
+    result = [0]
+    pos = stride
+    while pos < len(s):
+        i = s.find("\n", pos)
+        if i == -1:
+            break
+        if i > 0 and s[i-1] in ALNUM:
+            result.append(i)
+            pos = i + stride
+        else:
+            pos = i + 1
+    result.append(len(s))
+    return result
+
+def flatten(blocks):
+    out = []
+    for b in blocks:
+        out.extend(b)
+    return out
+
+def replace(s, edit):
+    p, q, x = edit
+    assert 0 <= p <= q <= len(s)
+    return s[:p] + x + s[q:]
+
+class Indexed:
+    def __init__(self, enc, s):
+        self.enc, self.s = enc, s
+        self.c = cuts(s)
+        self.blocks = self.encode_blocks(s, self.c)
+        self.stats = Counter(initial_chars=len(s), initial_blocks=len(self.blocks))
+
+    def encode_blocks(self, s, c):
+        return [self.enc.encode_ordinary(s[a:b]) for a,b in zip(c,c[1:])]
+
+    def output(self):
+        return flatten(self.blocks)
+
+    def edit(self, edit):
+        p,q,x = edit
+        # Strict inequalities retain only cuts whose adjacent characters survive.
+        li = max(0, bisect_left(self.c,p)-1)
+        ri = min(len(self.c)-1,bisect_right(self.c,q))
+        a,b = self.c[li],self.c[ri]
+        delta = len(x)-(q-p)
+        new = replace(self.s, edit)
+        window = new[a:b+delta]
+        local = cuts(window)
+        blocks = self.encode_blocks(window,local)
+        self.c = self.c[:li] + [a+z for z in local] + [z+delta for z in self.c[ri+1:]]
+        self.blocks = self.blocks[:li] + blocks + self.blocks[ri:]
+        self.s = new
+        self.stats.update(edits=1, window_chars=len(window), full_chars=len(new),
+                          replaced_blocks=ri-li, retained_blocks=len(self.blocks)-len(blocks))
+        self.stats["max_window_chars"] = max(self.stats["max_window_chars"],len(window))
+        assert len(self.c)==len(self.blocks)+1 and self.c[-1]==len(new)
+        return self.output()
+
+class Rescan:
+    def __init__(self, enc, s, method):
+        self.enc, self.s, self.method = enc,s,method
+        if method == "piece_lru":
+            self.pat = regex.compile(enc._pat_str)
+            ranks = enc._mergeable_ranks
+            @functools.lru_cache(maxsize=32768)
+            def piece(b):
+                r = ranks.get(b)
+                return (r,) if r is not None else tuple(enc._encode_single_piece(b))
+            self.cached = piece
+        elif method.endswith("anchor_lru"):
+            self.cached = functools.lru_cache(maxsize=4096)(enc.encode_ordinary)
+
+    def output(self):
+        if self.method == "native_full":
+            return self.enc.encode_ordinary(self.s)
+        if self.method == "piece_lru":
+            return flatten(self.cached(m.group().encode("utf-8")) for m in self.pat.finditer(self.s))
+        c = cuts(self.s,1 if self.method == "dense_anchor_lru" else STRIDE)
+        return flatten(self.cached(self.s[a:b]) for a,b in zip(c,c[1:]))
+
+    def edit(self, edit):
+        self.s = replace(self.s,edit)
+        return self.output()
+
+def state(enc, s, method):
+    return Indexed(enc,s) if method=="indexed_anchor" else Rescan(enc,s,method)
+
+def download(ref, path):
+    url = "https://raw.githubusercontent.com/python/cpython/"+ref+"/"+path
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url,timeout=25) as r:
+                return r.read().decode("utf-8")
+        except Exception:
+            if attempt==2:
+                raise
+            time.sleep(1+attempt)
+
+def diff_edits(a,b):
+    aa,bb=a.splitlines(keepends=True),b.splitlines(keepends=True)
+    off=[0]
+    for line in aa:
+        off.append(off[-1]+len(line))
+    edits=[]
+    delta=0
+    for tag,i,j,k,l in difflib.SequenceMatcher(None,aa,bb,autojunk=False).get_opcodes():
+        if tag!="equal":
+            x="".join(bb[k:l])
+            edits.append((off[i]+delta,off[j]+delta,x))
+            delta+=len(x)-(off[j]-off[i])
+    s=a
+    for e in edits:
+        s=replace(s,e)
+    assert s==b
+    return edits
+
+def synthetic(s, seed, n=20):
+    rng=random.Random(seed)
+    initial=s
+    edits=[]
+    for i in range(n):
+        if i%5==0:
+            cs=cuts(s,1)
+            p=rng.choice(cs)
+            q=min(len(s),p+1)
+        else:
+            p=rng.randrange(len(s)+1)
+            q=min(len(s),p+rng.randrange(5))
+        x=rng.choice(["","a","\n","漢字","🙂","  \r\n","'s","123","/"])
+        edit=(p,q,x)
+        edits.append(edit)
+        s=replace(s,edit)
+    return initial,edits
 
 def workloads():
-    root = pathlib.Path(sysconfig.get_path("stdlib"))
-    dev = ["csv.py", "json/decoder.py", "fractions.py"]
-    test = ["asyncio/tasks.py", "re/_parser.py", "pathlib.py", "pydoc.py"]
-    def read(names):
-        return [(root / n).read_text(encoding="utf-8") for n in names if (root / n).is_file()]
-    a, b = read(dev), read(test)
-    assert a and b
-    # Deterministic stress fixtures, not naturally occurring user edits.
-    stress = ["a" * 8192, " " * 8192, "0" * 8192, "ab" * 4096,
-              ("漢字かなカナไทยالعربية🙂 " * 200),
-              ("interoperability_undocumentedIdentifier123 " * 200)]
-    def edits(docs, seed):
-        rng = random.Random(seed)
-        out = []
-        for doc in docs:
-            x = doc[:24000]
-            for j in range(12):
-                out.append(x)
-                p = rng.randrange(len(x)+1)
-                if j % 4 == 0:
-                    x = x[:p] + doc[:2000] + x[p+min(1000,len(x)-p):]
-                else:
-                    x = x[:p] + rng.choice(["a", " ", "漢", "\n"]) + x[p+min(1,len(x)-p):]
-        return out
-    # V2 holdout frozen before any V2 timing. V1 partial outcomes are not reused.
-    fresh = read(["argparse.py", "email/_header_value_parser.py", "urllib/parse.py",
-                  "tokenize.py", "unittest/case.py"])
-    assert len(fresh) == 5
-    docs = [pydoc.render_doc(m, renderer=pydoc.plaintext)
-            for m in (calendar, decimal, urllib.parse)]
-    fresh_stress = ["a"*12289, " "*8193, "01"*4097, "abc"*4097,
-                    ("日本語ไทยالعربية🙂" * 389), ("xyz_undocumentedIdentifier7 " * 301)]
-    return a + edits(a, 712), {"code": fresh, "mixed_edits": edits(fresh, 27183),
-                               "documentation": docs, "stress": fresh_stress}
+    paths={
+        "public_code_diffs":["Lib/ssl.py","Lib/tarfile.py","Lib/zipfile.py",
+                             "Lib/http/client.py","Lib/asyncio/base_events.py"],
+        "public_prose_diffs":["Doc/library/ssl.rst","Doc/library/tarfile.rst",
+                              "Doc/library/zipfile.rst","Doc/library/asyncio-eventloop.rst",
+                              "Doc/library/http.client.rst"],
+    }
+    groups={}
+    manifest={}
+    for group,files in paths.items():
+        groups[group]=[]
+        manifest[group]=[]
+        for path in files:
+            a,b=[download(ref,path) for ref in REFS]
+            e=diff_edits(a,b)
+            manifest[group].append(dict(path=path,old_sha256=sha(a),new_sha256=sha(b),
+                                        initial_chars=len(a),final_chars=len(b),edits=len(e)))
+            if e:
+                groups[group].append((path,a,e))
+        assert len(groups[group])>=2,group
+    fixtures={
+        "ascii_no_anchor":"ab"*4096,
+        "whitespace_no_anchor":" \n"*2048,
+        "mixed_script":("日本語ไทยالعربية🙂 a7\n"*220),
+        "anchor_dense":("alpha7\n  beta2\n x='s'\r\n"*180),
+        "punctuation_lines":("x = 1;\r\n  # comment!\n"*200),
+    }
+    groups["synthetic_stress"]=[]
+    manifest["synthetic_stress"]=[]
+    for i,(name,s) in enumerate(fixtures.items()):
+        a,e=synthetic(s,76129+i,16)
+        groups["synthetic_stress"].append((name,a,e))
+        manifest["synthetic_stress"].append(dict(path=name,old_sha256=sha(a),edits=len(e)))
+    return groups,manifest
 
-def methods(enc, diagnostics=None):
-    pat = regex.compile(enc._pat_str)
-    ranks = enc._mergeable_ranks
-    def native(b):
-        return tuple(enc._encode_single_piece(b))
-    def build(kind, threshold=0, size=0):
-        stats = diagnostics if kind == "repair" else None
-        def note(key, amount=1):
-            if stats is not None:
-                stats[key] += amount
-        @functools.lru_cache(maxsize=32768)
-        def compatible(a, b):
-            return native(enc.decode_single_token_bytes(a)+enc.decode_single_token_bytes(b)) == (a,b)
-        def repair(left, right, b):
-            # Conditional on pair-local legality: certify both outer interfaces
-            # after re-encoding a window; expand failed sides only.
-            i, j = len(left)-1, 1
-            note("incompatible_joins")
-            note("incompatible_join_bytes", len(b))
-            for step in range(5):
-                window = b"".join(enc.decode_single_token_bytes(t)
-                                  for t in left[i:] + right[:j])
-                note("window_bytes", len(window))
-                note("repair_rounds")
-                mid = native(window)
-                bad_l = i > 0 and not compatible(left[i-1], mid[0])
-                bad_r = j < len(right) and not compatible(mid[-1], right[j])
-                if not (bad_l or bad_r):
-                    note("certified_repairs")
-                    note("expanded_repairs", int(step > 0))
-                    return left[:i] + mid + right[j:]
-                if bad_l:
-                    i = max(0, i-max(1, len(left)-i))
-                if bad_r:
-                    j = min(len(right), 2*j)
-            note("fallback_joins")
-            note("fallback_bytes", len(b))
-            return native(b)
-        @functools.lru_cache(maxsize=32768)
-        def piece(b):
-            t = ranks.get(b)
-            if t is not None:
-                return (t,)
-            if kind in ("split", "repair") and len(b) >= threshold:
-                # Bound fixed-width recursion; use balanced splitting for long inputs.
-                j = len(b)//2 if size == 0 or len(b) > 128*size else min(len(b)-1, size)
-                left, right = piece(b[:j]), piece(b[j:])
-                if compatible(left[-1], right[0]):
-                    if kind == "repair":
-                        note("compatible_joins")
-                    return left + right
-                if kind == "repair":
-                    return repair(left, right, b)
-            return native(b)
-        def run(docs):
-            out = []
-            for doc in docs:
-                ids = []
-                for match in pat.finditer(doc):
-                    b = match.group().encode("utf-8")
-                    if kind == "uncached":
-                        ids.extend(native(b))
-                    else:
-                        ids.extend(piece(b))
-                out.append(ids)
-            return out
-        return run
-    specs = {"native": lambda: lambda docs:[enc.encode_ordinary(d) for d in docs],
-             "piece_native": lambda: build("uncached"), "piece_lru":lambda:build("memo")}
-    for threshold in (16, 32, 64, 128, 256):
-        for size in (0, 16):
-            specs[f"split_{threshold}_{size}"] = lambda t=threshold,s=size:build("split",t,s)
-    specs["repair_64"] = lambda: build("repair",64,0)
-    return specs
+def fuzz(enc):
+    rng=random.Random(183901)
+    alphabet="aZ7\n\r\t  !/'st漢字ไทย🙂\u0301\u00a0\u2028"
+    for i in range(3000):
+        a="".join(rng.choices(alphabet,k=rng.randrange(30)))+rng.choice("aZ7")
+        b="\n"+"".join(rng.choices(alphabet,k=rng.randrange(30)))
+        assert enc.encode_ordinary(a+b)==enc.encode_ordinary(a)+enc.encode_ordinary(b),(i,a,b)
+    total=0
+    for i,s in enumerate(["","a","a\n","abc7\n"*500,("漢 aZ7\n\r\t"*350),"a"*2500]):
+        a,edits=synthetic(s,8921+i,50)
+        st=Indexed(enc,a)
+        assert st.output()==enc.encode_ordinary(a)
+        for edit in edits:
+            a=replace(a,edit)
+            assert st.edit(edit)==enc.encode_ordinary(a),(i,edit)
+            total+=1
+    return {"native_anchor_checks":3000,"native_edit_checks":total}
 
-def bench(specs, docs, repeats, seed):
-    expected = specs["native"]()(docs)
-    times = {k: [] for k in specs}
-    failures = {}
-    rng = random.Random(seed)
-    for _ in range(repeats):
-        keys = list(specs)
-        rng.shuffle(keys)
-        for name in keys:
-            if name in failures: continue
-            start = time.perf_counter()
-            run = specs[name]() # include cache construction; each trial starts cold
-            try:
-                actual = run(docs)
-            except Exception as exc:
-                failures[name] = {"exception": repr(exc), "traceback": traceback.format_exc()}
+def oracle(enc,a,edits):
+    outputs=[array("I",enc.encode_ordinary(a))]
+    for e in edits:
+        a=replace(a,e)
+        outputs.append(array("I",enc.encode_ordinary(a)))
+    return outputs
+
+def run_one(enc,method,a,edits,expected):
+    start=time.perf_counter()
+    st=state(enc,a,method)
+    ids=st.output()
+    initial=time.perf_counter()-start
+    assert array("I",ids)==expected[0],("initial",method)
+    elapsed=0.
+    for i,e in enumerate(edits):
+        start=time.perf_counter()
+        ids=st.edit(e)
+        elapsed+=time.perf_counter()-start
+        assert array("I",ids)==expected[i+1],("edit",method,i)
+    return initial,elapsed,dict(getattr(st,"stats",{}))
+
+def peak_python(enc,method,a,edits):
+    tracemalloc.start()
+    try:
+        st=state(enc,a,method)
+        ids=st.output()
+        for e in edits:
+            ids=st.edit(e)
+        return tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+def bench(enc,sessions):
+    prepared=[(name,a,e,oracle(enc,a,e)) for name,a,e in sessions]
+    times={m:[] for m in METHODS}
+    failures={}
+    diagnostic={}
+    rng=random.Random(57123)
+    for r in range(5):
+        order=list(METHODS)
+        rng.shuffle(order)
+        for method in order:
+            if method in failures:
                 continue
-            elapsed = time.perf_counter()-start
-            if actual != expected:
-                failures[name] = {"first_mismatch":next((i for i,(a,b) in enumerate(zip(actual,expected)) if a!=b), -1)}
-            else:
-                times[name].append(elapsed)
-    return {"median_seconds":{k:statistics.median(v) for k,v in times.items() if v and k not in failures},
-            "times":times, "failures":failures,"documents":len(docs),
-            "bytes":sum(len(s.encode()) for s in docs),"tokens":sum(map(len,expected))}
+            init=edit=0.
+            counts=Counter()
+            name=None
+            try:
+                for name,a,e,expected in prepared:
+                    it,et,c=run_one(enc,method,a,e,expected)
+                    init+=it
+                    edit+=et
+                    maxw=max(counts.get("max_window_chars",0),c.pop("max_window_chars",0))
+                    counts.update(c)
+                    if maxw:
+                        counts["max_window_chars"]=maxw
+                times[method].append(dict(initial=init,edits=edit,total=init+edit))
+                if method=="indexed_anchor":
+                    diagnostic=dict(counts)
+            except Exception:
+                failures[method]=dict(session=name,traceback=traceback.format_exc())
+    med={m:{k:statistics.median(v[k] for v in t) for k in ("initial","edits","total")}
+         for m,t in times.items() if len(t)==5 and m not in failures}
+    ratios={}
+    if len(med)==len(METHODS):
+        for k in ("initial","edits","total"):
+            ratios[k]=min(med[m][k] for m in METHODS if m!="indexed_anchor")/med["indexed_anchor"][k]
+    name,a,e=max(sessions,key=lambda x:len(x[1]))
+    memory={}
+    for m in med:
+        try:
+            memory[m]=peak_python(enc,m,a,e)
+        except Exception:
+            memory[m]={"error":traceback.format_exc()}
+    return dict(times=times,median_seconds=med,failures=failures,ratios=ratios,
+                diagnostics=diagnostic,peak_python_traced_bytes=memory,memory_session=name,
+                sessions=len(sessions),edits=sum(len(x[2]) for x in sessions),
+                emitted_ids=sum(len(y) for *_,v in prepared for y in v))
 
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--output",default="bpe-results.json")
     args=ap.parse_args()
-    dev, held=workloads()
-    def manifest(docs):
-        return [{"bytes":len(d.encode()), "sha256":hashlib.sha256(d.encode()).hexdigest()} for d in docs]
-    out={"protocol":"v2-bounded-local-repair", "environment":{"tiktoken":tiktoken.__version__},
-         "development_manifest":manifest(dev), "holdout_manifest":{k:manifest(v) for k,v in held.items()},
-         "vocabularies":{}}
+    out=dict(protocol="v3-certified-pretokenizer-reset",stride=STRIDE,refs=REFS,
+             environment=dict(tiktoken=tiktoken.__version__,python=sys.version,
+                              replica=os.environ.get("PYTHONHASHSEED")),
+             vocabularies={})
     def save():
         pathlib.Path(args.output).write_text(json.dumps(out,indent=2))
     save()
-    for name in ["r50k_base","cl100k_base","o200k_base"]:
+    groups,manifest=workloads()
+    out["manifest"]=manifest
+    save()
+    print("manifest",json.dumps(manifest),flush=True)
+    for name,h in PAT_HASH.items():
         enc=tiktoken.get_encoding(name)
-        specs=methods(enc)
-        train=bench(specs,dev,3,123)
-        valid={k:v for k,v in train["median_seconds"].items() if k.startswith("split_")}
-        selected=min(valid,key=valid.get) if valid else None
-        baseline_names=list(dict.fromkeys(["native","piece_native","piece_lru","split_64_0"]+([selected] if selected else [])))
-        frozen={k:specs[k] for k in baseline_names+["repair_64"]}
-        result={"development":train,"selected_split":selected,"heldout":{},"ratios":{},"diagnostics":{}}
+        assert sha(enc._pat_str)==h,("unreviewed regex",name,sha(enc._pat_str))
+        result={"regex_sha256":h,"fuzz":fuzz(enc),"workloads":{}}
         out["vocabularies"][name]=result
         save()
-        for k, docs in held.items():
-            x=bench(frozen,docs,7,456)
-            result["heldout"][k]=x
-            t=x["median_seconds"]
-            if all(n in t for n in frozen):
-                result["ratios"][k]=min(t[n] for n in baseline_names)/t["repair_64"]
-            stats=Counter()
-            try:
-                actual=methods(enc,stats)["repair_64"]()(docs)
-                result["diagnostics"][k]={"counts":dict(stats),"exact":actual==specs["native"]()(docs)}
-            except Exception as exc:
-                result["diagnostics"][k]={"exception":repr(exc),"exact":False}
+        for group,sessions in groups.items():
+            data=bench(enc,sessions)
+            result["workloads"][group]=data
             save()
-            print(name,k,"ratio",result["ratios"].get(k),"failures",list(x["failures"]),
-                  "diagnostics",result["diagnostics"][k],flush=True)
-        ratios=result["ratios"]
-        result["candidate_gate"]=bool(not train["failures"] and
-              all(not x["failures"] for x in result["heldout"].values()) and
-              all(x["exact"] for x in result["diagnostics"].values()) and
-              ratios.get("code",0)>=1.1 and ratios.get("mixed_edits",0)>=1.1 and
-              ratios.get("documentation",0)>=.95 and ratios.get("stress",0)>=.95)
+            print(name,group,"ratios",data["ratios"],"edits",data["edits"],
+                  "diagnostics",data["diagnostics"],"failures",list(data["failures"]),flush=True)
+        w=result["workloads"]
+        result["candidate_gate"]=bool(all(not x["failures"] for x in w.values())
+            and w["public_code_diffs"]["ratios"].get("total",0)>=1.10
+            and w["public_prose_diffs"]["ratios"].get("total",0)>=1.10
+            and w["synthetic_stress"]["ratios"].get("total",0)>=0.95)
+        print(name,"candidate_gate",result["candidate_gate"],flush=True)
         save()
-        print(name,selected,ratios,result["candidate_gate"],flush=True)
     out["candidate_gate_all"]=all(v["candidate_gate"] for v in out["vocabularies"].values())
     save()
-if __name__=="__main__": main()
+
+if __name__=="__main__":
+    main()

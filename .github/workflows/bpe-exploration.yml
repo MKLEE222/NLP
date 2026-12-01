@@ -32,7 +32,7 @@ jobs:
       - name: Run frozen experiment
         run: |
           mkdir -p bpe-output
-          python -u bpe_public_exploration/experiment.py --output bpe-output/results.json | tee bpe-output/run.log
+          python -u bpe_public_exploration/v6_attribution.py --output bpe-output/results.json | tee bpe-output/run.log
         shell: bash
       - name: Preserve positive and negative results
         if: always()

@@ -511,4 +511,8 @@ def main():
         raise SystemExit("Correctness or execution failure; inspect preserved JSON")
 
 if __name__=="__main__":
-    main()
+    if os.getenv("BPE_RUN_V5") == "1":
+        main()
+    else:
+        from v6_confirm import main as confirm_bilateral
+        confirm_bilateral()

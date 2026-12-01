@@ -1,0 +1,50 @@
+{
+  "pallets/flask": {
+    "revisions": [
+      "735a4701d6d5e848241e7d7535db898efb62d400",
+      "ab8149664182b662453a563161aa89013c806dc9"
+    ],
+    "files": {
+      "src/flask/app.py": [
+        "d710cb96a4e17eb0c4c9a8fef86ba3449d1256d6",
+        "905b24770551e72ab62cf3910eb444eadfae9e0c"
+      ],
+      "src/flask/cli.py": [
+        "dda266b30ca810c1db50e429e9357845b9a9962d",
+        "dd03f3c5561aa1a94b8972f6b8e5bdedfbab81a5"
+      ],
+      "docs/quickstart.rst": [
+        "0d7ad3f695d3db68cb04eae14ef871596cad6d6a",
+        "f763bb1e060245239d85bcac20b5b99ea0b91834"
+      ],
+      "docs/config.rst": [
+        "7828fb92a15ee8d2bb3e87a903e9ca867cceaf93",
+        "5695bbd053d44d4dffe5b34a429babc0f3ac4151"
+      ]
+    }
+  },
+  "pytest-dev/pytest": {
+    "revisions": [
+      "478f8233bca8147445f0c5129f04ada892cc6c91",
+      "a7d5a8eba9addd119432fa71880b51052a89812f"
+    ],
+    "files": {
+      "src/_pytest/fixtures.py": [
+        "156361d1ce425dfdd278ac5ce8e536ec29fb3278",
+        "7d0b40b150a4edafe38506214b4a29c65592884e"
+      ],
+      "src/_pytest/python.py": [
+        "e0f7a447a61994def3bafce2f2ea1c2ee1f68fd3",
+        "9182ce7dfe94834e8274a5d2420f3391c89844c2"
+      ],
+      "doc/en/how-to/fixtures.rst": [
+        "11d8125f93fa41247da0fe9f29e774bb1774937e",
+        "ecd297867c529eb93c6180784fa247ffd99c3c66"
+      ],
+      "doc/en/how-to/usage.rst": [
+        "65f9debd8523e015e5b606d8b9b8fa17574693b3",
+        "0e0a0310fd80e3231e0e4bbdc7a70e1b963dad0a"
+      ]
+    }
+  }
+}

@@ -1,14 +1,17 @@
-"""V3: exact reset anchors in the complete pretokenizer, not merge-stage tuning.
+"""V4: composable reset certificates and content-addressed window reuse.
 
-For the three pinned regexes, no alternative can cross ASCII alphanumeric
-followed by LF. Whitespace lookahead/end tests before this cut see a
-non-whitespace character before the cut, so truncation does not alter them.
-The right substring starts at LF and there are no left-context assertions.
-Consequently encode_ordinary(x+y)=encode_ordinary(x)+encode_ordinary(y)
-at these cuts. This is specific to the audited patterns and ordinary text.
-A retained cut strictly outside an edit has unchanged adjacent characters.
-All index maintenance, string copying, and complete ID list output are timed.
-No claim of sublinear total update time or novelty is implied.
+For the three pinned ordinary-text regexes, a cut is safe after ASCII
+alphanumeric before ASCII space/tab/CR/LF, and between ASCII letters and
+digits in either direction. No alternative consumes across these pairs:
+letter groups exclude numbers and whitespace (optional prefix precedes
+letters); numeric groups consume only numbers; punctuation/whitespace
+groups exclude the ASCII alphanumeric on the left. Contraction suffixes
+cannot cross these pairs. Left-context assertions are absent. The left
+side ends in a non-space, so whitespace end/lookahead decisions are not
+changed by truncation. This is a sufficient condition, not maximal.
+All returned ID lists are freshly materialized. Cache keys are exact
+strings, not probabilistic hashes. V3 LF-only index is a primary baseline.
+Ablations distinguish certificate expansion and memoization.
 """
 import argparse
 from array import array
@@ -21,6 +24,7 @@ import json
 import os
 import pathlib
 import random
+import re
 import statistics
 import string
 import sys
@@ -33,15 +37,20 @@ import tiktoken
 
 STRIDE = 1024  # fixed engineering choice; no development or holdout tuning
 ALNUM = frozenset(string.ascii_letters + string.digits)
-REFS = ("deaf509e8fc6e0363bd6f26d52ad42f976ec42f2",
-        "de54cf5be371a6f5e2e9f208c38def5f81d3ef02")
+REFS = ("0fb18b02c8ad56299d6a2910be0bab8ad601ef24",
+        "fdb81425a9ad683f8c24bf5cbedc9b96baf00cd2")
 PAT_HASH = {
     "r50k_base": "bf51d578af57187876ec1c8a34fb0ee2fb3025c50ce663ac154b633ae39de092",
     "cl100k_base": "f021c3d976978e62ee64cdad150cc3405c2e3d6e3b40407850bb9e8d9eb65899",
     "o200k_base": "2d1b8dc11e89af71459b36004f698ab3693f59fd84f63e8ec2b49564ab857420",
 }
-METHODS = ("native_full", "piece_lru", "sparse_anchor_lru",
-           "dense_anchor_lru", "indexed_anchor")
+BASELINES = ("native_full", "piece_lru", "sparse_anchor_lru",
+             "dense_anchor_lru", "indexed_anchor",
+             "general_sparse_lru", "general_dense_lru")
+ABLATIONS = ("indexed_general", "indexed_lf_cached")
+CANDIDATE = "indexed_general_cached"
+METHODS = BASELINES + ABLATIONS + (CANDIDATE,)
+GENERAL_CUT = re.compile(r"[A-Za-z0-9](?=[ \t\r\n])|[A-Za-z](?=[0-9])|[0-9](?=[A-Za-z])")
 
 def sha(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
@@ -61,6 +70,19 @@ def cuts(s, stride=STRIDE):
     result.append(len(s))
     return result
 
+def general_cuts(s, stride=STRIDE):
+    result = [0]
+    pos = stride - 1
+    while pos < len(s) - 1:
+        match = GENERAL_CUT.search(s, pos)
+        if match is None:
+            break
+        i = match.end()
+        result.append(i)
+        pos = i + stride - 1
+    result.append(len(s))
+    return result
+
 def flatten(blocks):
     out = []
     for b in blocks:
@@ -73,14 +95,18 @@ def replace(s, edit):
     return s[:p] + x + s[q:]
 
 class Indexed:
-    def __init__(self, enc, s):
+    def __init__(self, enc, s, method="indexed_anchor"):
         self.enc, self.s = enc, s
-        self.c = cuts(s)
+        self.cut = general_cuts if "general" in method else cuts
+        self.encode = enc.encode_ordinary
+        if method.endswith("_cached"):
+            self.encode = functools.lru_cache(maxsize=4096)(self.encode)
+        self.c = self.cut(s)
         self.blocks = self.encode_blocks(s, self.c)
         self.stats = Counter(initial_chars=len(s), initial_blocks=len(self.blocks))
 
     def encode_blocks(self, s, c):
-        return [self.enc.encode_ordinary(s[a:b]) for a,b in zip(c,c[1:])]
+        return [self.encode(s[a:b]) for a,b in zip(c,c[1:])]
 
     def output(self):
         return flatten(self.blocks)
@@ -94,7 +120,7 @@ class Indexed:
         delta = len(x)-(q-p)
         new = replace(self.s, edit)
         window = new[a:b+delta]
-        local = cuts(window)
+        local = self.cut(window)
         blocks = self.encode_blocks(window,local)
         self.c = self.c[:li] + [a+z for z in local] + [z+delta for z in self.c[ri+1:]]
         self.blocks = self.blocks[:li] + blocks + self.blocks[ri:]
@@ -116,7 +142,7 @@ class Rescan:
                 r = ranks.get(b)
                 return (r,) if r is not None else tuple(enc._encode_single_piece(b))
             self.cached = piece
-        elif method.endswith("anchor_lru"):
+        elif method.endswith("_lru"):
             self.cached = functools.lru_cache(maxsize=4096)(enc.encode_ordinary)
 
     def output(self):
@@ -124,7 +150,8 @@ class Rescan:
             return self.enc.encode_ordinary(self.s)
         if self.method == "piece_lru":
             return flatten(self.cached(m.group().encode("utf-8")) for m in self.pat.finditer(self.s))
-        c = cuts(self.s,1 if self.method == "dense_anchor_lru" else STRIDE)
+        cut = general_cuts if self.method.startswith("general_") else cuts
+        c = cut(self.s,1 if "dense" in self.method else STRIDE)
         return flatten(self.cached(self.s[a:b]) for a,b in zip(c,c[1:]))
 
     def edit(self, edit):
@@ -132,7 +159,7 @@ class Rescan:
         return self.output()
 
 def state(enc, s, method):
-    return Indexed(enc,s) if method=="indexed_anchor" else Rescan(enc,s,method)
+    return Indexed(enc,s,method) if method.startswith("indexed_") else Rescan(enc,s,method)
 
 def download(ref, path):
     url = "https://raw.githubusercontent.com/python/cpython/"+ref+"/"+path
@@ -183,11 +210,9 @@ def synthetic(s, seed, n=20):
 
 def workloads():
     paths={
-        "public_code_diffs":["Lib/ssl.py","Lib/tarfile.py","Lib/zipfile.py",
-                             "Lib/http/client.py","Lib/asyncio/base_events.py"],
-        "public_prose_diffs":["Doc/library/ssl.rst","Doc/library/tarfile.rst",
-                              "Doc/library/zipfile.rst","Doc/library/asyncio-eventloop.rst",
-                              "Doc/library/http.client.rst"],
+        "public_code_diffs":["Lib/argparse.py","Lib/typing.py","Lib/email/message.py","Modules/_csv.c"],
+        "public_prose_diffs":["Doc/library/argparse.rst","Doc/library/typing.rst",
+                              "Doc/library/email.message.rst"],
     }
     groups={}
     manifest={}
@@ -202,12 +227,21 @@ def workloads():
             if e:
                 groups[group].append((path,a,e))
         assert len(groups[group])>=2,group
+    # Preserve original edit positions; replace LF by one space everywhere.
+    # This is a transformed public workload, not a second independent corpus.
+    groups["reflowed_prose"] = [
+        (name,a.replace("\n"," "),[(p,q,x.replace("\n"," ")) for p,q,x in e])
+        for name,a,e in groups["public_prose_diffs"]]
+    manifest["reflowed_prose"] = [
+        dict(path=name,old_sha256=sha(a),edits=len(e))
+        for name,a,e in groups["reflowed_prose"]]
     fixtures={
-        "ascii_no_anchor":"ab"*4096,
-        "whitespace_no_anchor":" \n"*2048,
-        "mixed_script":("日本語ไทยالعربية🙂 a7\n"*220),
-        "anchor_dense":("alpha7\n  beta2\n x='s'\r\n"*180),
-        "punctuation_lines":("x = 1;\r\n  # comment!\n"*200),
+        "ascii_no_anchor":"xy"*4096,
+        "whitespace_no_anchor":" \t"*2048,
+        "mixed_script":("日本語ไทยالعربية🙂 z8 "*220),
+        "anchor_dense":("gamma9 delta3 e4 x='t' "*180),
+        "punctuation_lines":("y = 2;\r\n  # revised?\n"*200),
+        "long_word_line":("example word with digits 123 and prose "*200),
     }
     groups["synthetic_stress"]=[]
     manifest["synthetic_stress"]=[]
@@ -215,25 +249,39 @@ def workloads():
         a,e=synthetic(s,76129+i,16)
         groups["synthetic_stress"].append((name,a,e))
         manifest["synthetic_stress"].append(dict(path=name,old_sha256=sha(a),edits=len(e)))
+    # Undo/revisit trace: exact content recurrence, clearly synthetic.
+    a = "z" * 4096 + " " + ("gamma9 delta3 " * 140)
+    e = []
+    for i in range(12):
+        p = 10 + i * 17
+        old = a[p:p+1]
+        e.extend([(p,p+1,"Q"),(p,p+1,old)])
+    groups["synthetic_stress"].append(("undo_revisit",a,e))
+    manifest["synthetic_stress"].append(dict(path="undo_revisit",old_sha256=sha(a),edits=len(e)))
     return groups,manifest
 
 def fuzz(enc):
-    rng=random.Random(183901)
+    rng=random.Random(917263)
     alphabet="aZ7\n\r\t  !/'st漢字ไทย🙂\u0301\u00a0\u2028"
-    for i in range(3000):
-        a="".join(rng.choices(alphabet,k=rng.randrange(30)))+rng.choice("aZ7")
-        b="\n"+"".join(rng.choices(alphabet,k=rng.randrange(30)))
+    for i in range(6000):
+        left,right=rng.choice([("a"," "),("7","\t"),("Z","\r"),("a","\n"),
+                               ("a","7"),("7","Z"),("9","a"),("Z","0")])
+        a="".join(rng.choices(alphabet,k=rng.randrange(40)))+left
+        b=right+"".join(rng.choices(alphabet,k=rng.randrange(40)))
+        assert len(general_cuts(a+b,1))>=3 and len(a) in general_cuts(a+b,1)
         assert enc.encode_ordinary(a+b)==enc.encode_ordinary(a)+enc.encode_ordinary(b),(i,a,b)
     total=0
     for i,s in enumerate(["","a","a\n","abc7\n"*500,("漢 aZ7\n\r\t"*350),"a"*2500]):
         a,edits=synthetic(s,8921+i,50)
-        st=Indexed(enc,a)
-        assert st.output()==enc.encode_ordinary(a)
-        for edit in edits:
-            a=replace(a,edit)
-            assert st.edit(edit)==enc.encode_ordinary(a),(i,edit)
-            total+=1
-    return {"native_anchor_checks":3000,"native_edit_checks":total}
+        for method in ("indexed_anchor",)+ABLATIONS+(CANDIDATE,):
+            text=a
+            st=Indexed(enc,text,method)
+            assert st.output()==enc.encode_ordinary(text)
+            for edit in edits:
+                text=replace(text,edit)
+                assert st.edit(edit)==enc.encode_ordinary(text),(i,method,edit)
+                total+=1
+    return {"native_anchor_checks":6000,"native_edit_checks":total}
 
 def oracle(enc,a,edits):
     outputs=[array("I",enc.encode_ordinary(a))]
@@ -254,7 +302,11 @@ def run_one(enc,method,a,edits,expected):
         ids=st.edit(e)
         elapsed+=time.perf_counter()-start
         assert array("I",ids)==expected[i+1],("edit",method,i)
-    return initial,elapsed,dict(getattr(st,"stats",{}))
+    stats=dict(getattr(st,"stats",{}))
+    if hasattr(getattr(st,"encode",None),"cache_info"):
+        ci=st.encode.cache_info()
+        stats.update(cache_hits=ci.hits,cache_misses=ci.misses,cache_entries=ci.currsize)
+    return initial,elapsed,stats
 
 def peak_python(enc,method,a,edits):
     tracemalloc.start()
@@ -292,8 +344,8 @@ def bench(enc,sessions):
                     if maxw:
                         counts["max_window_chars"]=maxw
                 times[method].append(dict(initial=init,edits=edit,total=init+edit))
-                if method=="indexed_anchor":
-                    diagnostic=dict(counts)
+                if method.startswith("indexed_"):
+                    diagnostic[method]=dict(counts)
             except Exception:
                 failures[method]=dict(session=name,traceback=traceback.format_exc())
     med={m:{k:statistics.median(v[k] for v in t) for k in ("initial","edits","total")}
@@ -301,7 +353,7 @@ def bench(enc,sessions):
     ratios={}
     if len(med)==len(METHODS):
         for k in ("initial","edits","total"):
-            ratios[k]=min(med[m][k] for m in METHODS if m!="indexed_anchor")/med["indexed_anchor"][k]
+            ratios[k]=min(med[m][k] for m in BASELINES)/med[CANDIDATE][k]
     name,a,e=max(sessions,key=lambda x:len(x[1]))
     memory={}
     for m in med:
@@ -318,7 +370,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--output",default="bpe-results.json")
     args=ap.parse_args()
-    out=dict(protocol="v3-certified-pretokenizer-reset",stride=STRIDE,refs=REFS,
+    out=dict(protocol="v4-composed-certificate-reuse",baselines=BASELINES,ablations=ABLATIONS,candidate=CANDIDATE,stride=STRIDE,refs=REFS,
              environment=dict(tiktoken=tiktoken.__version__,python=sys.version,
                               replica=os.environ.get("PYTHONHASHSEED")),
              vocabularies={})
@@ -345,11 +397,14 @@ def main():
         result["candidate_gate"]=bool(all(not x["failures"] for x in w.values())
             and w["public_code_diffs"]["ratios"].get("total",0)>=1.10
             and w["public_prose_diffs"]["ratios"].get("total",0)>=1.10
+            and w["reflowed_prose"]["ratios"].get("total",0)>=0.95
             and w["synthetic_stress"]["ratios"].get("total",0)>=0.95)
         print(name,"candidate_gate",result["candidate_gate"],flush=True)
         save()
     out["candidate_gate_all"]=all(v["candidate_gate"] for v in out["vocabularies"].values())
     save()
+    if any(w["failures"] for v in out["vocabularies"].values() for w in v["workloads"].values()):
+        raise SystemExit("Correctness or execution failure; inspect preserved JSON")
 
 if __name__=="__main__":
     main()

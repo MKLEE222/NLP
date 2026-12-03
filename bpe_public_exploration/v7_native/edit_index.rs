@@ -200,5 +200,26 @@ impl EditIndex {
         Ok((ids,stop-prefix))
     }
 
+    fn reindex_oracle(&mut self, enc: &CoreBPE, i: usize, j: usize, outer: &str, ids: Vec<Rank>) -> PyResult<()> {
+        let points = self.points_from_ids(enc, outer, &ids)?;
+        self.commit_points(i,j,points);
+        Ok(())
+    }
+
+    // Untimed only: mirror piece() cache admission/eviction starting at its actual pre-edit state.
+    fn profile_window(&self, enc: &CoreBPE, text: &str) -> (usize,usize,usize) {
+        let mut keys: std::collections::HashSet<Vec<u8>> = self.long_pieces.keys().cloned().collect();
+        let (mut max_len, mut hits, mut misses) = (0,0,0);
+        for m in enc._get_tl_regex().find_iter(text) {
+            let m=m.unwrap(); let b=m.as_str().as_bytes(); max_len=max_len.max(b.len());
+            if (64..=16384).contains(&b.len()) && !enc.encoder.contains_key(b) {
+                if keys.contains(b) { hits+=1; } else {
+                    misses+=1; if keys.len()>=128 { keys.clear(); } keys.insert(b.to_vec());
+                }
+            }
+        }
+        (max_len,hits,misses)
+    }
+
     fn checkpoints(&self) -> Vec<(usize, usize)> { self.cuts.clone() }
 }

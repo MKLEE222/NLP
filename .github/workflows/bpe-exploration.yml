@@ -1,7 +1,7 @@
 name: BPE bounded exploration
 on:
   push:
-    branches: [bpe-editor-locality]
+    branches: [bpe-edit-cost-oracles]
     paths:
       - 'bpe_public_exploration/**'
       - '.github/workflows/bpe-exploration.yml'
@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        replica: [1]
+        replica: [1, 2, 3]
     env:
       PYTHONHASHSEED: ${{ matrix.replica }}
       OMP_NUM_THREADS: '1'
@@ -49,13 +49,13 @@ jobs:
       - name: Replay editor patches
         run: |
           mkdir -p bpe-output
-          python -u bpe_public_exploration/cursor_replay.py | tee bpe-output/run.log
+          python -u bpe_public_exploration/edit_cost.py | tee bpe-output/run.log
         shell: bash
       - name: Preserve positive and negative results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: bpe-cursor-${{ matrix.replica }}
+          name: bpe-edit-cost-${{ matrix.replica }}
           path: bpe-output/
           if-no-files-found: warn
           retention-days: 14

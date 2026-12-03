@@ -1,7 +1,7 @@
 name: BPE bounded exploration
 on:
   push:
-    branches: [bpe-native-ablation-v8]
+    branches: [bpe-editor-locality]
     paths:
       - 'bpe_public_exploration/**'
       - '.github/workflows/bpe-exploration.yml'
@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        replica: [1, 2, 3]
+        replica: [1]
     env:
       PYTHONHASHSEED: ${{ matrix.replica }}
       OMP_NUM_THREADS: '1'
@@ -34,20 +34,28 @@ jobs:
           ref: 97e49cbadd500b5cc9dbb51a486f0b42e6701bee
           path: vendor-tiktoken
           persist-credentials: false
+      - name: Load recorded editing sessions
+        uses: actions/checkout@v4
+        with:
+          repository: josephg/editing-traces
+          ref: 762fa6c51605c88a05ebe5c4b9d4540caca30b97
+          path: editing-traces
+          persist-credentials: false
       - name: Build reference and indexed entry points in the same release binary
         run: |
           python bpe_public_exploration/v7_native/build_index.py vendor-tiktoken
+          python bpe_public_exploration/v7_native/cursor_build.py vendor-tiktoken
           python -m pip install ./vendor-tiktoken 'regex==2025.9.18'
-      - name: Run frozen experiment
+      - name: Replay editor patches
         run: |
           mkdir -p bpe-output
-          python -u bpe_public_exploration/v8_ablation.py | tee bpe-output/run.log
+          python -u bpe_public_exploration/cursor_replay.py | tee bpe-output/run.log
         shell: bash
       - name: Preserve positive and negative results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: bpe-ablation-${{ matrix.replica }}
+          name: bpe-cursor-${{ matrix.replica }}
           path: bpe-output/
           if-no-files-found: warn
           retention-days: 14

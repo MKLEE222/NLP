@@ -41,7 +41,7 @@ jobs:
       - name: Run frozen experiment
         run: |
           mkdir -p bpe-output
-          python -u bpe_public_exploration/v7_confirm.py | tee bpe-output/run.log
+          python -u bpe_public_exploration/v7_confirm.py --manifest bpe_public_exploration/v7_holdout.json | tee bpe-output/run.log
         shell: bash
       - name: Preserve positive and negative results
         if: always()

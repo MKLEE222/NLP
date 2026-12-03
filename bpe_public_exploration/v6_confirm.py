@@ -33,8 +33,8 @@ def state(enc,text,mode):
     return Document(enc,text,mode)
 
 
-def workload():
-    spec=json.loads((ROOT/'v6_manifest.json').read_text())
+def workload(manifest=None):
+    spec=json.loads((manifest or (ROOT/'v6_manifest.json')).read_text())
     groups={g:[] for g in LIMITS}
     for repo,info in spec.items():
         for path,hashes in info['files'].items():

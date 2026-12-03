@@ -1,0 +1,50 @@
+{
+  "pallets/click": {
+    "revisions": [
+      "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "219206a18666624072fdbb803901e5eb7ce575a1"
+    ],
+    "files": {
+      "src/click/core.py": [
+        "cc65e896bf2d754d74b54a84ac501b80127f83ca",
+        "4745b533e82037617456a1238143ff2898c66cf4"
+      ],
+      "src/click/types.py": [
+        "2b1d1797f2e115e9bc976bcaf7d8e1884a91e91c",
+        "684cb3b1e6107bada194d18968de69a7f383a2a0"
+      ],
+      "docs/options.rst": [
+        "5c23badba4e62837d0b6a3890180320dff4cac34",
+        "93de1bcd23437216ded1ad393ef1ea42a171df53"
+      ],
+      "docs/commands.rst": [
+        "b70992e51fb15b5430f612bf63ba88be1f16a7f6",
+        "53a1c3a462c1b52423a00e7dbfb2838c78a7515c"
+      ]
+    }
+  },
+  "pallets/jinja": {
+    "revisions": [
+      "b08cd4bc64bb980df86ed2876978ae5735572280",
+      "15206881c006c79667fe5154fe80c01c65410679"
+    ],
+    "files": {
+      "src/jinja2/compiler.py": [
+        "3458095f54ede1322eb2ab9e34288da87db54ca1",
+        "a4ff6a1b11af3e1a868d1a74c48d842390259b43"
+      ],
+      "src/jinja2/environment.py": [
+        "ea04e8b44330fe22909a2c875c6601e33bd1ffc2",
+        "0fc6e5be87ab8273f6056ddfede07e1be28f1495"
+      ],
+      "docs/templates.rst": [
+        "7a64750beb4ccea6078441a549a1f4b01e4d1424",
+        "9f376a13c10e4fb6ea6c5375eaea5eb60e5d5643"
+      ],
+      "docs/api.rst": [
+        "b2db5375c2c57c38fe9d6655817435468fd5b849",
+        "c0fa163a0c79ccb9d8a7251384e1d15d7da11eac"
+      ]
+    }
+  }
+}

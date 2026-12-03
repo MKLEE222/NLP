@@ -1,4 +1,5 @@
 """Frozen V6 regression panel. Complete caller-owned IDs, including first encoding."""
+import argparse
 from array import array
 from collections import defaultdict
 import gc
@@ -117,12 +118,15 @@ def run(enc, group, sessions, replica):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", type=Path, help="Pinned independent corpus")
+    args = parser.parse_args()
     dest = Path("bpe-output/results.json")
     dest.parent.mkdir(exist_ok=True)
     replica = int(os.getenv("PYTHONHASHSEED","1"))
-    result = dict(panel="V6 reused for development", replica=replica, python=sys.version,
+    result = dict(panel=str(args.manifest or "V6 reused for development"), replica=replica, python=sys.version,
                   tiktoken=tiktoken.__version__, limits=v6.LIMITS, tables={})
-    groups = v6.workload()
+    groups = v6.workload(args.manifest)
     for vocab in v6.VOCABS:
         enc = tiktoken.get_encoding(vocab)
         checks = correctness(enc, groups)

@@ -27,12 +27,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install reference tokenizer
-        run: python -m pip install 'tiktoken==0.12.0' 'regex==2025.9.18'
+      - name: Check out pinned reference source
+        uses: actions/checkout@v4
+        with:
+          repository: openai/tiktoken
+          ref: 97e49cbadd500b5cc9dbb51a486f0b42e6701bee
+          path: vendor-tiktoken
+          persist-credentials: false
+      - name: Build reference and indexed entry points in the same release binary
+        run: |
+          python bpe_public_exploration/v7_native/build_index.py vendor-tiktoken
+          python -m pip install ./vendor-tiktoken 'regex==2025.9.18'
       - name: Run frozen experiment
         run: |
           mkdir -p bpe-output
-          python -u bpe_public_exploration/v6_attribution.py --output bpe-output/results.json | tee bpe-output/run.log
+          python -u bpe_public_exploration/v7_confirm.py | tee bpe-output/run.log
         shell: bash
       - name: Preserve positive and negative results
         if: always()

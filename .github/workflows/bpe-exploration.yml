@@ -1,7 +1,7 @@
 name: BPE bounded exploration
 on:
   push:
-    branches: [bpe-exploration-loop]
+    branches: [bpe-native-ablation-v8]
     paths:
       - 'bpe_public_exploration/**'
       - '.github/workflows/bpe-exploration.yml'
@@ -41,13 +41,13 @@ jobs:
       - name: Run frozen experiment
         run: |
           mkdir -p bpe-output
-          python -u bpe_public_exploration/v7_confirm.py --manifest bpe_public_exploration/v7_holdout.json | tee bpe-output/run.log
+          python -u bpe_public_exploration/v8_ablation.py | tee bpe-output/run.log
         shell: bash
       - name: Preserve positive and negative results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: bpe-replica-${{ matrix.replica }}
+          name: bpe-ablation-${{ matrix.replica }}
           path: bpe-output/
           if-no-files-found: warn
           retention-days: 14

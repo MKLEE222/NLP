@@ -1,0 +1,48 @@
+name: Cross-stage exact boundary propagation
+on:
+  push:
+    branches: [bpe-cross-stage-boundaries]
+    paths: ['external_ui/cross_stage*', '.github/workflows/bpe-cross-stage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cross-stage-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2, 3]
+    env:
+      REPLICA: ${{ matrix.replica }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          repository: dqbd/tiktokenizer
+          ref: d71e128430579078c9342b9268073356cc751787
+          path: viewer
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: josephg/editing-traces
+          ref: 762fa6c51605c88a05ebe5c4b9d4540caca30b97
+          path: editing-traces
+          persist-credentials: false
+      - run: npm install --prefix external_ui --no-save --no-audit tiktoken@1.0.15 graphemer@1.4.0 esbuild@0.25.0
+      - run: python3 external_ui/cross_stage_extract.py
+      - run: node --expose-gc external_ui/cross_stage.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cross-stage-${{ matrix.replica }}
+          path: cross_stage_results.json
+          if-no-files-found: warn
+          retention-days: 14

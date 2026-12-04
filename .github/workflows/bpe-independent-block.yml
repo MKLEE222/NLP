@@ -1,0 +1,30 @@
+name: BPE independent block factorization
+on:
+  push:
+    branches: [bpe-independent-block-factorization]
+    paths: ['structural_block/run-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [dense, sparse, sparse_period]
+        vocab: [cl100k_base, o200k_base]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: python -u structural_block/run.py ${{ matrix.mode }} ${{ matrix.vocab }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: block-${{ matrix.mode }}-${{ matrix.vocab }}
+          path: structural-block-output/${{ matrix.mode }}-${{ matrix.vocab }}/fresh_results.json
+          if-no-files-found: warn
+          retention-days: 14

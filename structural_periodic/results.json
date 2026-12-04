@@ -1,0 +1,2705 @@
+{
+  "cl100k_base": {
+    "space": {
+      "motif_hex": "20",
+      "primitive_bytes": 1,
+      "max_matching_token_bytes": 128,
+      "state_history_through": 276,
+      "period_start": 148,
+      "certified_period": 1,
+      "native_checks": 34,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 7812500001,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                58040
+              ],
+              7812499998
+            ],
+            [
+              [
+                58040,
+                58040,
+                1733
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "a": {
+      "motif_hex": "61",
+      "primitive_bytes": 1,
+      "max_matching_token_bytes": 8,
+      "state_history_through": 16,
+      "period_start": 8,
+      "certified_period": 1,
+      "native_checks": 7,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 125000000003,
+          "stored_ids": 3,
+          "emit_steps": 3,
+          "chunks": [
+            [
+              [
+                70540
+              ],
+              125000000001
+            ],
+            [
+              [
+                70540,
+                64
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "newline": {
+      "motif_hex": "0a",
+      "primitive_bytes": 1,
+      "max_matching_token_bytes": 32,
+      "state_history_through": 67,
+      "period_start": 35,
+      "certified_period": 1,
+      "native_checks": 13,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 31250000002,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                80183
+              ],
+              31249999999
+            ],
+            [
+              [
+                80183,
+                25638,
+                198
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "indent": {
+      "motif_hex": "0a2020",
+      "primitive_bytes": 3,
+      "max_matching_token_bytes": 6,
+      "state_history_through": 14,
+      "period_start": 8,
+      "certified_period": 1,
+      "native_checks": 21,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 166666666671,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                14211
+              ],
+              1
+            ],
+            [
+              [
+                31879
+              ],
+              166666666667
+            ],
+            [
+              [
+                31879,
+                2355,
+                256
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 1,
+          "length": 1000000000017,
+          "tokens": 166666666670,
+          "stored_ids": 3,
+          "emit_steps": 3,
+          "chunks": [
+            [
+              [
+                31879
+              ],
+              166666666668
+            ],
+            [
+              [
+                31879,
+                2355
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 2,
+          "length": 1000000000017,
+          "tokens": 166666666671,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                720
+              ],
+              1
+            ],
+            [
+              [
+                31879
+              ],
+              166666666667
+            ],
+            [
+              [
+                31879,
+                31879,
+                220
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "binary": {
+      "motif_hex": "6162",
+      "primitive_bytes": 2,
+      "max_matching_token_bytes": 3,
+      "state_history_through": 8,
+      "period_start": 5,
+      "certified_period": 1,
+      "native_checks": 12,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 500000000008,
+          "stored_ids": 3,
+          "emit_steps": 3,
+          "chunks": [
+            [
+              [
+                370
+              ],
+              500000000006
+            ],
+            [
+              [
+                370,
+                12273
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 1,
+          "length": 1000000000017,
+          "tokens": 500000000008,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                48822
+              ],
+              1
+            ],
+            [
+              [
+                370
+              ],
+              500000000004
+            ],
+            [
+              [
+                370,
+                370,
+                370
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "shifted_repeat": {
+      "motif_hex": "6161616162",
+      "primitive_bytes": 5,
+      "max_matching_token_bytes": 4,
+      "state_history_through": 9,
+      "period_start": 5,
+      "certified_period": 1,
+      "native_checks": 30,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 400000000007,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                33746,
+                370
+              ],
+              200000000002
+            ],
+            [
+              [
+                33746,
+                370,
+                5418
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 2,
+          "length": 1000000000017,
+          "tokens": 400000000006,
+          "stored_ids": 6,
+          "emit_steps": 6,
+          "chunks": [
+            [
+              [
+                89707
+              ],
+              1
+            ],
+            [
+              [
+                33746,
+                370
+              ],
+              200000000001
+            ],
+            [
+              [
+                33746,
+                370,
+                29558
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 4,
+          "length": 1000000000017,
+          "tokens": 400000000007,
+          "stored_ids": 7,
+          "emit_steps": 7,
+          "chunks": [
+            [
+              [
+                4749,
+                5418
+              ],
+              1
+            ],
+            [
+              [
+                370,
+                33746
+              ],
+              200000000001
+            ],
+            [
+              [
+                370,
+                33746,
+                12273
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "digits": {
+      "motif_hex": "313233",
+      "primitive_bytes": 3,
+      "max_matching_token_bytes": 3,
+      "state_history_through": 9,
+      "period_start": 6,
+      "certified_period": 1,
+      "native_checks": 18,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 333333333339,
+          "stored_ids": 3,
+          "emit_steps": 3,
+          "chunks": [
+            [
+              [
+                4513
+              ],
+              333333333337
+            ],
+            [
+              [
+                4513,
+                4513
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 1,
+          "length": 1000000000017,
+          "tokens": 333333333340,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                1419
+              ],
+              1
+            ],
+            [
+              [
+                4513
+              ],
+              333333333336
+            ],
+            [
+              [
+                4513,
+                717,
+                2148
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 2,
+          "length": 1000000000017,
+          "tokens": 333333333340,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                18
+              ],
+              1
+            ],
+            [
+              [
+                4513
+              ],
+              333333333336
+            ],
+            [
+              [
+                4513,
+                4513,
+                717
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "alphanum": {
+      "motif_hex": "613162303278",
+      "primitive_bytes": 6,
+      "max_matching_token_bytes": 2,
+      "state_history_through": 4,
+      "period_start": 2,
+      "certified_period": 1,
+      "native_checks": 36,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 666666666679,
+          "stored_ids": 7,
+          "emit_steps": 7,
+          "chunks": [
+            [
+              [
+                64
+              ],
+              1
+            ],
+            [
+              [
+                16,
+                65,
+                2437,
+                9786
+              ],
+              166666666669
+            ],
+            [
+              [
+                16,
+                65
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 3,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 6,
+          "emit_steps": 6,
+          "chunks": [
+            [
+              [
+                2437,
+                9786,
+                16,
+                65
+              ],
+              166666666669
+            ],
+            [
+              [
+                2437,
+                87
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 5,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 6,
+          "emit_steps": 6,
+          "chunks": [
+            [
+              [
+                9786,
+                16,
+                65,
+                2437
+              ],
+              166666666669
+            ],
+            [
+              [
+                9786,
+                16
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "phrase": {
+      "motif_hex": "68656c6c6f20",
+      "primitive_bytes": 6,
+      "max_matching_token_bytes": 6,
+      "state_history_through": 12,
+      "period_start": 6,
+      "certified_period": 1,
+      "native_checks": 42,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 166666666670,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                15339
+              ],
+              1
+            ],
+            [
+              [
+                24748
+              ],
+              166666666667
+            ],
+            [
+              [
+                24748,
+                11591
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 3,
+          "length": 1000000000017,
+          "tokens": 166666666671,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                385
+              ],
+              1
+            ],
+            [
+              [
+                24748
+              ],
+              166666666668
+            ],
+            [
+              [
+                24748,
+                220
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 5,
+          "length": 1000000000017,
+          "tokens": 166666666670,
+          "stored_ids": 3,
+          "emit_steps": 3,
+          "chunks": [
+            [
+              [
+                24748
+              ],
+              166666666668
+            ],
+            [
+              [
+                24748,
+                568
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "code": {
+      "motif_hex": "3a3a3c543e28293b",
+      "primitive_bytes": 8,
+      "max_matching_token_bytes": 4,
+      "state_history_through": 8,
+      "period_start": 4,
+      "certified_period": 1,
+      "native_checks": 48,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 375000000007,
+          "stored_ids": 7,
+          "emit_steps": 7,
+          "chunks": [
+            [
+              [
+                487,
+                3203,
+                49381
+              ],
+              125000000001
+            ],
+            [
+              [
+                487,
+                3203,
+                49381,
+                25
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 4,
+          "length": 1000000000017,
+          "tokens": 375000000007,
+          "stored_ids": 7,
+          "emit_steps": 7,
+          "chunks": [
+            [
+              [
+                49381,
+                487,
+                3203
+              ],
+              125000000001
+            ],
+            [
+              [
+                49381,
+                487,
+                3203,
+                29
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 7,
+          "length": 1000000000017,
+          "tokens": 375000000007,
+          "stored_ids": 7,
+          "emit_steps": 7,
+          "chunks": [
+            [
+              [
+                26
+              ],
+              1
+            ],
+            [
+              [
+                487,
+                3203,
+                49381
+              ],
+              125000000001
+            ],
+            [
+              [
+                487,
+                3203,
+                49381
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "json": {
+      "motif_hex": "7b2278223a307d2c",
+      "primitive_bytes": 8,
+      "max_matching_token_bytes": 4,
+      "state_history_through": 8,
+      "period_start": 4,
+      "certified_period": 1,
+      "native_checks": 48,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 500000000009,
+          "stored_ids": 9,
+          "emit_steps": 9,
+          "chunks": [
+            [
+              [
+                5018
+              ],
+              1
+            ],
+            [
+              [
+                87,
+                794,
+                15,
+                37928
+              ],
+              125000000001
+            ],
+            [
+              [
+                87,
+                794,
+                15,
+                16970
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 4,
+          "length": 1000000000017,
+          "tokens": 500000000009,
+          "stored_ids": 9,
+          "emit_steps": 9,
+          "chunks": [
+            [
+              [
+                25
+              ],
+              1
+            ],
+            [
+              [
+                15,
+                37928,
+                87,
+                794
+              ],
+              125000000001
+            ],
+            [
+              [
+                15,
+                37928,
+                87,
+                794
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 7,
+          "length": 1000000000017,
+          "tokens": 500000000009,
+          "stored_ids": 9,
+          "emit_steps": 9,
+          "chunks": [
+            [
+              [
+                55829
+              ],
+              1
+            ],
+            [
+              [
+                87,
+                794,
+                15,
+                37928
+              ],
+              125000000001
+            ],
+            [
+              [
+                87,
+                794,
+                15,
+                2186
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "punctuation": {
+      "motif_hex": "3a3a3d3e3c2d",
+      "primitive_bytes": 6,
+      "max_matching_token_bytes": 2,
+      "state_history_through": 6,
+      "period_start": 4,
+      "certified_period": 1,
+      "native_checks": 36,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 10,
+          "emit_steps": 10,
+          "chunks": [
+            [
+              [
+                487,
+                28,
+                1822,
+                12
+              ],
+              166666666668
+            ],
+            [
+              [
+                487,
+                28,
+                1822,
+                12,
+                487,
+                28
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 3,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 10,
+          "emit_steps": 10,
+          "chunks": [
+            [
+              [
+                1822,
+                12,
+                487,
+                28
+              ],
+              166666666668
+            ],
+            [
+              [
+                1822,
+                12,
+                487,
+                28,
+                1822,
+                12
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 5,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 10,
+          "emit_steps": 10,
+          "chunks": [
+            [
+              [
+                12,
+                487,
+                28,
+                1822
+              ],
+              166666666668
+            ],
+            [
+              [
+                12,
+                487,
+                28,
+                1822,
+                12,
+                487
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "jp": {
+      "motif_hex": "e697a5e69cace8aa9e",
+      "primitive_bytes": 9,
+      "max_matching_token_bytes": 3,
+      "state_history_through": 6,
+      "period_start": 3,
+      "certified_period": 1,
+      "native_checks": 54,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 444444444452,
+          "stored_ids": 8,
+          "emit_steps": 8,
+          "chunks": [
+            [
+              [
+                9080,
+                22656,
+                45918,
+                252
+              ],
+              111111111112
+            ],
+            [
+              [
+                9080,
+                22656,
+                45918,
+                252
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 4,
+          "length": 1000000000017,
+          "tokens": 444444444454,
+          "stored_ids": 10,
+          "emit_steps": 10,
+          "chunks": [
+            [
+              [
+                250,
+                105
+              ],
+              1
+            ],
+            [
+              [
+                45918,
+                252,
+                9080,
+                22656
+              ],
+              111111111112
+            ],
+            [
+              [
+                45918,
+                252,
+                9080,
+                162
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 8,
+          "length": 1000000000017,
+          "tokens": 444444444452,
+          "stored_ids": 8,
+          "emit_steps": 8,
+          "chunks": [
+            [
+              [
+                252,
+                9080,
+                22656,
+                45918
+              ],
+              111111111112
+            ],
+            [
+              [
+                252,
+                9080,
+                22656,
+                45918
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "combining": {
+      "motif_hex": "65cc81",
+      "primitive_bytes": 3,
+      "max_matching_token_bytes": 2,
+      "state_history_through": 4,
+      "period_start": 2,
+      "certified_period": 1,
+      "native_checks": 18,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                68,
+                54939
+              ],
+              333333333338
+            ],
+            [
+              [
+                68,
+                54939
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 1,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                54939,
+                68
+              ],
+              333333333338
+            ],
+            [
+              [
+                54939,
+                68
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 2,
+          "length": 1000000000017,
+          "tokens": 666666666679,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                223
+              ],
+              1
+            ],
+            [
+              [
+                68,
+                54939
+              ],
+              333333333338
+            ],
+            [
+              [
+                68,
+                136
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "emoji": {
+      "motif_hex": "f09f91a9e2808df09f92bb",
+      "primitive_bytes": 11,
+      "max_matching_token_bytes": 3,
+      "state_history_through": 6,
+      "period_start": 3,
+      "certified_period": 1,
+      "native_checks": 66,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 636363636375,
+          "stored_ids": 12,
+          "emit_steps": 12,
+          "chunks": [
+            [
+              [
+                9468,
+                239,
+                102,
+                378,
+                235,
+                93273,
+                119
+              ],
+              90909090910
+            ],
+            [
+              [
+                9468,
+                239,
+                102,
+                378,
+                235
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 5,
+          "length": 1000000000017,
+          "tokens": 636363636375,
+          "stored_ids": 12,
+          "emit_steps": 12,
+          "chunks": [
+            [
+              [
+                222
+              ],
+              1
+            ],
+            [
+              [
+                235,
+                93273,
+                119,
+                9468,
+                239,
+                102,
+                378
+              ],
+              90909090910
+            ],
+            [
+              [
+                235,
+                93273,
+                119,
+                172
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 10,
+          "length": 1000000000017,
+          "tokens": 636363636375,
+          "stored_ids": 12,
+          "emit_steps": 12,
+          "chunks": [
+            [
+              [
+                119,
+                9468,
+                239,
+                102,
+                378,
+                235,
+                93273
+              ],
+              90909090910
+            ],
+            [
+              [
+                119,
+                9468,
+                239,
+                102,
+                378
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "random_ascii": {
+      "motif_hex": "514f353a68422f4a6c4c2e303e7b2d2a646143",
+      "primitive_bytes": 19,
+      "max_matching_token_bytes": 2,
+      "state_history_through": 6,
+      "period_start": 4,
+      "certified_period": 1,
+      "native_checks": 114,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 736842105276,
+          "stored_ids": 18,
+          "emit_steps": 18,
+          "chunks": [
+            [
+              [
+                48,
+                46,
+                20,
+                70751,
+                33,
+                32801,
+                75,
+                43,
+                13,
+                15,
+                7457,
+                46003,
+                3315,
+                34
+              ],
+              52631578948
+            ],
+            [
+              [
+                48,
+                46,
+                20,
+                70751
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 9,
+          "length": 1000000000017,
+          "tokens": 736842105276,
+          "stored_ids": 18,
+          "emit_steps": 18,
+          "chunks": [
+            [
+              [
+                43,
+                13,
+                15,
+                7457,
+                46003,
+                3315,
+                34,
+                48,
+                46,
+                20,
+                70751,
+                33,
+                32801,
+                75
+              ],
+              52631578948
+            ],
+            [
+              [
+                43,
+                13,
+                15,
+                7457
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 18,
+          "length": 1000000000017,
+          "tokens": 736842105277,
+          "stored_ids": 19,
+          "emit_steps": 19,
+          "chunks": [
+            [
+              [
+                34,
+                48,
+                46,
+                20,
+                70751,
+                33,
+                32801,
+                75,
+                43,
+                13,
+                15,
+                7457,
+                46003,
+                3315
+              ],
+              52631578948
+            ],
+            [
+              [
+                34,
+                48,
+                46,
+                20,
+                25
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "o200k_base": {
+    "space": {
+      "motif_hex": "20",
+      "primitive_bytes": 1,
+      "max_matching_token_bytes": 128,
+      "state_history_through": 272,
+      "period_start": 144,
+      "certified_period": 1,
+      "native_checks": 34,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 7812500001,
+          "stored_ids": 3,
+          "emit_steps": 3,
+          "chunks": [
+            [
+              [
+                72056
+              ],
+              7812499999
+            ],
+            [
+              [
+                72056,
+                2902
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "a": {
+      "motif_hex": "61",
+      "primitive_bytes": 1,
+      "max_matching_token_bytes": 8,
+      "state_history_through": 16,
+      "period_start": 8,
+      "certified_period": 1,
+      "native_checks": 7,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 125000000003,
+          "stored_ids": 3,
+          "emit_steps": 3,
+          "chunks": [
+            [
+              [
+                117525
+              ],
+              125000000001
+            ],
+            [
+              [
+                117525,
+                64
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "newline": {
+      "motif_hex": "0a",
+      "primitive_bytes": 1,
+      "max_matching_token_bytes": 16,
+      "state_history_through": 34,
+      "period_start": 18,
+      "certified_period": 1,
+      "native_checks": 9,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 62500000002,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                64469
+              ],
+              62499999999
+            ],
+            [
+              [
+                64469,
+                21301,
+                128841
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "indent": {
+      "motif_hex": "0a2020",
+      "primitive_bytes": 3,
+      "max_matching_token_bytes": 6,
+      "state_history_through": 14,
+      "period_start": 8,
+      "certified_period": 1,
+      "native_checks": 21,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 166666666671,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                31835
+              ],
+              1
+            ],
+            [
+              [
+                59384
+              ],
+              166666666667
+            ],
+            [
+              [
+                59384,
+                4066,
+                256
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 1,
+          "length": 1000000000017,
+          "tokens": 166666666670,
+          "stored_ids": 3,
+          "emit_steps": 3,
+          "chunks": [
+            [
+              [
+                59384
+              ],
+              166666666668
+            ],
+            [
+              [
+                59384,
+                4066
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 2,
+          "length": 1000000000017,
+          "tokens": 166666666671,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                793
+              ],
+              1
+            ],
+            [
+              [
+                59384
+              ],
+              166666666667
+            ],
+            [
+              [
+                59384,
+                59384,
+                220
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "binary": {
+      "motif_hex": "6162",
+      "primitive_bytes": 2,
+      "max_matching_token_bytes": 4,
+      "state_history_through": 11,
+      "period_start": 7,
+      "certified_period": 1,
+      "native_checks": 12,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 250000000005,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                68822
+              ],
+              250000000002
+            ],
+            [
+              [
+                68822,
+                378,
+                4216
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 1,
+          "length": 1000000000017,
+          "tokens": 250000000005,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                65
+              ],
+              1
+            ],
+            [
+              [
+                68822
+              ],
+              250000000002
+            ],
+            [
+              [
+                68822,
+                68822
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "shifted_repeat": {
+      "motif_hex": "6161616162",
+      "primitive_bytes": 5,
+      "max_matching_token_bytes": 4,
+      "state_history_through": 9,
+      "period_start": 5,
+      "certified_period": 1,
+      "native_checks": 30,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 400000000006,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                55894,
+                378
+              ],
+              200000000002
+            ],
+            [
+              [
+                55894,
+                180726
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 2,
+          "length": 1000000000017,
+          "tokens": 400000000007,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                64
+              ],
+              1
+            ],
+            [
+              [
+                378,
+                55894
+              ],
+              200000000002
+            ],
+            [
+              [
+                378,
+                45037
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 4,
+          "length": 1000000000017,
+          "tokens": 400000000007,
+          "stored_ids": 7,
+          "emit_steps": 7,
+          "chunks": [
+            [
+              [
+                3103,
+                3545
+              ],
+              1
+            ],
+            [
+              [
+                378,
+                55894
+              ],
+              200000000001
+            ],
+            [
+              [
+                378,
+                55894,
+                4216
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "digits": {
+      "motif_hex": "313233",
+      "primitive_bytes": 3,
+      "max_matching_token_bytes": 3,
+      "state_history_through": 9,
+      "period_start": 6,
+      "certified_period": 1,
+      "native_checks": 18,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 333333333339,
+          "stored_ids": 3,
+          "emit_steps": 3,
+          "chunks": [
+            [
+              [
+                7633
+              ],
+              333333333337
+            ],
+            [
+              [
+                7633,
+                7633
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 1,
+          "length": 1000000000017,
+          "tokens": 333333333340,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                1860
+              ],
+              1
+            ],
+            [
+              [
+                7633
+              ],
+              333333333336
+            ],
+            [
+              [
+                7633,
+                899,
+                2911
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 2,
+          "length": 1000000000017,
+          "tokens": 333333333340,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                18
+              ],
+              1
+            ],
+            [
+              [
+                7633
+              ],
+              333333333336
+            ],
+            [
+              [
+                7633,
+                7633,
+                899
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "alphanum": {
+      "motif_hex": "613162303278",
+      "primitive_bytes": 6,
+      "max_matching_token_bytes": 2,
+      "state_history_through": 4,
+      "period_start": 2,
+      "certified_period": 1,
+      "native_checks": 36,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 666666666679,
+          "stored_ids": 7,
+          "emit_steps": 7,
+          "chunks": [
+            [
+              [
+                64
+              ],
+              1
+            ],
+            [
+              [
+                16,
+                65,
+                3286,
+                16074
+              ],
+              166666666669
+            ],
+            [
+              [
+                16,
+                65
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 3,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 6,
+          "emit_steps": 6,
+          "chunks": [
+            [
+              [
+                3286,
+                16074,
+                16,
+                65
+              ],
+              166666666669
+            ],
+            [
+              [
+                3286,
+                87
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 5,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 6,
+          "emit_steps": 6,
+          "chunks": [
+            [
+              [
+                16074,
+                16,
+                65,
+                3286
+              ],
+              166666666669
+            ],
+            [
+              [
+                16074,
+                16
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "phrase": {
+      "motif_hex": "68656c6c6f20",
+      "primitive_bytes": 6,
+      "max_matching_token_bytes": 6,
+      "state_history_through": 12,
+      "period_start": 6,
+      "certified_period": 1,
+      "native_checks": 42,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 166666666670,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                24912
+              ],
+              1
+            ],
+            [
+              [
+                40617
+              ],
+              166666666667
+            ],
+            [
+              [
+                40617,
+                1392
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 3,
+          "length": 1000000000017,
+          "tokens": 166666666671,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                746
+              ],
+              1
+            ],
+            [
+              [
+                40617
+              ],
+              166666666668
+            ],
+            [
+              [
+                40617,
+                220
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 5,
+          "length": 1000000000017,
+          "tokens": 166666666670,
+          "stored_ids": 3,
+          "emit_steps": 3,
+          "chunks": [
+            [
+              [
+                40617
+              ],
+              166666666668
+            ],
+            [
+              [
+                40617,
+                501
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "code": {
+      "motif_hex": "3a3a3c543e28293b",
+      "primitive_bytes": 8,
+      "max_matching_token_bytes": 4,
+      "state_history_through": 8,
+      "period_start": 4,
+      "certified_period": 1,
+      "native_checks": 48,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 375000000007,
+          "stored_ids": 7,
+          "emit_steps": 7,
+          "chunks": [
+            [
+              [
+                742,
+                5833,
+                112942
+              ],
+              125000000001
+            ],
+            [
+              [
+                742,
+                5833,
+                112942,
+                25
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 4,
+          "length": 1000000000017,
+          "tokens": 375000000007,
+          "stored_ids": 7,
+          "emit_steps": 7,
+          "chunks": [
+            [
+              [
+                112942,
+                742,
+                5833
+              ],
+              125000000001
+            ],
+            [
+              [
+                112942,
+                742,
+                5833,
+                29
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 7,
+          "length": 1000000000017,
+          "tokens": 375000000007,
+          "stored_ids": 7,
+          "emit_steps": 7,
+          "chunks": [
+            [
+              [
+                26
+              ],
+              1
+            ],
+            [
+              [
+                742,
+                5833,
+                112942
+              ],
+              125000000001
+            ],
+            [
+              [
+                742,
+                5833,
+                112942
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "json": {
+      "motif_hex": "7b2278223a307d2c",
+      "primitive_bytes": 8,
+      "max_matching_token_bytes": 4,
+      "state_history_through": 8,
+      "period_start": 4,
+      "certified_period": 1,
+      "native_checks": 48,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 500000000009,
+          "stored_ids": 9,
+          "emit_steps": 9,
+          "chunks": [
+            [
+              [
+                10848
+              ],
+              1
+            ],
+            [
+              [
+                87,
+                1243,
+                15,
+                138064
+              ],
+              125000000001
+            ],
+            [
+              [
+                87,
+                1243,
+                15,
+                34684
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 4,
+          "length": 1000000000017,
+          "tokens": 500000000009,
+          "stored_ids": 9,
+          "emit_steps": 9,
+          "chunks": [
+            [
+              [
+                25
+              ],
+              1
+            ],
+            [
+              [
+                15,
+                138064,
+                87,
+                1243
+              ],
+              125000000001
+            ],
+            [
+              [
+                15,
+                138064,
+                87,
+                1243
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 7,
+          "length": 1000000000017,
+          "tokens": 500000000010,
+          "stored_ids": 10,
+          "emit_steps": 10,
+          "chunks": [
+            [
+              [
+                11,
+                10848
+              ],
+              1
+            ],
+            [
+              [
+                87,
+                1243,
+                15,
+                138064
+              ],
+              125000000001
+            ],
+            [
+              [
+                87,
+                1243,
+                15,
+                4180
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "punctuation": {
+      "motif_hex": "3a3a3d3e3c2d",
+      "primitive_bytes": 6,
+      "max_matching_token_bytes": 2,
+      "state_history_through": 6,
+      "period_start": 4,
+      "certified_period": 1,
+      "native_checks": 36,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 10,
+          "emit_steps": 10,
+          "chunks": [
+            [
+              [
+                742,
+                28,
+                3784,
+                12
+              ],
+              166666666668
+            ],
+            [
+              [
+                742,
+                28,
+                3784,
+                12,
+                742,
+                28
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 3,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 10,
+          "emit_steps": 10,
+          "chunks": [
+            [
+              [
+                3784,
+                12,
+                742,
+                28
+              ],
+              166666666668
+            ],
+            [
+              [
+                3784,
+                12,
+                742,
+                28,
+                3784,
+                12
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 5,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 10,
+          "emit_steps": 10,
+          "chunks": [
+            [
+              [
+                12,
+                742,
+                28,
+                3784
+              ],
+              166666666668
+            ],
+            [
+              [
+                12,
+                742,
+                28,
+                3784,
+                12,
+                742
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "jp": {
+      "motif_hex": "e697a5e69cace8aa9e",
+      "primitive_bytes": 9,
+      "max_matching_token_bytes": 6,
+      "state_history_through": 12,
+      "period_start": 6,
+      "certified_period": 1,
+      "native_checks": 63,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 222222222226,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                9048,
+                40909
+              ],
+              111111111112
+            ],
+            [
+              [
+                9048,
+                40909
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 4,
+          "length": 1000000000017,
+          "tokens": 222222222229,
+          "stored_ids": 7,
+          "emit_steps": 7,
+          "chunks": [
+            [
+              [
+                250,
+                105
+              ],
+              1
+            ],
+            [
+              [
+                40909,
+                9048
+              ],
+              111111111112
+            ],
+            [
+              [
+                40909,
+                2292,
+                162
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 8,
+          "length": 1000000000017,
+          "tokens": 222222222227,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                252
+              ],
+              1
+            ],
+            [
+              [
+                9048,
+                40909
+              ],
+              111111111112
+            ],
+            [
+              [
+                9048,
+                9697
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "combining": {
+      "motif_hex": "65cc81",
+      "primitive_bytes": 3,
+      "max_matching_token_bytes": 2,
+      "state_history_through": 4,
+      "period_start": 2,
+      "certified_period": 1,
+      "native_checks": 18,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                68,
+                13430
+              ],
+              333333333338
+            ],
+            [
+              [
+                68,
+                13430
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 1,
+          "length": 1000000000017,
+          "tokens": 666666666678,
+          "stored_ids": 4,
+          "emit_steps": 4,
+          "chunks": [
+            [
+              [
+                13430,
+                68
+              ],
+              333333333338
+            ],
+            [
+              [
+                13430,
+                68
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 2,
+          "length": 1000000000017,
+          "tokens": 666666666679,
+          "stored_ids": 5,
+          "emit_steps": 5,
+          "chunks": [
+            [
+              [
+                223
+              ],
+              1
+            ],
+            [
+              [
+                68,
+                13430
+              ],
+              333333333338
+            ],
+            [
+              [
+                68,
+                136
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "emoji": {
+      "motif_hex": "f09f91a9e2808df09f92bb",
+      "primitive_bytes": 11,
+      "max_matching_token_bytes": 3,
+      "state_history_through": 6,
+      "period_start": 3,
+      "certified_period": 1,
+      "native_checks": 66,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 454545454553,
+          "stored_ids": 8,
+          "emit_steps": 8,
+          "chunks": [
+            [
+              [
+                28823,
+                102,
+                2524,
+                31446,
+                119
+              ],
+              90909090910
+            ],
+            [
+              [
+                28823,
+                102,
+                2524
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 5,
+          "length": 1000000000017,
+          "tokens": 454545454555,
+          "stored_ids": 10,
+          "emit_steps": 10,
+          "chunks": [
+            [
+              [
+                222,
+                235
+              ],
+              1
+            ],
+            [
+              [
+                31446,
+                119,
+                28823,
+                102,
+                2524
+              ],
+              90909090910
+            ],
+            [
+              [
+                31446,
+                119,
+                172
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 10,
+          "length": 1000000000017,
+          "tokens": 454545454554,
+          "stored_ids": 9,
+          "emit_steps": 9,
+          "chunks": [
+            [
+              [
+                119,
+                28823,
+                102,
+                2524,
+                31446
+              ],
+              90909090910
+            ],
+            [
+              [
+                119,
+                28823,
+                102,
+                318
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "random_ascii": {
+      "motif_hex": "514f353a68422f4a6c4c2e303e7b2d2a646143",
+      "primitive_bytes": 19,
+      "max_matching_token_bytes": 2,
+      "state_history_through": 6,
+      "period_start": 4,
+      "certified_period": 1,
+      "native_checks": 114,
+      "skipped_native_checks": 0,
+      "symbolic_queries": [
+        {
+          "phase": 0,
+          "length": 1000000000017,
+          "tokens": 684210526328,
+          "stored_ids": 17,
+          "emit_steps": 17,
+          "chunks": [
+            [
+              [
+                48
+              ],
+              1
+            ],
+            [
+              [
+                46,
+                20,
+                103300,
+                33,
+                58676,
+                75,
+                43,
+                13,
+                15,
+                11679,
+                169654,
+                2529,
+                132006
+              ],
+              52631578948
+            ],
+            [
+              [
+                46,
+                20,
+                103300
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 9,
+          "length": 1000000000017,
+          "tokens": 684210526328,
+          "stored_ids": 17,
+          "emit_steps": 17,
+          "chunks": [
+            [
+              [
+                43,
+                13,
+                15,
+                11679,
+                169654,
+                2529,
+                132006,
+                46,
+                20,
+                103300,
+                33,
+                58676,
+                75
+              ],
+              52631578948
+            ],
+            [
+              [
+                43,
+                13,
+                15,
+                11679
+              ],
+              1
+            ]
+          ]
+        },
+        {
+          "phase": 18,
+          "length": 1000000000017,
+          "tokens": 684210526328,
+          "stored_ids": 17,
+          "emit_steps": 17,
+          "chunks": [
+            [
+              [
+                132006,
+                46,
+                20,
+                103300,
+                33,
+                58676,
+                75,
+                43,
+                13,
+                15,
+                11679,
+                169654,
+                2529
+              ],
+              52631578948
+            ],
+            [
+              [
+                132006,
+                46,
+                20,
+                25
+              ],
+              1
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

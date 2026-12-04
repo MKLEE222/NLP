@@ -1,0 +1,69 @@
+name: Published BPE kernel on snapshot requests
+on:
+  push:
+    branches: [bpe-paper-snapshot-compare]
+    paths:
+      - 'paper_compare/**'
+      - '.github/workflows/bpe-paper-snapshot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bpe-exploration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1]
+    env:
+      PYTHONHASHSEED: ${{ matrix.replica }}
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check out pinned reference source
+        uses: actions/checkout@v4
+        with:
+          repository: openai/tiktoken
+          ref: 97e49cbadd500b5cc9dbb51a486f0b42e6701bee
+          path: vendor-tiktoken
+          persist-credentials: false
+      - name: Check out Jiang and Gong's published implementation
+        uses: actions/checkout@v4
+        with:
+          repository: ModelTC/mtc-inc-bpe
+          ref: 6fcbe980ebb77c0e840169eefe9a368fae547bab
+          path: paper-source
+          persist-credentials: false
+      - name: Load recorded editing sessions
+        uses: actions/checkout@v4
+        with:
+          repository: josephg/editing-traces
+          ref: 762fa6c51605c88a05ebe5c4b9d4540caca30b97
+          path: editing-traces
+          persist-credentials: false
+      - name: Build reference and indexed entry points in the same release binary
+        run: |
+          python bpe_public_exploration/v7_native/build_index.py vendor-tiktoken
+          python bpe_public_exploration/v7_native/cursor_build.py vendor-tiktoken
+          python paper_compare/build.py vendor-tiktoken
+          python -m pip install ./vendor-tiktoken 'regex==2025.9.18'
+      - name: Replay editor patches
+        run: |
+          mkdir -p bpe-output
+          python -u paper_compare/run.py | tee bpe-output/run.log
+        shell: bash
+      - name: Preserve positive and negative results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bpe-paper-snapshots-${{ matrix.replica }}
+          path: bpe-output/
+          if-no-files-found: warn
+          retention-days: 14

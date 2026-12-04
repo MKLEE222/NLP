@@ -1,0 +1,34 @@
+name: Actual Tiktokenizer request path
+on:
+  push:
+    branches: [bpe-paper-snapshot-compare]
+    paths: ['external_ui/**', '.github/workflows/bpe-viewer-request.yml']
+permissions:
+  contents: read
+jobs:
+  viewer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          repository: dqbd/tiktokenizer
+          ref: d71e128430579078c9342b9268073356cc751787
+          path: viewer
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: josephg/editing-traces
+          ref: 762fa6c51605c88a05ebe5c4b9d4540caca30b97
+          path: editing-traces
+          persist-credentials: false
+      - run: npm install --prefix external_ui --no-save --no-audit tiktoken@1.0.15 graphemer@1.4.0 esbuild@0.25.0
+      - run: node external_ui/request.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: request-path
+          path: view_results.json

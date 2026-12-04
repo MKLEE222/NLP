@@ -1,0 +1,1 @@
+Run the endpoints and semantic probes on both pinned vocabularies from 0abc9d58ecf0f057b53c650063b03a796a1888c8.

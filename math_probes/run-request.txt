@@ -1,2 +1,3 @@
-Run requested 2026-12-04 against archive 0da5d3ffd2257f1d54941faa74ee99cccf8a9cba.
+Rerun requested 2026-12-04 against 0da5d3ffd2257f1d54941faa74ee99cccf8a9cba.
+Pin Ubuntu 24.04 to retain the archived Python 3.13.5 runtime.
 Suites: event_diff, geometry, trained2048, trained8192, reality.

@@ -20,3 +20,5 @@ b3bf612c6f4a3dd0eb22be08e5b5fe9f1cbccccc  structure_lab.py
 acce49fb1f508829f1c3c048d8ee413ab5415ad5  structure_results_8192.json
 12ebaf911db077a4096597cfe9cfed3fc695d649  subtree_reuse_probe.json
 38ad33e04d3077173b945a55c2a74b7422b6f63d  subtree_reuse_probe.py
+97ab2ca94e134e2d4a2037eef338e091e6744063  exact_edit_tokenizer.py
+5cbca14d820cd307b06f68eb62a5817e1771e3aa  reality_supplement.tar.xz

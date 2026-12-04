@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [event_diff, geometry, trained2048, trained8192]
+        suite: [event_diff, geometry, trained2048, trained8192, reality]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,7 +23,11 @@ jobs:
       - run: |
           set -o pipefail
           mkdir -p math-output/${{ matrix.suite }}
-          python -u math_probes/run_suite.py ${{ matrix.suite }} | tee math-output/${{ matrix.suite }}/run.log
+          if [ "${{ matrix.suite }}" = reality ]; then
+            python -u math_probes/run_reality.py | tee math-output/reality/run.log
+          else
+            python -u math_probes/run_suite.py ${{ matrix.suite }} | tee math-output/${{ matrix.suite }}/run.log
+          fi
         shell: bash
       - uses: actions/upload-artifact@v4
         if: always()

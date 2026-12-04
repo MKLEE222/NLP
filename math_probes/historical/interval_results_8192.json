@@ -1,0 +1,60 @@
+{
+  "rules": 8192,
+  "vocab": 8448,
+  "rectangles": 8192,
+  "all_pairs": 71368704,
+  "area": 2704645,
+  "max_overlap": 1,
+  "explicit_memberships": 170649,
+  "interval_endpoints": 32768,
+  "index_entries": 16136,
+  "index_nodes": 4297,
+  "pair_checks": 28192,
+  "pair_errors": 0,
+  "pair_times": {
+    "fringe": {
+      "median_ms": 48.54640299993207,
+      "checksum": 36224680
+    },
+    "interval_index": {
+      "median_ms": 27.15158099999826,
+      "checksum": 36224680
+    }
+  },
+  "heldout_unique_pieces": 4752,
+  "heldout_piece_occurrences": 63123,
+  "stress_pieces": 24,
+  "encoding_errors": 0,
+  "dp_candidate_tests": 73943,
+  "encoding_times": {
+    "unique_heldout_pieces": {
+      "heap": {
+        "median_ms": 26.84775099999115,
+        "checksum": 9270
+      },
+      "fringe_dp": {
+        "median_ms": 50.05380300008255,
+        "checksum": 9270
+      },
+      "geometry_dp": {
+        "median_ms": 44.571991999987404,
+        "checksum": 9270
+      }
+    },
+    "stress": {
+      "heap": {
+        "median_ms": 8.742328000039379,
+        "checksum": 2784
+      },
+      "fringe_dp": {
+        "median_ms": 59.122614999978396,
+        "checksum": 2784
+      },
+      "geometry_dp": {
+        "median_ms": 32.27151800001593,
+        "checksum": 2784
+      }
+    }
+  },
+  "elapsed_s": 4.0382888440000215
+}

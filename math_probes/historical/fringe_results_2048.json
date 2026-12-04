@@ -1,0 +1,199 @@
+{
+  "geometry": {
+    "vocab_size": 2304,
+    "possible_pairs": 5308416,
+    "nonempty_rectangles": 2048,
+    "membership_entries": 26036,
+    "area_sum": 198621,
+    "union_size": 198621,
+    "duplicate_coverage": 0,
+    "largest_rectangles": [
+      [
+        16233,
+        256,
+        21,
+        773
+      ],
+      [
+        10441,
+        276,
+        197,
+        53
+      ],
+      [
+        7072,
+        278,
+        208,
+        34
+      ],
+      [
+        6895,
+        262,
+        197,
+        35
+      ],
+      [
+        5880,
+        521,
+        147,
+        40
+      ]
+    ]
+  },
+  "blocked_examples": {
+    "tie": {
+      "data_hex": "222222",
+      "candidate": [
+        314,
+        1,
+        2,
+        3
+      ],
+      "killer": [
+        314,
+        0,
+        1,
+        2
+      ]
+    },
+    "priority": {
+      "data_hex": "66756e63746f6f6c73",
+      "candidate": [
+        599,
+        4,
+        5,
+        6
+      ],
+      "killer": [
+        281,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "weighted_blocker_fanout": {
+    "1": 62186,
+    "2": 28767
+  },
+  "model": {
+    "source": "self-trained explicit rules on Python stdlib",
+    "rules": 2048
+  },
+  "holdout_unique_pieces": 4752,
+  "holdout_piece_occurrences": 63123,
+  "groups": {
+    "heldout_source_all_unique_piece_cuts": {
+      "cases": 26560,
+      "cross": 18412,
+      "mismatch": 0,
+      "strict_mismatch": 1584,
+      "weak_mismatch": 960,
+      "probes": 64864,
+      "multi_witness": 0,
+      "max_probes": 8
+    },
+    "random_vocab_pairs": {
+      "cases": 20000,
+      "cross": 747,
+      "mismatch": 0,
+      "strict_mismatch": 4,
+      "weak_mismatch": 39,
+      "probes": 88448,
+      "multi_witness": 0,
+      "max_probes": 11
+    },
+    "canonical_rule_cuts": {
+      "cases": 2048,
+      "cross": 2048,
+      "mismatch": 0,
+      "strict_mismatch": 0,
+      "weak_mismatch": 41,
+      "probes": 5794,
+      "multi_witness": 0,
+      "max_probes": 8
+    },
+    "repeat_all_cuts": {
+      "cases": 850,
+      "cross": 494,
+      "mismatch": 0,
+      "strict_mismatch": 473,
+      "weak_mismatch": 340,
+      "probes": 2728,
+      "multi_witness": 0,
+      "max_probes": 8
+    },
+    "small_multilingual_raw_bytes": {
+      "cases": 110,
+      "cross": 25,
+      "mismatch": 0,
+      "strict_mismatch": 0,
+      "weak_mismatch": 0,
+      "probes": 170,
+      "multi_witness": 0,
+      "max_probes": 6
+    }
+  },
+  "blockers": {
+    "selected_unique_pieces": 18412,
+    "blocked_unique_pieces": 10903,
+    "selected_weighted": 182989,
+    "blocked_weighted": 119720,
+    "same_rank_blocked_weighted": 34497,
+    "pieces_with_block_weighted": 33266
+  },
+  "nonmonotone_holdout_pieces": 0,
+  "examples": {
+    "strict": {
+      "data_hex": "222222",
+      "cut": 1,
+      "expected": 314,
+      "pred": null,
+      "left": [
+        [
+          34,
+          -1,
+          1000000000000
+        ]
+      ],
+      "right": [
+        [
+          34,
+          -1,
+          314
+        ],
+        [
+          314,
+          314,
+          1000000000000
+        ]
+      ]
+    },
+    "weak": {
+      "data_hex": "222222",
+      "cut": 2,
+      "expected": 371,
+      "pred": 314,
+      "left": [
+        [
+          34,
+          -1,
+          314
+        ],
+        [
+          314,
+          314,
+          1000000000000
+        ]
+      ],
+      "right": [
+        [
+          34,
+          -1,
+          1000000000000
+        ]
+      ]
+    }
+  },
+  "elapsed": 2.175143003463745
+}

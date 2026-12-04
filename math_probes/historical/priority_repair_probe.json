@@ -1,0 +1,130 @@
+{
+  "cl100k_base": {
+    "groups": {
+      "source_derived_raw_short": {
+        "cases": 1200,
+        "ordered_exact_minimal": 1200,
+        "simultaneous_overshoot": 0,
+        "extra_tokens": 0,
+        "ordered_volume": 7157,
+        "simultaneous_volume": 7157,
+        "ordered_queries": 447,
+        "simultaneous_queries": 447,
+        "ordered_loops": 1241,
+        "simultaneous_loops": 1241,
+        "full_new_bytes": 8551,
+        "minimal_core_bytes": 6974
+      },
+      "constructed_long_raw": {
+        "cases": 600,
+        "ordered_exact_minimal": 600,
+        "simultaneous_overshoot": 2,
+        "extra_tokens": 2,
+        "ordered_volume": 6227,
+        "simultaneous_volume": 6213,
+        "ordered_queries": 1273,
+        "simultaneous_queries": 1267,
+        "ordered_loops": 694,
+        "simultaneous_loops": 691,
+        "full_new_bytes": 56780,
+        "minimal_core_bytes": 5388
+      },
+      "repetitive_raw": {
+        "cases": 240,
+        "ordered_exact_minimal": 240,
+        "simultaneous_overshoot": 5,
+        "extra_tokens": 5,
+        "ordered_volume": 8974,
+        "simultaneous_volume": 8927,
+        "ordered_queries": 881,
+        "simultaneous_queries": 846,
+        "ordered_loops": 535,
+        "simultaneous_loops": 519,
+        "full_new_bytes": 21722,
+        "minimal_core_bytes": 3558
+      }
+    },
+    "first_overshoot_example": {
+      "old": "0a2020202020202020202020206e6f74656e74726965737461626c6520626f74686e616d650a2020202020202020202020202020202020202020696e746f20707265636564696e672061726520737472696e676d65616e73656c66207570646174652064726f70206172677061727365",
+      "p": 16,
+      "q": 18,
+      "insert": "",
+      "ordered": [
+        3,
+        6
+      ],
+      "simultaneous": [
+        2,
+        6
+      ],
+      "oracle": [
+        3,
+        6
+      ]
+    }
+  },
+  "o200k_base": {
+    "groups": {
+      "source_derived_raw_short": {
+        "cases": 1200,
+        "ordered_exact_minimal": 1200,
+        "simultaneous_overshoot": 0,
+        "extra_tokens": 0,
+        "ordered_volume": 7157,
+        "simultaneous_volume": 7157,
+        "ordered_queries": 473,
+        "simultaneous_queries": 473,
+        "ordered_loops": 1253,
+        "simultaneous_loops": 1253,
+        "full_new_bytes": 8551,
+        "minimal_core_bytes": 6956
+      },
+      "constructed_long_raw": {
+        "cases": 600,
+        "ordered_exact_minimal": 600,
+        "simultaneous_overshoot": 2,
+        "extra_tokens": 2,
+        "ordered_volume": 6275,
+        "simultaneous_volume": 6268,
+        "ordered_queries": 1281,
+        "simultaneous_queries": 1277,
+        "ordered_loops": 697,
+        "simultaneous_loops": 695,
+        "full_new_bytes": 56780,
+        "minimal_core_bytes": 5323
+      },
+      "repetitive_raw": {
+        "cases": 240,
+        "ordered_exact_minimal": 240,
+        "simultaneous_overshoot": 1,
+        "extra_tokens": 1,
+        "ordered_volume": 13213,
+        "simultaneous_volume": 13116,
+        "ordered_queries": 1065,
+        "simultaneous_queries": 1023,
+        "ordered_loops": 648,
+        "simultaneous_loops": 629,
+        "full_new_bytes": 21722,
+        "minimal_core_bytes": 4125
+      }
+    },
+    "first_overshoot_example": {
+      "old": "0a2020202020202020202020206e6f74656e74726965737461626c6520626f74686e616d650a2020202020202020202020202020202020202020696e746f20707265636564696e672061726520737472696e676d65616e73656c66207570646174652064726f70206172677061727365",
+      "p": 16,
+      "q": 18,
+      "insert": "",
+      "ordered": [
+        3,
+        6
+      ],
+      "simultaneous": [
+        2,
+        6
+      ],
+      "oracle": [
+        3,
+        6
+      ]
+    }
+  }
+}

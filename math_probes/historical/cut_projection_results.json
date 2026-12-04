@@ -1,0 +1,45 @@
+{
+  "rules": 8192,
+  "alternative_splits": 5768,
+  "late_alternative_splits": 2573,
+  "groups": {
+    "heldout": {
+      "pieces": 4752,
+      "boundaries": 26560,
+      "rank_id_mismatch": 0,
+      "rank_history_mismatch": 0,
+      "rank_nonmonotone": 0,
+      "projection_mismatch": 0,
+      "projection_boundary_errors": 0
+    },
+    "random": {
+      "pieces": 2000,
+      "boundaries": 68449,
+      "rank_id_mismatch": 0,
+      "rank_history_mismatch": 0,
+      "rank_nonmonotone": 0,
+      "projection_mismatch": 0,
+      "projection_boundary_errors": 0
+    },
+    "repeat": {
+      "pieces": 20,
+      "boundaries": 8480,
+      "rank_id_mismatch": 0,
+      "rank_history_mismatch": 0,
+      "rank_nonmonotone": 0,
+      "projection_mismatch": 0,
+      "projection_boundary_errors": 0
+    },
+    "token_concats": {
+      "pieces": 10000,
+      "boundaries": 197329,
+      "rank_id_mismatch": 0,
+      "rank_history_mismatch": 0,
+      "rank_nonmonotone": 0,
+      "projection_mismatch": 0,
+      "projection_boundary_errors": 0
+    }
+  },
+  "first_error": null,
+  "elapsed_s": 5.224029972000039
+}

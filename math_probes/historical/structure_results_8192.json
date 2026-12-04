@@ -1,0 +1,193 @@
+{
+  "train_files": [
+    "argparse.py",
+    "ast.py",
+    "inspect.py",
+    "difflib.py",
+    "typing.py",
+    "pydoc.py",
+    "dataclasses.py"
+  ],
+  "test_files": [
+    "functools.py",
+    "enum.py",
+    "statistics.py",
+    "tokenize.py",
+    "dis.py",
+    "textwrap.py"
+  ],
+  "train_bytes": 686544,
+  "test_bytes": 269001,
+  "rules": 8192,
+  "graph": {
+    "edges": 108486,
+    "comparable_pairs": 8687005,
+    "level_width_max": 230,
+    "competition_edges": 96586,
+    "generation_edges": 11966,
+    "depth": 87,
+    "moved": 8190,
+    "pairs": 33550336
+  },
+  "canonical_tokens": 8448,
+  "tree_trace_mismatches": 0,
+  "expanded_trace_entries": 41697,
+  "noncanonical_tokens": [],
+  "holdout_pieces": 63123,
+  "unique_pieces": 4752,
+  "reorder_id_or_span_mismatches": 0,
+  "reorder_trace_mismatches": 0,
+  "trace_recovery_mismatches": 0,
+  "nonmonotone_event_pieces": 0,
+  "cutoff_cases": 14256,
+  "cutoff_mismatches": 0,
+  "observed_merges": 194904,
+  "recovered_merge_events": 194904,
+  "active_rules": 3896,
+  "max_piece_bytes": 80,
+  "unique_piece_merge_count": {
+    "p50": 4,
+    "p95": 10,
+    "max": 77
+  },
+  "unique_piece_active_level_count": {
+    "p50": 4,
+    "p95": 8,
+    "max": 18
+  },
+  "edit_samples": 3000,
+  "edit_survival_changes": {
+    "p50": 0,
+    "p95": 2,
+    "max": 9
+  },
+  "edit_event_changes": {
+    "p50": 1,
+    "p95": 3,
+    "max": 48
+  },
+  "edits_event_more_than_survival": 940,
+  "stress": [
+    {
+      "byte": "b' '",
+      "n": 32,
+      "shifted_survival_changes": 3,
+      "shifted_event_changes": 31,
+      "old_ids": 2,
+      "new_ids": 3
+    },
+    {
+      "byte": "b' '",
+      "n": 128,
+      "shifted_survival_changes": 15,
+      "shifted_event_changes": 127,
+      "old_ids": 8,
+      "new_ids": 9
+    },
+    {
+      "byte": "b' '",
+      "n": 512,
+      "shifted_survival_changes": 63,
+      "shifted_event_changes": 511,
+      "old_ids": 32,
+      "new_ids": 33
+    },
+    {
+      "byte": "b'a'",
+      "n": 32,
+      "shifted_survival_changes": 31,
+      "shifted_event_changes": 31,
+      "old_ids": 16,
+      "new_ids": 17
+    },
+    {
+      "byte": "b'a'",
+      "n": 128,
+      "shifted_survival_changes": 127,
+      "shifted_event_changes": 127,
+      "old_ids": 64,
+      "new_ids": 65
+    },
+    {
+      "byte": "b'a'",
+      "n": 512,
+      "shifted_survival_changes": 511,
+      "shifted_event_changes": 511,
+      "old_ids": 256,
+      "new_ids": 257
+    },
+    {
+      "byte": "b'0'",
+      "n": 32,
+      "shifted_survival_changes": 31,
+      "shifted_event_changes": 31,
+      "old_ids": 16,
+      "new_ids": 17
+    },
+    {
+      "byte": "b'0'",
+      "n": 128,
+      "shifted_survival_changes": 127,
+      "shifted_event_changes": 127,
+      "old_ids": 64,
+      "new_ids": 65
+    },
+    {
+      "byte": "b'0'",
+      "n": 512,
+      "shifted_survival_changes": 511,
+      "shifted_event_changes": 511,
+      "old_ids": 256,
+      "new_ids": 257
+    },
+    {
+      "byte": "b'\\n'",
+      "n": 32,
+      "shifted_survival_changes": 30,
+      "shifted_event_changes": 31,
+      "old_ids": 16,
+      "new_ids": 16
+    },
+    {
+      "byte": "b'\\n'",
+      "n": 128,
+      "shifted_survival_changes": 126,
+      "shifted_event_changes": 127,
+      "old_ids": 64,
+      "new_ids": 64
+    },
+    {
+      "byte": "b'\\n'",
+      "n": 512,
+      "shifted_survival_changes": 510,
+      "shifted_event_changes": 511,
+      "old_ids": 256,
+      "new_ids": 256
+    },
+    {
+      "byte": "b'-'",
+      "n": 32,
+      "shifted_survival_changes": 1,
+      "shifted_event_changes": 31,
+      "old_ids": 1,
+      "new_ids": 2
+    },
+    {
+      "byte": "b'-'",
+      "n": 128,
+      "shifted_survival_changes": 7,
+      "shifted_event_changes": 127,
+      "old_ids": 4,
+      "new_ids": 5
+    },
+    {
+      "byte": "b'-'",
+      "n": 512,
+      "shifted_survival_changes": 31,
+      "shifted_event_changes": 511,
+      "old_ids": 16,
+      "new_ids": 17
+    }
+  ],
+  "elapsed_seconds": 1.3214824199676514
+}

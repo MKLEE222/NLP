@@ -1,0 +1,48 @@
+{
+  "vocab": "o200k_base",
+  "sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d",
+  "tokens": 199998,
+  "rules": 199742,
+  "alternative_splits": 246447,
+  "late_alternative_splits": 71370,
+  "max_overlap": 1,
+  "rectangles": 199742,
+  "all_pairs": 39999200004,
+  "incompatible_pairs": 812709559,
+  "endpoint_records": 798968,
+  "coordinate_records": 399996,
+  "index_entries": 432798,
+  "pair_tests": {
+    "pairs": 209742,
+    "pair_errors": 0,
+    "positive_pairs": 199949
+  },
+  "groups": {
+    "heldout_common_pieces": {
+      "pieces": 4752,
+      "boundaries": 26560,
+      "projection_errors": 0,
+      "explicit_id_errors": 0,
+      "explicit_history_errors": 0,
+      "nonmonotone": 0
+    },
+    "stress_raw": {
+      "pieces": 19,
+      "boundaries": 3429,
+      "projection_errors": 0,
+      "explicit_id_errors": 0,
+      "explicit_history_errors": 0,
+      "nonmonotone": 0
+    },
+    "token_concat_raw": {
+      "pieces": 1000,
+      "boundaries": 19868,
+      "projection_errors": 0,
+      "explicit_id_errors": 0,
+      "explicit_history_errors": 0,
+      "nonmonotone": 0
+    }
+  },
+  "heldout_occurrences": 63123,
+  "elapsed_s": 14.957052572000066
+}

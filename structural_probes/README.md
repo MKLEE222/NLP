@@ -1,0 +1,25 @@
+# Two representations of exact raw BPE
+Development probes, 2026-12-04. Neither probe depends on editing, the viewer, or a throughput objective.
+
+## A. An exact occurrence graph and local synchronization
+Let vertices be vocabulary tokens occurring at actual byte spans. Connect two vertices only when they are adjacent, and raw encoding their concatenation returns those two IDs. Under the known canonical-token and pairwise-composition conditions, paths from byte 0 to byte n are precisely canonical encodings of the whole input. By determinism there is one such path. The backward DAG decoder uses only pair checks, not the whole-input merge scheduler; the production reference is used to test its output. Pair queries in this prototype use a slow/raw native encoding subroutine, so this is not a claim of removing all merge computation or improving runtime. See [GitHub bpe composition](https://github.blog/ai-and-ml/llms/so-many-tokens-so-little-time-introducing-a-faster-more-flexible-byte-pair-tokenizer/) and compare state compression with [BPE tokenization DFA](https://arxiv.org/abs/2405.07671) and prefix state with [Jiang and Gong](https://arxiv.org/abs/2605.30813).
+
+For a given seam strictly inside a window, admit every occurrence containing the first byte as an entry and every occurrence containing the last byte as an exit. The true path induces one of these paths. Therefore a seam is certified present if all feasible paths split there, absent if all cross there, and otherwise unresolved. This remains sound when some admitted paths would not extend globally. Such certificates are sufficient; they need not characterize every synchronizing substring. A simple baseline says a seam survives if no vocabulary occurrence crosses it. The path test can prove survival even with crossing occurrences.
+
+The experiment prebuilds the whole occurrence graph. The window radius defines the local path constraints, **not the number of bytes the implementation reads**: enumerating all occurrences that overlap the window requires a halo of at most maximum token length minus one on either side. A bounded-window algorithm must charge that enumeration and the compatibility checks. Certification of a seam is not a complexity result. Full decode uses raw byte semantics without regex pre-tokenization, and the code/prose windows can cross normal pre-tokenization boundaries.
+
+208 strings per vocabulary: 100 sampled standard-library source windows, 100 sampled docstring windows, 8 constructed periodic strings; each 256 bytes. Sample 17 interior seams per string. Compare all candidate decisions to native tiktoken raw output; unresolved is not an error. Across both vocabularies, code/prose radius 4 certifies 6,562/6,800 seams; radius 32 certifies all 6,800. Radius 32 finds 208 extra positive seam certificates beyond no-crossing-dictionary-occurrence. For periodic strings, even radius 64 certifies only 190/272. No holdout or timing claim.
+
+## B. The same final encoding can conceal priority sensitivity
+Base alphabet a,b,c. Swap priorities of ab and bc. Without an abc rank this changes the canonical partition on some strings. Add abc with lower priority than both: either local path (ab)c or a(bc) now reaches abc. This makes the two schedules output-equivalent for this isolated dictionary on every input: ab and bc can overlap only in abc; occurrences of abc are disjoint; no other rule can consume these bytes or the resulting abc token. It does not make their histories equivalent. This example uses the raw byte-rank model (either decomposition of abc can be eligible), not two simultaneously declared fixed-parent rules. Exhaustive strings of length 0 to 9 over the alphabet: 29,524 inputs, 12,043 history differences, zero output differences after adding abc. Without abc, 6,775 final outputs differ. Historical events can matter if the required observable includes a trace; do not assume they are all necessary to compute the final IDs.
+
+## Where this points
+- **Solving:** can synchronization and compact seam interfaces jointly yield an exact block-composition method with bounded span/overhead? Compare strong streaming and automata methods, and measure adversarial periodic strings separately.
+- **Semantics:** characterize priority changes that alter only histories, and what they imply for compressing rule dependencies or executing rule batches. The toy example is a witness, not a characterization of trained or production dictionaries.
+- **Perturbation:** editing is one way to test the same seams; changes of priority, input context, and pre-tokenization constraints are other interventions. Choose representative benchmarks for each claim, not one interface for all claims.
+
+Reproduce with Python 3.12 and tiktoken==0.12.0:
+```sh
+python structural_probes/seam_language.py --out /tmp/seam_language_results.json
+```
+The program records stdlib file SHA-256 because those files can differ by installation. Raw vocabulary assets are fetched with tiktoken's pinned loaders. No input text is archived in this probe.

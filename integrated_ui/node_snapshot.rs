@@ -2,6 +2,7 @@
 use super::{CoreBPE, HashMap, Rank, byte_pair_encode};
 use base64::Engine;
 use napi_derive::napi;
+use napi::bindgen_prelude::Uint32Array;
 
 fn guard(bytes: &[u8], end: usize) -> bool {
     if end == 0 || end >= bytes.len() { return false; }
@@ -91,6 +92,32 @@ pub struct Snapshot {
 #[napi(object)]
 pub struct TimedSnapshot {
     pub ids: Vec<u32>,
+    pub known: bool,
+    pub p: u32,
+    pub s: u32,
+    pub encoded: u32,
+    pub replaced: u32,
+    pub old_middle: u32,
+    pub new_middle: u32,
+    pub body_ns: f64,
+    pub clone_ns: f64,
+}
+
+#[napi(object)]
+pub struct TypedSnapshot {
+    pub ids: Uint32Array,
+    pub known: bool,
+    pub p: u32,
+    pub s: u32,
+    pub encoded: u32,
+    pub replaced: u32,
+    pub old_middle: u32,
+    pub new_middle: u32,
+}
+
+#[napi(object)]
+pub struct TypedTimedSnapshot {
+    pub ids: Uint32Array,
     pub known: bool,
     pub p: u32,
     pub s: u32,
@@ -248,5 +275,20 @@ impl NativeEncoder {
     }
     #[napi(js_name = "export_ids")]
     pub fn export_ids(&self)->Vec<u32>{self.ids.clone()}
+
+
+    // The same state update and same owned Vec clone as indexed().
+    // Move only that independent clone into the typed-array wrapper.
+    // Never expose a view of self.ids, and do not reuse caller-owned buffers.
+    #[napi(js_name = "indexed_typed")]
+    pub fn indexed_typed(&mut self,text:String,want_hint:bool)->TypedSnapshot{
+        let Snapshot{ids,known,p,s,encoded,replaced,old_middle,new_middle}=self.indexed(text,want_hint);
+        TypedSnapshot{ids:Uint32Array::new(ids),known,p,s,encoded,replaced,old_middle,new_middle}
+    }
+    #[napi(js_name = "indexed_typed_profile")]
+    pub fn indexed_typed_profile(&mut self,text:String,want_hint:bool)->TypedTimedSnapshot{
+        let TimedSnapshot{ids,known,p,s,encoded,replaced,old_middle,new_middle,body_ns,clone_ns}=self.indexed_profile(text,want_hint);
+        TypedTimedSnapshot{ids:Uint32Array::new(ids),known,p,s,encoded,replaced,old_middle,new_middle,body_ns,clone_ns}
+    }
 
 }

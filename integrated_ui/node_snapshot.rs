@@ -169,7 +169,7 @@ impl NativeEncoder {
         Snapshot{ids:self.ids.clone(),known,p:p as u32,s:s as u32,encoded:encoded as u32,
             replaced:replaced as u32,old_middle:old_middle as u32,new_middle:new_middle as u32}
     }
-    #[napi]
+    #[napi(js_name = "indexed_update")]
     pub fn indexed_update(&mut self,text:String,want_hint:bool)->Snapshot{
         let mut p=0;let mut s=0;let mut encoded=text.len();let mut replaced=0;let mut old_middle=0;let mut new_middle=0;let mut known=false;
         if let Some(old)=self.text.as_ref(){
@@ -205,7 +205,7 @@ impl NativeEncoder {
         Snapshot{ids:vec![],known,p:p as u32,s:s as u32,encoded:encoded as u32,
             replaced:replaced as u32,old_middle:old_middle as u32,new_middle:new_middle as u32}
     }
-    #[napi]
+    #[napi(js_name = "indexed_profile")]
     pub fn indexed_profile(&mut self,text:String,want_hint:bool)->TimedSnapshot{
         let start=std::time::Instant::now();
         let mut p=0;let mut s=0;let mut encoded=text.len();let mut replaced=0;let mut old_middle=0;let mut new_middle=0;let mut known=false;
@@ -246,7 +246,7 @@ impl NativeEncoder {
         TimedSnapshot{ids,known,p:p as u32,s:s as u32,encoded:encoded as u32,
             replaced:replaced as u32,old_middle:old_middle as u32,new_middle:new_middle as u32,body_ns,clone_ns}
     }
-    #[napi]
+    #[napi(js_name = "export_ids")]
     pub fn export_ids(&self)->Vec<u32>{self.ids.clone()}
 
 }

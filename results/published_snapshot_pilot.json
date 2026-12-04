@@ -1,0 +1,367 @@
+{
+  "scope": "CPU pilot on external editing traces; snapshots supplied as the only request input. User edit coordinates are hidden from every timed method. Plain ordinary token IDs, excluding rendering and special tokens for the Rust arm.",
+  "sources": {
+    "snapshot_job": 47261621067,
+    "splice_job": 47261881784,
+    "viewer_job": 47262161612,
+    "mtc": "ModelTC/mtc-inc-bpe@6fcbe980ebb77c0e840169eefe9a368fae547bab",
+    "tiktoken": "openai/tiktoken@97e49cbadd500b5cc9dbb51a486f0b42e6701bee",
+    "viewer": "dqbd/tiktokenizer@d71e128430579078c9342b9268073356cc751787",
+    "traces": "josephg/editing-traces@762fa6c51605c88a05ebe5c4b9d4540caca30b97"
+  },
+  "snapshot": {
+    "unit": "Sum over three sessions per cell, each with first encoding plus 64 recorded edits. Median of 5 same-machine release-build rounds. New independent ID list each request. Vocab-level compilation excluded and extra MTC setup reported separately.",
+    "rows": [
+      {
+        "trace": "automerge-paper",
+        "vocab": "cl100k_base",
+        "snapshots": 195,
+        "initial_chars": [
+          37406,
+          75677,
+          98869
+        ],
+        "median_ms": {
+          "native_full": 1330.040939,
+          "icml_full": 1317.591003,
+          "native_scan1": 38.067692,
+          "icml_scan1": 37.523829
+        },
+        "first_ms": {
+          "native_full": 20.498417,
+          "icml_full": 20.645001,
+          "native_scan1": 21.592975,
+          "icml_scan1": 20.864316
+        },
+        "rounds_ms": {
+          "native_full": [
+            1329.514558,
+            1338.495655,
+            1330.040939,
+            1334.869195,
+            1327.133715
+          ],
+          "icml_full": [
+            1312.177015,
+            1321.641584,
+            1317.591003,
+            1322.953276,
+            1316.742873
+          ],
+          "native_scan1": [
+            38.293212,
+            38.067692,
+            37.951935,
+            38.864055,
+            37.397473
+          ],
+          "icml_scan1": [
+            37.388184,
+            37.82562,
+            37.523829,
+            37.929153,
+            37.283881
+          ]
+        },
+        "extra_paper_model_setup_ms": 439.045531
+      },
+      {
+        "trace": "clownschool_flat",
+        "vocab": "cl100k_base",
+        "snapshots": 195,
+        "initial_chars": [
+          5250,
+          10338,
+          15536
+        ],
+        "median_ms": {
+          "native_full": 154.805929,
+          "icml_full": 157.684336,
+          "native_scan1": 5.235784,
+          "icml_scan1": 5.265699
+        },
+        "first_ms": {
+          "native_full": 2.401039,
+          "icml_full": 2.569442,
+          "native_scan1": 2.540018,
+          "icml_scan1": 2.539046
+        },
+        "rounds_ms": {
+          "native_full": [
+            155.282656,
+            154.805929,
+            156.043342,
+            154.531659,
+            154.475164
+          ],
+          "icml_full": [
+            156.595971,
+            157.7343,
+            157.684336,
+            157.719713,
+            157.19163
+          ],
+          "native_scan1": [
+            5.235784,
+            5.267704,
+            5.182816,
+            5.411602,
+            5.229402
+          ],
+          "icml_scan1": [
+            5.34612,
+            5.282482,
+            5.265699,
+            5.223872,
+            5.249521
+          ]
+        },
+        "extra_paper_model_setup_ms": 439.045531
+      },
+      {
+        "trace": "automerge-paper",
+        "vocab": "o200k_base",
+        "snapshots": 195,
+        "initial_chars": [
+          37406,
+          75677,
+          98869
+        ],
+        "median_ms": {
+          "native_full": 2244.949271,
+          "icml_full": 2312.982489,
+          "native_scan1": 53.112572,
+          "icml_scan1": 53.131644
+        },
+        "first_ms": {
+          "native_full": 34.516215,
+          "icml_full": 35.701763,
+          "native_scan1": 35.927704,
+          "icml_scan1": 35.713439
+        },
+        "rounds_ms": {
+          "native_full": [
+            2244.949271,
+            2258.980807,
+            2243.875883,
+            2241.108972,
+            2300.949504
+          ],
+          "icml_full": [
+            2297.272623,
+            2282.846611,
+            2312.982489,
+            2318.214608,
+            2347.897333
+          ],
+          "native_scan1": [
+            52.58511,
+            53.112572,
+            53.096715,
+            53.833882,
+            53.248299
+          ],
+          "icml_scan1": [
+            51.89241,
+            52.726625,
+            53.29652,
+            53.131644,
+            54.463383
+          ]
+        },
+        "extra_paper_model_setup_ms": 1052.270533
+      },
+      {
+        "trace": "clownschool_flat",
+        "vocab": "o200k_base",
+        "snapshots": 195,
+        "initial_chars": [
+          5250,
+          10338,
+          15536
+        ],
+        "median_ms": {
+          "native_full": 287.854515,
+          "icml_full": 293.912475,
+          "native_scan1": 7.451841,
+          "icml_scan1": 7.46743
+        },
+        "first_ms": {
+          "native_full": 4.561232,
+          "icml_full": 4.784369,
+          "native_scan1": 4.633758,
+          "icml_scan1": 4.590096
+        },
+        "rounds_ms": {
+          "native_full": [
+            287.854515,
+            287.84185,
+            288.731031,
+            288.337576,
+            287.525161
+          ],
+          "icml_full": [
+            292.805743,
+            294.334623,
+            294.470617,
+            293.912475,
+            293.310835
+          ],
+          "native_scan1": [
+            7.639618,
+            7.460647,
+            7.440588,
+            7.451841,
+            7.431752
+          ],
+          "icml_scan1": [
+            7.426411,
+            7.473309,
+            7.46743,
+            7.484741,
+            7.420531
+          ]
+        },
+        "extra_paper_model_setup_ms": 1052.270533
+      }
+    ]
+  },
+  "splice": {
+    "unit": "Counts of additional bilateral expansion rounds per non-empty raw join, using our reimplementation of Algorithm 1 after matching unchanged regex flanks. Conditional on supplied partitions; no online latency measurement.",
+    "rows": [
+      {
+        "trace": "automerge-paper",
+        "vocab": "cl100k_base",
+        "edits": 192,
+        "edits_with_joins": 149,
+        "expansions_per_join": {
+          "0": 118,
+          "1": 30,
+          "2": 1
+        }
+      },
+      {
+        "trace": "automerge-paper",
+        "vocab": "o200k_base",
+        "edits": 192,
+        "edits_with_joins": 149,
+        "expansions_per_join": {
+          "0": 121,
+          "1": 28
+        }
+      },
+      {
+        "trace": "clownschool_flat",
+        "vocab": "cl100k_base",
+        "edits": 192,
+        "edits_with_joins": 153,
+        "expansions_per_join": {
+          "0": 135,
+          "1": 27,
+          "2": 1
+        }
+      },
+      {
+        "trace": "clownschool_flat",
+        "vocab": "o200k_base",
+        "edits": 192,
+        "edits_with_joins": 153,
+        "expansions_per_join": {
+          "0": 138,
+          "1": 25
+        }
+      }
+    ]
+  },
+  "viewer": {
+    "unit": "Node 22 / WASM. Six snapshots of clownschool_flat. Four rotated timing rounds. Full tokenizer result (IDs/count/grapheme segments), before DOM. single reuses IDs; cursor also advances a grapheme offset instead of copying unread text; given_ids supplies precomputed IDs to the cursor version, including ID output copy. No Rust index in the viewer.",
+    "rows": [
+      {
+        "name": "cl100k_base",
+        "sizes": [
+          5251,
+          5252,
+          10339,
+          10340,
+          15537,
+          15538
+        ],
+        "medians": {
+          "upstream": 137.8321034999998,
+          "single": 126.33977949999985,
+          "cursor": 85.34278649999999,
+          "given_ids": 72.31860700000004
+        },
+        "rounds": {
+          "upstream": [
+            153.47182399999997,
+            139.0125599999999,
+            136.65164699999968,
+            135.50764899999967
+          ],
+          "single": [
+            138.89190999999983,
+            127.89170899999999,
+            123.57644199999959,
+            124.78784999999971
+          ],
+          "cursor": [
+            87.04244199999994,
+            86.02249200000006,
+            84.66308099999992,
+            84.25846500000034
+          ],
+          "given_ids": [
+            72.60732600000006,
+            79.67203999999992,
+            72.02988800000003,
+            71.37852000000021
+          ]
+        }
+      },
+      {
+        "name": "o200k_base",
+        "sizes": [
+          5251,
+          5252,
+          10339,
+          10340,
+          15537,
+          15538
+        ],
+        "medians": {
+          "upstream": 139.06243550000022,
+          "single": 124.50284149999993,
+          "cursor": 86.46107000000006,
+          "given_ids": 72.51949350000041
+        },
+        "rounds": {
+          "upstream": [
+            138.19936000000007,
+            140.23716799999966,
+            139.92551100000037,
+            137.54025099999944
+          ],
+          "single": [
+            123.91041299999961,
+            125.09527000000026,
+            133.39856400000008,
+            123.84393199999977
+          ],
+          "cursor": [
+            86.01920699999982,
+            85.19764399999985,
+            86.9029330000003,
+            90.07737900000029
+          ],
+          "given_ids": [
+            72.33823200000006,
+            73.04712599999993,
+            72.70075500000075,
+            71.33754899999985
+          ]
+        }
+      }
+    ]
+  }
+}

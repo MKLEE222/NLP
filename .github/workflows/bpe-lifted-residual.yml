@@ -1,0 +1,31 @@
+name: BPE lifted relations and residual states
+on:
+  push:
+    branches: [bpe-lifted-relations-residuals]
+    paths: ['structural_lifted/run-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [lifted, residual]
+        vocab: [cl100k_base, o200k_base]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: python -m pip install regex==2026.5.9
+      - run: python -u structural_lifted/run.py ${{ matrix.suite }} ${{ matrix.vocab }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lifted-${{ matrix.suite }}-${{ matrix.vocab }}
+          path: structural-lifted-output/${{ matrix.suite }}-${{ matrix.vocab }}/fresh_results.json
+          if-no-files-found: warn
+          retention-days: 14

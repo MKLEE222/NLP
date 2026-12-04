@@ -1,0 +1,170 @@
+{
+  "toy": {
+    "rules": [
+      "ab",
+      "ba"
+    ],
+    "text": "aba",
+    "cut": 2,
+    "same_tail_states": 2,
+    "follower_options": [
+      0,
+      1
+    ]
+  },
+  "stdlib_sha256": {
+    "json/decoder.py": "382cd02af6f7efede5a6d4abbcda1015e5c7a75794b0016022878f9cf32a24f6",
+    "email/message.py": "ba32efea2602ea52e73028a2817afddccccacc4385b9800896556d5c22db2b90",
+    "xml/etree/ElementTree.py": "897618a09d05dadfa9d1707b39533526be69bf01d133747395d27fdc23db3f9f"
+  },
+  "vocabularies": {
+    "cl100k_base": {
+      "code": {
+        "totals": {
+          "products": 816,
+          "path_products": 4376,
+          "max_entries": 31,
+          "transfer_checks": 12,
+          "interface_pairs_checked": 62,
+          "cuts": 512,
+          "placed_states": 13121,
+          "quotient_states": 2646,
+          "distinct_remainders": 2358,
+          "coarse_tails_lose_info": 173,
+          "eof_live_remainder_classes": 636,
+          "full_output_checks": 4
+        },
+        "largest_placed_interface": {
+          "sample_index": 0,
+          "cut": 75,
+          "placed_states": 256,
+          "quotient_states": 18,
+          "distinct_remainders": 16,
+          "eof_live_remainder_classes": 2
+        }
+      },
+      "prose": {
+        "totals": {
+          "products": 816,
+          "path_products": 2785,
+          "max_entries": 32,
+          "transfer_checks": 12,
+          "interface_pairs_checked": 44,
+          "cuts": 512,
+          "placed_states": 3799,
+          "quotient_states": 1758,
+          "distinct_remainders": 1580,
+          "coarse_tails_lose_info": 112,
+          "eof_live_remainder_classes": 574,
+          "full_output_checks": 4
+        },
+        "largest_placed_interface": {
+          "sample_index": 0,
+          "cut": 122,
+          "placed_states": 20,
+          "quotient_states": 6,
+          "distinct_remainders": 5,
+          "eof_live_remainder_classes": 1
+        }
+      },
+      "periodic": {
+        "totals": {
+          "products": 1632,
+          "path_products": 36565,
+          "max_entries": 850,
+          "transfer_checks": 24,
+          "interface_pairs_checked": 1324,
+          "cuts": 1024,
+          "placed_states": 268463,
+          "quotient_states": 15112,
+          "distinct_remainders": 10741,
+          "coarse_tails_lose_info": 684,
+          "eof_live_remainder_classes": 4867,
+          "full_output_checks": 8
+        },
+        "largest_placed_interface": {
+          "sample_index": 4,
+          "cut": 64,
+          "placed_states": 3193,
+          "quotient_states": 112,
+          "distinct_remainders": 65,
+          "eof_live_remainder_classes": 43
+        }
+      }
+    },
+    "o200k_base": {
+      "code": {
+        "totals": {
+          "products": 816,
+          "path_products": 4331,
+          "max_entries": 31,
+          "transfer_checks": 12,
+          "interface_pairs_checked": 62,
+          "cuts": 512,
+          "placed_states": 13158,
+          "quotient_states": 2635,
+          "distinct_remainders": 2364,
+          "coarse_tails_lose_info": 174,
+          "eof_live_remainder_classes": 624,
+          "full_output_checks": 4
+        },
+        "largest_placed_interface": {
+          "sample_index": 0,
+          "cut": 75,
+          "placed_states": 256,
+          "quotient_states": 18,
+          "distinct_remainders": 16,
+          "eof_live_remainder_classes": 2
+        }
+      },
+      "prose": {
+        "totals": {
+          "products": 816,
+          "path_products": 2889,
+          "max_entries": 24,
+          "transfer_checks": 12,
+          "interface_pairs_checked": 47,
+          "cuts": 512,
+          "placed_states": 3919,
+          "quotient_states": 1808,
+          "distinct_remainders": 1616,
+          "coarse_tails_lose_info": 111,
+          "eof_live_remainder_classes": 581,
+          "full_output_checks": 4
+        },
+        "largest_placed_interface": {
+          "sample_index": 0,
+          "cut": 122,
+          "placed_states": 20,
+          "quotient_states": 5,
+          "distinct_remainders": 5,
+          "eof_live_remainder_classes": 1
+        }
+      },
+      "periodic": {
+        "totals": {
+          "products": 1632,
+          "path_products": 38552,
+          "max_entries": 885,
+          "transfer_checks": 24,
+          "interface_pairs_checked": 1378,
+          "cuts": 1024,
+          "placed_states": 261458,
+          "quotient_states": 15681,
+          "distinct_remainders": 11019,
+          "coarse_tails_lose_info": 751,
+          "eof_live_remainder_classes": 5084,
+          "full_output_checks": 8
+        },
+        "largest_placed_interface": {
+          "sample_index": 4,
+          "cut": 64,
+          "placed_states": 3096,
+          "quotient_states": 114,
+          "distinct_remainders": 65,
+          "eof_live_remainder_classes": 45
+        }
+      }
+    }
+  }
+}

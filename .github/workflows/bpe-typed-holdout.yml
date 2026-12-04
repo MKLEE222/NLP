@@ -1,0 +1,60 @@
+name: BPE typed transport new-project confirmation
+on:
+  push:
+    branches: [bpe-typed-transport-holdout]
+    paths: ['integrated_ui/**', '.github/workflows/bpe-typed-holdout.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: typed-holdout-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2, 3]
+    env:
+      REPLICA: ${{ matrix.replica }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          repository: openai/tiktoken
+          ref: 97e49cbadd500b5cc9dbb51a486f0b42e6701bee
+          path: vendor-tiktoken
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: dqbd/tiktokenizer
+          ref: d71e128430579078c9342b9268073356cc751787
+          path: viewer
+          persist-credentials: false
+      - name: Build native binding
+        run: |
+          rustc --version
+          cargo --version
+          python3 integrated_ui/prepare_native.py
+          cargo build --release --manifest-path vendor-tiktoken/Cargo.toml
+          cp vendor-tiktoken/target/release/libtiktoken.so integrated_ui/native.node
+      - run: npm install --prefix external_ui --no-save --no-audit tiktoken@1.0.15 graphemer@1.4.0 esbuild@0.25.0
+      - run: python3 integrated_ui/extract_typed_holdout.py
+      - name: Compare complete requests
+        run: node --expose-gc external_ui/typed_transport.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: typed-holdout-${{ matrix.replica }}
+          path: |
+            typed_transport_results.json
+            typed_holdout_input_audit.json
+            integrated_ui/typed_holdout_manifest.json
+            vendor-tiktoken/Cargo.lock
+          if-no-files-found: warn
+          retention-days: 14

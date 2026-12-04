@@ -1,0 +1,566 @@
+{
+  "protocol": "typed-transport-new-project-confirmation-v1",
+  "frozen_parent": "b79a4aee7e73e5997577ee5277efcf21b24e6d71",
+  "development_run": 47272443793,
+  "cutoff": "2025-12-31T23:59:59Z",
+  "selection": "At most 34 most recent path-filtered commits before cutoff, in reverse API order, split into two contiguous equally sized snapshot sessions. Retain every selected version, including any no-op. No outcome-based filtering. This is a revision-snapshot workload, not a keystroke recording or a guarantee of first-parent ancestry.",
+  "frozen_blobs": {
+    "external_ui/typed_transport.cjs": "19f13709e1670e32348c9a90c99e27305a7a09f2",
+    "integrated_ui/node_snapshot.rs": "d4a9e824241e5f96567413c51f9cae5cf4c6d147",
+    "integrated_ui/prepare_native.py": "9dd9f0ba911c0d69f8a7092d40d00f9ba72ed97e"
+  },
+  "projects": [
+    {
+      "key": "serde_json_code",
+      "repo": "serde-rs/json",
+      "path": "src/de.rs",
+      "kind": "Rust source",
+      "sessions": [
+        [
+          {
+            "commit": "e5cdfcc7ee482238a654afbf3c0116a9f852ce79",
+            "date": "2022-01-22T23:19:44Z",
+            "expected_blob": "ffd0d48c24fd7d533c829ac8c023a5e59ba6c277"
+          },
+          {
+            "commit": "37e76e0f8552260079ee4aad8fd569a48eeaf02f",
+            "date": "2022-10-19T21:47:42Z"
+          },
+          {
+            "commit": "9d94e920ef735a84d02df1852f48b06140037146",
+            "date": "2022-11-22T06:27:31Z"
+          },
+          {
+            "commit": "207a57b68880769c81d525f9f5b38d3be1340806",
+            "date": "2023-06-16T04:06:13Z"
+          },
+          {
+            "commit": "050311197c17859a3b16e786894e7337384a92d4",
+            "date": "2023-06-17T23:53:44Z"
+          },
+          {
+            "commit": "22a5e9b75a0ae4bee6c52296cd3129768993b4c1",
+            "date": "2023-07-09T19:20:56Z"
+          },
+          {
+            "commit": "468a94a08c8a3d54999bf7b880ad879b9068278b",
+            "date": "2023-07-09T20:16:48Z"
+          },
+          {
+            "commit": "a4e271901eb8b19ecc95d25d34c9cf8e0aa139ae",
+            "date": "2023-07-10T02:44:42Z"
+          },
+          {
+            "commit": "76555ac6f7e69c21b09b2fff5f5c1f4bd9fa4f84",
+            "date": "2023-07-11T05:20:07Z"
+          },
+          {
+            "commit": "bb609907df4178634d0716171388feafebc6ecf9",
+            "date": "2023-07-11T05:28:03Z"
+          },
+          {
+            "commit": "f80ce0f0543365df13ab293dfb53388e20f450d8",
+            "date": "2023-07-11T05:41:25Z"
+          },
+          {
+            "commit": "7933880d5f7b25282450ee67ce78e0bd9e53fa1d",
+            "date": "2023-07-11T06:14:59Z"
+          },
+          {
+            "commit": "de897a0be58f5e0bef717799df04976b92f5b762",
+            "date": "2023-07-11T06:17:17Z"
+          },
+          {
+            "commit": "e8e534254f85471a237376735cc07912d1a5920e",
+            "date": "2023-07-11T06:23:26Z"
+          },
+          {
+            "commit": "468547fc6f6fbab4c537b561efc283382154c0e1",
+            "date": "2023-07-11T22:19:37Z"
+          },
+          {
+            "commit": "defa8964304e907065a2938e2d313df9576839eb",
+            "date": "2023-07-11T22:37:42Z"
+          },
+          {
+            "commit": "9f4c4af30ee3b0a49ba99529ffd505878e16347c",
+            "date": "2023-07-11T22:37:43Z"
+          }
+        ],
+        [
+          {
+            "commit": "8652bf2bc5dac3b5496725452cfe14ca573f6232",
+            "date": "2023-08-12T03:11:35Z"
+          },
+          {
+            "commit": "68a55823ae484df38b3f0e47fd21497ca5bb2704",
+            "date": "2023-08-15T21:58:37Z"
+          },
+          {
+            "commit": "df36d109fd9f9cdd22a874c0177cafec12237f95",
+            "date": "2024-01-01T00:42:07Z"
+          },
+          {
+            "commit": "0baba2877595e31d57adafd5db2f94074f4a4c2e",
+            "date": "2024-04-06T02:10:44Z"
+          },
+          {
+            "commit": "6a306e6ee9f47f3b37088217ffe3ebe9bbb54e5a",
+            "date": "2024-07-26T17:00:43Z"
+          },
+          {
+            "commit": "96ae60445df67f6903b53b2fcfe1d60f3bd8f778",
+            "date": "2024-08-12T18:12:03Z"
+          },
+          {
+            "commit": "ef9ca277782a4d2d945299d185b9c5dc46108273",
+            "date": "2024-10-07T18:43:11Z"
+          },
+          {
+            "commit": "b71ccd2d8f6aabaa0ac6cb889f8e18989038d968",
+            "date": "2024-10-19T15:50:31Z"
+          },
+          {
+            "commit": "2a4cb44f7cc591a4542cbb1a73ca5bdc8a02c0d7",
+            "date": "2024-10-19T16:21:55Z"
+          },
+          {
+            "commit": "0f54a1a0df5045aee4a2d2f8656c365d835095e5",
+            "date": "2024-10-19T16:22:34Z"
+          },
+          {
+            "commit": "f2082d2a04b3b5d72503ac89e2182a5833bb2a1e",
+            "date": "2024-10-19T16:23:00Z"
+          },
+          {
+            "commit": "65bbd1aa2d0c9aca8347ba5b963e2f8658ab2d42",
+            "date": "2025-01-28T07:38:17Z"
+          },
+          {
+            "commit": "8c2d8004b2b873772dbeadd5ad3f96a185d329df",
+            "date": "2025-01-28T07:47:21Z"
+          },
+          {
+            "commit": "29122f9ed796712c098a1cd614f207bd9d1b2ccc",
+            "date": "2025-01-28T17:18:47Z"
+          },
+          {
+            "commit": "dc29e4815d8b99d48f43d73638819b25e7cd19c8",
+            "date": "2025-01-28T17:22:50Z"
+          },
+          {
+            "commit": "1174c5f57db44c26460951b525c6ede50984b655",
+            "date": "2025-01-30T02:20:18Z"
+          },
+          {
+            "commit": "13591f1dd4baf2d510e56138599906815e9d798a",
+            "date": "2025-02-20T01:51:29Z",
+            "expected_blob": "4080c54acac1b9d0b23fb5b24e9fe6b5b8ff4d06"
+          }
+        ]
+      ]
+    },
+    {
+      "key": "jupyterlab_code",
+      "repo": "jupyterlab/jupyterlab",
+      "path": "packages/cells/src/widget.ts",
+      "kind": "TypeScript source",
+      "sessions": [
+        [
+          {
+            "commit": "4b8f2de55ee74754920c675140153d51ded985ab",
+            "date": "2022-09-19T11:33:01Z",
+            "expected_blob": "c63802049e27466d94bd391b665e75b39098c09b"
+          },
+          {
+            "commit": "d94ca15185f3fb84701f190842f78b82184018ec",
+            "date": "2022-10-10T07:55:28Z"
+          },
+          {
+            "commit": "fa9d4863b8a1ce8a4bd1c12a38fc52a82f21dd11",
+            "date": "2022-10-14T13:09:50Z"
+          },
+          {
+            "commit": "cb9551ce7b50dfadbd1748ed84e5c8a5e83b71fa",
+            "date": "2022-11-04T10:25:18Z"
+          },
+          {
+            "commit": "20bfb579e1b025ca0c7af321483185b971f82591",
+            "date": "2022-11-08T14:27:49Z"
+          },
+          {
+            "commit": "27ba0af7842ab369a8da9db8c9b8ddc7150182b5",
+            "date": "2022-12-01T09:20:02Z"
+          },
+          {
+            "commit": "6d208970f0b950a1c75c0c08960c651b32a3cc0b",
+            "date": "2023-01-05T09:24:34Z"
+          },
+          {
+            "commit": "abce3dbbe893f5b279f5634520f32bd29412c9e9",
+            "date": "2023-02-09T17:54:01Z"
+          },
+          {
+            "commit": "772684e841f7deb175e73bcfe76a601c176026f7",
+            "date": "2023-02-24T12:24:27Z"
+          },
+          {
+            "commit": "2142d76f917032d332645d9fb0cde3660432d522",
+            "date": "2023-02-27T11:12:05Z"
+          },
+          {
+            "commit": "81de0d9f6561f1c3d14f8d4bdade9d009e394307",
+            "date": "2023-03-10T10:14:02Z"
+          },
+          {
+            "commit": "6d31bbb469613f1ff59e40f13c50ced3f8fc2dca",
+            "date": "2023-03-25T00:38:34Z"
+          },
+          {
+            "commit": "9378a6293582d21dadfa1ef388a38dc251615f3b",
+            "date": "2023-04-06T14:52:16Z"
+          },
+          {
+            "commit": "0b606829431f0171470edab9c2f2b8493ef592b5",
+            "date": "2023-06-23T13:35:19Z"
+          },
+          {
+            "commit": "238af0afd9088c2f1dd2d64a1df0dccfba94a762",
+            "date": "2023-10-29T17:11:37Z"
+          },
+          {
+            "commit": "b7d83857623cdd18dda39713dda29d1ba9af2bc7",
+            "date": "2023-11-02T10:50:40Z"
+          },
+          {
+            "commit": "279cc2ea0fef89c2919f5405fb1b7d56bb124e36",
+            "date": "2023-11-08T14:45:02Z"
+          }
+        ],
+        [
+          {
+            "commit": "9be3e7abf54696ce9dc22b04f2743fcc61d9de1f",
+            "date": "2023-12-12T19:50:16Z"
+          },
+          {
+            "commit": "bb8a4edbe6fdfcd8abb763b414adf37e84aa2f08",
+            "date": "2024-02-16T18:24:16Z"
+          },
+          {
+            "commit": "be1c486758d211e23ee2f7146942d03bca60ffd0",
+            "date": "2024-03-04T20:17:47Z"
+          },
+          {
+            "commit": "0f3675a3875823d574b7d32dd73c8961256aa5ee",
+            "date": "2024-03-21T19:36:24Z"
+          },
+          {
+            "commit": "6c83ad3b80b634793e7c3eaa18300759309cc5a8",
+            "date": "2024-04-03T15:54:44Z"
+          },
+          {
+            "commit": "7d778befe52cd992dee5b15a7c7984b9178722da",
+            "date": "2024-04-08T11:58:38Z"
+          },
+          {
+            "commit": "ab7e1a12f3ce64004ddc990ce9a35803961ae5f4",
+            "date": "2024-04-21T10:19:33Z"
+          },
+          {
+            "commit": "130089eddb330a44f7f9d496b1e64eddcb497d6b",
+            "date": "2024-06-11T11:38:16Z"
+          },
+          {
+            "commit": "eb678f70df0376080df2e80d47b74a989ac552c9",
+            "date": "2024-08-07T12:30:49Z"
+          },
+          {
+            "commit": "017ae3ffe5f687185cbf7b931440adfd7924fca7",
+            "date": "2024-11-11T10:49:40Z"
+          },
+          {
+            "commit": "141904e62406c407434f5fd56c95d657e366eb3f",
+            "date": "2024-11-12T12:52:06Z"
+          },
+          {
+            "commit": "befe9f74e08c48a75f74291876911373987fe93a",
+            "date": "2025-01-02T13:37:42Z"
+          },
+          {
+            "commit": "a3629937078ad30030ed28f88471fa75c0919039",
+            "date": "2025-01-20T15:39:42Z"
+          },
+          {
+            "commit": "74bb66913dc031b413f3543eca194fd7e628bef6",
+            "date": "2025-01-23T15:02:45Z"
+          },
+          {
+            "commit": "4a80e2d527698e5132a4bab0c036b89d552731dd",
+            "date": "2025-07-16T09:50:12Z"
+          },
+          {
+            "commit": "96ae4ad3f964a34779663ba6c27a6a119fe9b482",
+            "date": "2025-07-19T09:41:20Z"
+          },
+          {
+            "commit": "2b1ebb7fbdb6ee67bada49668328390e64a061eb",
+            "date": "2025-09-25T16:17:57Z",
+            "expected_blob": "d905741c8bc789ae872dfc8e249a9fadc123d892"
+          }
+        ]
+      ]
+    },
+    {
+      "key": "rust_book_prose",
+      "repo": "rust-lang/book",
+      "path": "src/ch04-01-what-is-ownership.md",
+      "kind": "English technical documentation",
+      "sessions": [
+        [
+          {
+            "commit": "5975ba0e7ecc8a40c80acd89202bb2f7313a1050",
+            "date": "2018-12-11T00:45:16Z",
+            "expected_blob": "6f8121b54603e1e928c0c1ab97fe8fbae106667c"
+          },
+          {
+            "commit": "02f05a7e3f377545969521efcfff0f3adb07ec00",
+            "date": "2018-12-13T02:29:02Z"
+          },
+          {
+            "commit": "0e9061cbaf95adfb9f3ed36c6cef4c046f282e86",
+            "date": "2019-01-16T01:31:14Z"
+          },
+          {
+            "commit": "50b54b71486c32e9eb9d4d9a9395852af833bca8",
+            "date": "2019-01-30T01:19:06Z"
+          },
+          {
+            "commit": "d2336f41867f6089bc2fd4c9b8d69927bffa1ec8",
+            "date": "2019-02-24T22:57:21Z"
+          },
+          {
+            "commit": "1768b73dcc18deb1cf02fbcc53c7ea3da9405894",
+            "date": "2019-02-25T01:33:17Z"
+          },
+          {
+            "commit": "e81710c276b3839e8ec54d5f12aec4f9de88924b",
+            "date": "2019-06-14T12:50:32Z"
+          },
+          {
+            "commit": "5c71aac64380f74f34cd9a158cc2b1d9122b5ceb",
+            "date": "2020-01-26T02:20:38Z"
+          },
+          {
+            "commit": "df7b10435948bcfdd0d9f637651b929038afece2",
+            "date": "2020-05-22T22:36:09Z"
+          },
+          {
+            "commit": "d44317c3122b44fb713aba66cc295dee3453b24b",
+            "date": "2020-06-02T13:33:02Z"
+          },
+          {
+            "commit": "52b0d291d2000dfebfd0ad470bdd11bb91985439",
+            "date": "2020-08-02T10:15:30Z"
+          },
+          {
+            "commit": "2dd624aab15ed3520d97f08c0b8acfd5d354ec96",
+            "date": "2020-08-02T10:51:22Z"
+          },
+          {
+            "commit": "1977161aae344a6c26b7a9296d09a68209556485",
+            "date": "2020-11-07T05:21:55Z"
+          },
+          {
+            "commit": "1686f99a22426e82974a1d5569362d6ba4c29144",
+            "date": "2020-12-11T02:21:37Z"
+          },
+          {
+            "commit": "015d14864d72ffa05d1fcb1d892013229b2b2ce1",
+            "date": "2020-12-11T02:27:22Z"
+          },
+          {
+            "commit": "cf1c3d3b644478c0c8705b6e802135cb8d254123",
+            "date": "2020-12-23T02:03:12Z"
+          },
+          {
+            "commit": "1fdea76d941725d723f77cf8277e1f5794ce065d",
+            "date": "2020-12-23T02:05:28Z"
+          }
+        ],
+        [
+          {
+            "commit": "13b2ee29e06910477f18faf04f019aad0f390f5b",
+            "date": "2021-07-25T01:30:49Z"
+          },
+          {
+            "commit": "2fa3d36b930bce630e636fc71b35ca5e4a4e2ea9",
+            "date": "2021-07-25T01:50:13Z"
+          },
+          {
+            "commit": "d377d2effa9ae9173026e35a7e464b8f5b82409a",
+            "date": "2021-07-26T01:43:19Z"
+          },
+          {
+            "commit": "a5e0c5b2c5f9054be3b961aea2c7edfeea591de8",
+            "date": "2021-11-19T22:06:19Z"
+          },
+          {
+            "commit": "b450438d7075e147a242698e0e077442b380cff8",
+            "date": "2022-03-23T01:45:47Z"
+          },
+          {
+            "commit": "1e255b7863af7cd2bfcd221ff34dd88e71738f41",
+            "date": "2022-05-04T17:45:16Z"
+          },
+          {
+            "commit": "58957e6ba2077b0e473d57f8e0980ccc2e5e59ae",
+            "date": "2022-05-04T17:45:16Z"
+          },
+          {
+            "commit": "9c9a522555c05cae6717adfbb419af58ebd1cea0",
+            "date": "2022-05-04T17:45:16Z"
+          },
+          {
+            "commit": "3d51f70c78162faaebcab0da0de2ddd333e7a8ed",
+            "date": "2022-10-20T20:39:55Z"
+          },
+          {
+            "commit": "0a3135500400634753be42f5369ea0cd3585671e",
+            "date": "2024-09-26T20:53:15Z"
+          },
+          {
+            "commit": "d7c8e047fd8ff25968a2910027dc9f0c7268d758",
+            "date": "2024-09-26T21:18:28Z"
+          },
+          {
+            "commit": "72ef94c3388001e0848f6e684115a301dcc38d4d",
+            "date": "2024-09-28T07:37:39Z"
+          },
+          {
+            "commit": "dc67ffe78fa66144702dfa08c546ebd15762bf3e",
+            "date": "2024-10-01T15:36:32Z"
+          },
+          {
+            "commit": "3a30e4c1fbe641afc066b3af9eb01dcdf5ed8b24",
+            "date": "2024-12-02T23:09:20Z"
+          },
+          {
+            "commit": "f8ed2ced5daaa26e2b3a69df4bf5e1ce04dda758",
+            "date": "2025-05-12T17:58:14Z"
+          },
+          {
+            "commit": "bb86b1763bdfb823e3e1d52c57020543b0fc7c4a",
+            "date": "2025-09-28T21:24:16Z"
+          },
+          {
+            "commit": "8a6130451b0817ead5c2522ce641dcb0f11a8571",
+            "date": "2025-09-28T21:24:16Z",
+            "expected_blob": "70d4f1bdf53bcce78c988bd61b1609f7f57097a7"
+          }
+        ]
+      ]
+    },
+    {
+      "key": "mdn_ja_prose",
+      "repo": "mdn/translated-content",
+      "path": "files/ja/web/javascript/reference/global_objects/array/index.md",
+      "kind": "Japanese technical documentation",
+      "sessions": [
+        [
+          {
+            "commit": "d05198267be9d98f51b5344b2c374b939d15c79d",
+            "date": "2022-04-14T16:21:55Z",
+            "expected_blob": "1c47294f1304cdd514cfe3a8cfeece5b38ac596d"
+          },
+          {
+            "commit": "8fb1c0a1722c1902ca6e1cf5f91fb9383b2517b2",
+            "date": "2022-04-14T16:21:55Z"
+          },
+          {
+            "commit": "d2998f3c4fb3937f06b33a033f11b39b4852db95",
+            "date": "2022-09-09T06:43:14Z"
+          },
+          {
+            "commit": "da0f483eb3deea46c4397a0748cdc84f8c18e060",
+            "date": "2022-09-23T12:30:47Z"
+          },
+          {
+            "commit": "96faccdbdc07c19d98a3e536a922304954c17f54",
+            "date": "2022-09-25T01:29:27Z"
+          },
+          {
+            "commit": "af6825bce57d044db684039d08e2eb29daf4e01c",
+            "date": "2022-09-26T14:34:48Z"
+          },
+          {
+            "commit": "956eb7c28643d01b0b60db43bf525c9310398578",
+            "date": "2022-10-03T15:14:55Z"
+          },
+          {
+            "commit": "0c51d2a2f824dda33212490307cd99db9e27cdc3",
+            "date": "2023-03-10T15:56:44Z"
+          },
+          {
+            "commit": "d449bfc1cc373fd86c8f6aa24d3829375da0bffe",
+            "date": "2023-03-12T07:46:46Z"
+          },
+          {
+            "commit": "9f423325ac0f5a9f4d5e7a930d971489e4e7ebd1",
+            "date": "2023-05-10T14:31:58Z"
+          },
+          {
+            "commit": "54a479de708fefca5c6d17f8c8f764bb9713283f",
+            "date": "2023-05-15T13:52:16Z"
+          }
+        ],
+        [
+          {
+            "commit": "6c8fe65b9fe808b61766efc33fdbb40cb792b138",
+            "date": "2023-08-15T04:28:38Z"
+          },
+          {
+            "commit": "e29e988fa22c53b3a8a2bcc1b83fb2c5d069134c",
+            "date": "2023-09-14T14:29:02Z"
+          },
+          {
+            "commit": "20bdc2d22955ec1ed3e5d2202d037e787105c1d0",
+            "date": "2023-09-14T14:44:45Z"
+          },
+          {
+            "commit": "654e54ced8415714e8e86b1c0c6247aa3c79f4d5",
+            "date": "2023-11-06T12:33:52Z"
+          },
+          {
+            "commit": "1b5df88736dfdb85204bbd38e10c657ab2466838",
+            "date": "2023-11-18T11:39:08Z"
+          },
+          {
+            "commit": "a1005bed45c9f2566222a2cfb4ba90145cb07fce",
+            "date": "2024-07-28T08:32:47Z"
+          },
+          {
+            "commit": "cc060eef7ab33655ffcfa276a2034ef529380004",
+            "date": "2024-10-05T12:07:34Z"
+          },
+          {
+            "commit": "79c086d2df0fb1fd2cbe40604b9c4093bc025ae6",
+            "date": "2025-03-21T16:57:35Z"
+          },
+          {
+            "commit": "9c402dca732167ee04196c5e1785eaacbf4bb5f6",
+            "date": "2025-03-21T18:29:30Z"
+          },
+          {
+            "commit": "56cac4f5273620506c22a8eee29eec59240d5ddd",
+            "date": "2025-07-22T13:22:27Z"
+          },
+          {
+            "commit": "9b6f9dffcf246eb1e45120acbb9f9cd76a87386f",
+            "date": "2025-08-09T02:51:03Z",
+            "expected_blob": "bef35203e0feaef8159af4b061fc55b4312b9e2c"
+          }
+        ]
+      ]
+    }
+  ]
+}

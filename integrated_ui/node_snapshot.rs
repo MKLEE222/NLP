@@ -88,6 +88,20 @@ pub struct Snapshot {
     pub old_middle: u32,
     pub new_middle: u32,
 }
+#[napi(object)]
+pub struct TimedSnapshot {
+    pub ids: Vec<u32>,
+    pub known: bool,
+    pub p: u32,
+    pub s: u32,
+    pub encoded: u32,
+    pub replaced: u32,
+    pub old_middle: u32,
+    pub new_middle: u32,
+    pub body_ns: f64,
+    pub clone_ns: f64,
+}
+
 #[napi]
 pub struct NativeEncoder {
     core: CoreBPE,
@@ -155,4 +169,84 @@ impl NativeEncoder {
         Snapshot{ids:self.ids.clone(),known,p:p as u32,s:s as u32,encoded:encoded as u32,
             replaced:replaced as u32,old_middle:old_middle as u32,new_middle:new_middle as u32}
     }
+    #[napi]
+    pub fn indexed_update(&mut self,text:String,want_hint:bool)->Snapshot{
+        let mut p=0;let mut s=0;let mut encoded=text.len();let mut replaced=0;let mut old_middle=0;let mut new_middle=0;let mut known=false;
+        if let Some(old)=self.text.as_ref(){
+            let (a,b)=text_edges(old,&text);
+            if a==old.len()&&a==text.len(){
+                encoded=0;p=self.ids.len();known=want_hint;
+            }else{
+                let end=old.len()-b;
+                let new_end=text.len()-b;
+                let i=self.index.cuts.partition_point(|&(x,_)|x<a).saturating_sub(1);
+                let j=self.index.cuts.partition_point(|&(x,_)|x<=end).min(self.index.cuts.len()-1);
+                let (l,t)=self.index.cuts[i];let (r,u)=self.index.cuts[j];
+                let stop=r-end+new_end;
+                let mid=&text[l..stop];
+                let (fresh,points)=self.index.scan(&self.core,mid);
+                encoded=mid.len();replaced=r-l;old_middle=u-t;new_middle=fresh.len();
+                if want_hint{
+                    let (lp,rs)=id_edges(&self.ids[t..u],&fresh);
+                    p=t+lp;s=self.ids.len()-u+rs;
+                    // If the entire replaced window matches, the outer suffix is
+                    // also part of the maximal prefix (disjoint flank convention).
+                    if lp==u-t && lp==fresh.len(){p+=self.ids.len()-u;s=0;}
+                    known=true;
+                }
+                self.ids.splice(t..u,fresh);
+                self.index.commit(i,j,points);
+            }
+        }else{
+            let (ids,points)=self.index.scan(&self.core,&text);
+            new_middle=ids.len();self.ids=ids;self.index.cuts=points;
+        }
+        self.text=Some(text);
+        Snapshot{ids:vec![],known,p:p as u32,s:s as u32,encoded:encoded as u32,
+            replaced:replaced as u32,old_middle:old_middle as u32,new_middle:new_middle as u32}
+    }
+    #[napi]
+    pub fn indexed_profile(&mut self,text:String,want_hint:bool)->TimedSnapshot{
+        let start=std::time::Instant::now();
+        let mut p=0;let mut s=0;let mut encoded=text.len();let mut replaced=0;let mut old_middle=0;let mut new_middle=0;let mut known=false;
+        if let Some(old)=self.text.as_ref(){
+            let (a,b)=text_edges(old,&text);
+            if a==old.len()&&a==text.len(){
+                encoded=0;p=self.ids.len();known=want_hint;
+            }else{
+                let end=old.len()-b;
+                let new_end=text.len()-b;
+                let i=self.index.cuts.partition_point(|&(x,_)|x<a).saturating_sub(1);
+                let j=self.index.cuts.partition_point(|&(x,_)|x<=end).min(self.index.cuts.len()-1);
+                let (l,t)=self.index.cuts[i];let (r,u)=self.index.cuts[j];
+                let stop=r-end+new_end;
+                let mid=&text[l..stop];
+                let (fresh,points)=self.index.scan(&self.core,mid);
+                encoded=mid.len();replaced=r-l;old_middle=u-t;new_middle=fresh.len();
+                if want_hint{
+                    let (lp,rs)=id_edges(&self.ids[t..u],&fresh);
+                    p=t+lp;s=self.ids.len()-u+rs;
+                    // If the entire replaced window matches, the outer suffix is
+                    // also part of the maximal prefix (disjoint flank convention).
+                    if lp==u-t && lp==fresh.len(){p+=self.ids.len()-u;s=0;}
+                    known=true;
+                }
+                self.ids.splice(t..u,fresh);
+                self.index.commit(i,j,points);
+            }
+        }else{
+            let (ids,points)=self.index.scan(&self.core,&text);
+            new_middle=ids.len();self.ids=ids;self.index.cuts=points;
+        }
+        self.text=Some(text);
+        let body_ns=start.elapsed().as_nanos() as f64;
+        let copy_start=std::time::Instant::now();
+        let ids=self.ids.clone();
+        let clone_ns=copy_start.elapsed().as_nanos() as f64;
+        TimedSnapshot{ids,known,p:p as u32,s:s as u32,encoded:encoded as u32,
+            replaced:replaced as u32,old_middle:old_middle as u32,new_middle:new_middle as u32,body_ns,clone_ns}
+    }
+    #[napi]
+    pub fn export_ids(&self)->Vec<u32>{self.ids.clone()}
+
 }

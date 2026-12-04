@@ -1,0 +1,2 @@
+Run requested 2026-12-04 against archive 0da5d3ffd2257f1d54941faa74ee99cccf8a9cba.
+Suites: event_diff, geometry, trained2048, trained8192, reality.

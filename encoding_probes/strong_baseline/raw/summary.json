@@ -1,0 +1,838 @@
+{
+  "cl100k_base": {
+    "eng_Latn": {
+      "stats": {
+        "docs": 32,
+        "bytes": 133108,
+        "ids": 27187,
+        "pieces": 25410,
+        "misses": 1314,
+        "miss_bytes": 11248,
+        "miss_ge100": 0,
+        "distinct_misses": 1142,
+        "top256_miss_occurrences": 428,
+        "split_diff_docs": 0,
+        "id_mismatch_docs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "ns_per_byte": {
+        "8": 93.85023,
+        "1": 33.646299,
+        "5": 27.512262,
+        "7": 16.7014,
+        "3": 60.200096,
+        "6": 49.898027,
+        "2": 54.952757,
+        "0": 57.277387,
+        "9": 58.927669,
+        "4": 22.91854
+      },
+      "deltas": {
+        "gems_stock_vs_tk_stock": {
+          "pooled_pair_median_pct": 40.517714336603596,
+          "by_process_pct": [
+            40.34747247705799,
+            37.67768021103851,
+            42.71361376200113
+          ]
+        },
+        "fast_split_with_tk_vs_tk_split": {
+          "pooled_pair_median_pct": 58.827772881466586,
+          "by_process_pct": [
+            55.93636840338502,
+            56.25536871370146,
+            59.01062538105194
+          ]
+        },
+        "fast_split_with_gems_vs_tk_split": {
+          "pooled_pair_median_pct": 53.87138035995979,
+          "by_process_pct": [
+            53.25542572732259,
+            53.77919017128679,
+            54.92422598770612
+          ]
+        },
+        "gems_core_vs_tk_core_with_tk_split": {
+          "pooled_pair_median_pct": -9.067462593866416,
+          "by_process_pct": [
+            -9.265755110963747,
+            -7.097391518250129,
+            -9.067462593866416
+          ]
+        },
+        "gems_core_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": -19.835370922623685,
+          "by_process_pct": [
+            -26.24194350280218,
+            -19.835370922623685,
+            -19.385989514161793
+          ]
+        },
+        "oracle_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": 37.69295562277995,
+          "by_process_pct": [
+            38.46023840898788,
+            41.45677170292315,
+            34.81828938674689
+          ]
+        },
+        "cut_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": -116.92230990237435,
+          "by_process_pct": [
+            -110.95784127196002,
+            -116.92230990237435,
+            -134.24242690454915
+          ]
+        },
+        "cut_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": -155.65305627249174,
+          "by_process_pct": [
+            -148.84030383857726,
+            -146.96221998054386,
+            -172.17916918568562
+          ]
+        }
+      }
+    },
+    "zho_Hans": {
+      "stats": {
+        "docs": 32,
+        "bytes": 121818,
+        "ids": 50872,
+        "pieces": 6262,
+        "misses": 3977,
+        "miss_bytes": 115013,
+        "miss_ge100": 11,
+        "distinct_misses": 3734,
+        "top256_miss_occurrences": 499,
+        "split_diff_docs": 0,
+        "id_mismatch_docs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "ns_per_byte": {
+        "2": 91.429945,
+        "9": 71.044253,
+        "3": 54.80684,
+        "4": 78.033082,
+        "5": 43.618869,
+        "8": 84.554542,
+        "1": 42.691666,
+        "6": 17.131659,
+        "7": 6.873421,
+        "0": 91.078069
+      },
+      "deltas": {
+        "gems_stock_vs_tk_stock": {
+          "pooled_pair_median_pct": 52.94608852662734,
+          "by_process_pct": [
+            53.87984102694852,
+            51.351636088302975,
+            52.14000008656294
+          ]
+        },
+        "fast_split_with_tk_vs_tk_split": {
+          "pooled_pair_median_pct": 16.28697306028982,
+          "by_process_pct": [
+            19.897369217249405,
+            14.18944142540961,
+            18.137434506883565
+          ]
+        },
+        "fast_split_with_gems_vs_tk_split": {
+          "pooled_pair_median_pct": 21.715335299463025,
+          "by_process_pct": [
+            21.29715992390263,
+            20.31758079830912,
+            22.616365434830254
+          ]
+        },
+        "gems_core_vs_tk_core_with_tk_split": {
+          "pooled_pair_median_pct": 41.59025869736769,
+          "by_process_pct": [
+            41.59025869736769,
+            36.849999281902555,
+            43.27795110115979
+          ]
+        },
+        "gems_core_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": 45.27776382434695,
+          "by_process_pct": [
+            46.511865419710716,
+            44.90780647934479,
+            44.52677056701787
+          ]
+        },
+        "oracle_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": 83.95301497296572,
+          "by_process_pct": [
+            82.78279659040808,
+            84.81948440651742,
+            83.38263526914561
+          ]
+        },
+        "cut_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": -70.93345085592364,
+          "by_process_pct": [
+            -70.967374560878,
+            -70.93345085592364,
+            -60.17141181927783
+          ]
+        },
+        "cut_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": 8.314320292486045,
+          "by_process_pct": [
+            10.948693834480327,
+            8.09443033584457,
+            8.314320292486045
+          ]
+        }
+      }
+    },
+    "jpn_Jpan": {
+      "stats": {
+        "docs": 32,
+        "bytes": 168121,
+        "ids": 61593,
+        "pieces": 5790,
+        "misses": 3758,
+        "miss_bytes": 161685,
+        "miss_ge100": 185,
+        "distinct_misses": 3642,
+        "top256_miss_occurrences": 372,
+        "split_diff_docs": 0,
+        "id_mismatch_docs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "ns_per_byte": {
+        "3": 47.041542,
+        "8": 62.061965,
+        "4": 79.021412,
+        "0": 88.618181,
+        "7": 5.526918,
+        "1": 38.600749,
+        "9": 52.108435,
+        "2": 89.527566,
+        "5": 39.179887,
+        "6": 12.266791
+      },
+      "deltas": {
+        "gems_stock_vs_tk_stock": {
+          "pooled_pair_median_pct": 55.47726775840697,
+          "by_process_pct": [
+            54.94728193385031,
+            55.47726775840697,
+            55.47799099254902
+          ]
+        },
+        "fast_split_with_tk_vs_tk_split": {
+          "pooled_pair_median_pct": 11.385499496133079,
+          "by_process_pct": [
+            12.601978599405406,
+            11.385499496133079,
+            10.766862392565246
+          ]
+        },
+        "fast_split_with_gems_vs_tk_split": {
+          "pooled_pair_median_pct": 17.240712474943965,
+          "by_process_pct": [
+            12.040660155518568,
+            21.75525819514287,
+            20.553171339608987
+          ]
+        },
+        "gems_core_vs_tk_core_with_tk_split": {
+          "pooled_pair_median_pct": 47.91951980633389,
+          "by_process_pct": [
+            49.705049059917386,
+            46.4763255400229,
+            47.256585578916564
+          ]
+        },
+        "gems_core_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": 50.05096037589729,
+          "by_process_pct": [
+            47.87160307108701,
+            52.974088143431345,
+            50.42436194745332
+          ]
+        },
+        "oracle_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": 85.23072023597696,
+          "by_process_pct": [
+            85.45498863744882,
+            85.12834361882842,
+            86.03694922084519
+          ]
+        },
+        "cut_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": -33.73343750584792,
+          "by_process_pct": [
+            -24.718729385051486,
+            -38.45865448176651,
+            -37.12878400268102
+          ]
+        },
+        "cut_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": 34.749388373964685,
+          "by_process_pct": [
+            35.32616489723338,
+            35.641441990863676,
+            34.52820944252728
+          ]
+        }
+      }
+    },
+    "arb_Arab": {
+      "stats": {
+        "docs": 32,
+        "bytes": 212288,
+        "ids": 82296,
+        "pieces": 23762,
+        "misses": 19066,
+        "miss_bytes": 199145,
+        "miss_ge100": 0,
+        "distinct_misses": 8727,
+        "top256_miss_occurrences": 6071,
+        "split_diff_docs": 0,
+        "id_mismatch_docs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "ns_per_byte": {
+        "0": 81.8523,
+        "4": 59.809226,
+        "3": 56.906491,
+        "1": 37.133747,
+        "5": 37.071174,
+        "8": 70.990609,
+        "2": 81.692808,
+        "7": 10.481374,
+        "6": 30.485069,
+        "9": 51.75607
+      },
+      "deltas": {
+        "gems_stock_vs_tk_stock": {
+          "pooled_pair_median_pct": 54.671794393320724,
+          "by_process_pct": [
+            55.76999859525722,
+            54.129979553599604,
+            54.59011311900741
+          ]
+        },
+        "fast_split_with_tk_vs_tk_split": {
+          "pooled_pair_median_pct": 27.59104820268522,
+          "by_process_pct": [
+            27.367877198504775,
+            28.45258658670925,
+            24.585937708066375
+          ]
+        },
+        "fast_split_with_gems_vs_tk_split": {
+          "pooled_pair_median_pct": 34.314131992836515,
+          "by_process_pct": [
+            35.04774532357043,
+            36.81472501605324,
+            33.694856495557566
+          ]
+        },
+        "gems_core_vs_tk_core_with_tk_split": {
+          "pooled_pair_median_pct": 30.336850669203685,
+          "by_process_pct": [
+            30.637123896556396,
+            30.44625973017383,
+            29.72821642889406
+          ]
+        },
+        "gems_core_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": 38.84457920323362,
+          "by_process_pct": [
+            38.84457920323362,
+            39.16976696309814,
+            38.65190294440244
+          ]
+        },
+        "oracle_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": 71.09678581499072,
+          "by_process_pct": [
+            71.33335905674679,
+            70.96953688297322,
+            70.17796817147638
+          ]
+        },
+        "cut_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": -38.21801429936231,
+          "by_process_pct": [
+            -34.36667421691517,
+            -43.37081095156818,
+            -37.794225688773174
+          ]
+        },
+        "cut_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": 14.426962601294402,
+          "by_process_pct": [
+            17.931591288943018,
+            11.28659161458888,
+            15.84044704651788
+          ]
+        }
+      }
+    }
+  },
+  "o200k_base": {
+    "eng_Latn": {
+      "stats": {
+        "docs": 32,
+        "bytes": 133108,
+        "ids": 26878,
+        "pieces": 25280,
+        "misses": 1245,
+        "miss_bytes": 10825,
+        "miss_ge100": 0,
+        "distinct_misses": 1092,
+        "top256_miss_occurrences": 409,
+        "split_diff_docs": 0,
+        "id_mismatch_docs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "ns_per_byte": {
+        "8": 79.142067,
+        "1": 37.662361,
+        "5": 30.750529,
+        "7": 17.850057,
+        "3": 44.574939,
+        "6": 30.978176,
+        "2": 39.388348,
+        "0": 38.443572,
+        "9": 67.291149,
+        "4": 25.91395
+      },
+      "deltas": {
+        "gems_stock_vs_tk_stock": {
+          "pooled_pair_median_pct": 7.650221840693117,
+          "by_process_pct": [
+            10.02921331222847,
+            -6.060726476419687,
+            6.416209490108871
+          ]
+        },
+        "fast_split_with_tk_vs_tk_split": {
+          "pooled_pair_median_pct": 34.148929018297494,
+          "by_process_pct": [
+            38.12262717795776,
+            34.88032651452569,
+            29.959888127150137
+          ]
+        },
+        "fast_split_with_gems_vs_tk_split": {
+          "pooled_pair_median_pct": 29.7641851329439,
+          "by_process_pct": [
+            29.435798168836293,
+            21.72405550525719,
+            32.51239718847286
+          ]
+        },
+        "gems_core_vs_tk_core_with_tk_split": {
+          "pooled_pair_median_pct": -19.315368415980917,
+          "by_process_pct": [
+            -9.453388383437078,
+            -20.44344747202387,
+            -20.358422021608668
+          ]
+        },
+        "gems_core_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": -25.037610531972977,
+          "by_process_pct": [
+            -25.23424654136004,
+            -29.084505156932817,
+            -13.787971431758672
+          ]
+        },
+        "oracle_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": 41.68833029822321,
+          "by_process_pct": [
+            45.25209365272189,
+            49.20261533534802,
+            38.09180622759361
+          ]
+        },
+        "cut_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": -109.98123062241234,
+          "by_process_pct": [
+            -124.91871354621176,
+            -100.69947487537169,
+            -109.98123062241234
+          ]
+        },
+        "cut_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": -156.8601490915208,
+          "by_process_pct": [
+            -179.59236972968523,
+            -177.28703158289818,
+            -138.93338271268587
+          ]
+        }
+      }
+    },
+    "zho_Hans": {
+      "stats": {
+        "docs": 32,
+        "bytes": 121818,
+        "ids": 33584,
+        "pieces": 6273,
+        "misses": 3744,
+        "miss_bytes": 113691,
+        "miss_ge100": 11,
+        "distinct_misses": 3636,
+        "top256_miss_occurrences": 364,
+        "split_diff_docs": 0,
+        "id_mismatch_docs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "ns_per_byte": {
+        "2": 100.510962,
+        "9": 98.040181,
+        "3": 50.174342,
+        "4": 95.625714,
+        "5": 42.638553,
+        "8": 104.461052,
+        "1": 45.390606,
+        "6": 11.011054,
+        "7": 6.901836,
+        "0": 102.199677
+      },
+      "deltas": {
+        "gems_stock_vs_tk_stock": {
+          "pooled_pair_median_pct": 55.8989824534321,
+          "by_process_pct": [
+            56.98136962347091,
+            58.22008545049425,
+            54.88349734892392
+          ]
+        },
+        "fast_split_with_tk_vs_tk_split": {
+          "pooled_pair_median_pct": 3.9007138345765746,
+          "by_process_pct": [
+            -0.6714727225297867,
+            -0.6254321625312143,
+            6.3606057907707125
+          ]
+        },
+        "fast_split_with_gems_vs_tk_split": {
+          "pooled_pair_median_pct": 14.9106328564096,
+          "by_process_pct": [
+            16.024922537550623,
+            -2.0390063513558543,
+            14.9106328564096
+          ]
+        },
+        "gems_core_vs_tk_core_with_tk_split": {
+          "pooled_pair_median_pct": 50.12235991633901,
+          "by_process_pct": [
+            48.397936583284384,
+            50.12235991633901,
+            50.69536664700445
+          ]
+        },
+        "gems_core_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": 55.261819975996204,
+          "by_process_pct": [
+            56.38478060436795,
+            50.367491356123374,
+            54.0099630748208
+          ]
+        },
+        "oracle_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": 83.79588837315136,
+          "by_process_pct": [
+            83.29167951663975,
+            83.56797144183588,
+            84.0182022069136
+          ]
+        },
+        "cut_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": -126.94513785622235,
+          "by_process_pct": [
+            -128.8736117515179,
+            -120.95678013373133,
+            -126.94513785622235
+          ]
+        },
+        "cut_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": -0.6336863423905381,
+          "by_process_pct": [
+            5.472462067656214,
+            -5.033315728814691,
+            -1.5688533968533536
+          ]
+        }
+      }
+    },
+    "jpn_Jpan": {
+      "stats": {
+        "docs": 32,
+        "bytes": 168121,
+        "ids": 44562,
+        "pieces": 5806,
+        "misses": 3687,
+        "miss_bytes": 161138,
+        "miss_ge100": 185,
+        "distinct_misses": 3606,
+        "top256_miss_occurrences": 337,
+        "split_diff_docs": 0,
+        "id_mismatch_docs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "ns_per_byte": {
+        "3": 44.203053,
+        "8": 74.696591,
+        "4": 95.20436,
+        "0": 100.346489,
+        "7": 5.582215,
+        "1": 40.298824,
+        "9": 69.18412,
+        "2": 99.605641,
+        "5": 40.712722,
+        "6": 9.018759
+      },
+      "deltas": {
+        "gems_stock_vs_tk_stock": {
+          "pooled_pair_median_pct": 59.250743222182756,
+          "by_process_pct": [
+            58.83203876440064,
+            59.319057434908395,
+            60.16865638774866
+          ]
+        },
+        "fast_split_with_tk_vs_tk_split": {
+          "pooled_pair_median_pct": 3.707446936790215,
+          "by_process_pct": [
+            3.4530702332194574,
+            5.745404630212825,
+            2.0159260351302777
+          ]
+        },
+        "fast_split_with_gems_vs_tk_split": {
+          "pooled_pair_median_pct": 8.339292763330153,
+          "by_process_pct": [
+            7.547321041594735,
+            8.339292763330153,
+            11.44209239982229
+          ]
+        },
+        "gems_core_vs_tk_core_with_tk_split": {
+          "pooled_pair_median_pct": 54.26889281431437,
+          "by_process_pct": [
+            54.11400198111031,
+            54.297347767974216,
+            54.2414354502432
+          ]
+        },
+        "gems_core_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": 56.521163490497464,
+          "by_process_pct": [
+            55.2854289722591,
+            57.598253955439915,
+            57.76642954708648
+          ]
+        },
+        "oracle_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": 86.43695322402382,
+          "by_process_pct": [
+            86.87805036589505,
+            86.25318816622215,
+            86.35596615008862
+          ]
+        },
+        "cut_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": -74.30225127172778,
+          "by_process_pct": [
+            -69.41966291316459,
+            -75.67430434033697,
+            -76.76949813322418
+          ]
+        },
+        "cut_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": 26.266584104383696,
+          "by_process_pct": [
+            27.451451921715975,
+            25.86255084999306,
+            26.266584104383696
+          ]
+        }
+      }
+    },
+    "arb_Arab": {
+      "stats": {
+        "docs": 32,
+        "bytes": 212288,
+        "ids": 37123,
+        "pieces": 22586,
+        "misses": 9539,
+        "miss_bytes": 122062,
+        "miss_ge100": 0,
+        "distinct_misses": 7264,
+        "top256_miss_occurrences": 1148,
+        "split_diff_docs": 0,
+        "id_mismatch_docs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "ns_per_byte": {
+        "0": 60.731637,
+        "4": 53.013245,
+        "3": 48.06945,
+        "1": 36.660097,
+        "5": 40.187722,
+        "8": 143.222909,
+        "2": 61.103168,
+        "7": 11.859076,
+        "6": 19.14384,
+        "9": 127.512056
+      },
+      "deltas": {
+        "gems_stock_vs_tk_stock": {
+          "pooled_pair_median_pct": 41.765253370451305,
+          "by_process_pct": [
+            40.703848934331,
+            45.96089019222629,
+            40.080060076420295
+          ]
+        },
+        "fast_split_with_tk_vs_tk_split": {
+          "pooled_pair_median_pct": 13.416754922854434,
+          "by_process_pct": [
+            10.108818562174315,
+            16.92870012846972,
+            13.416754922854434
+          ]
+        },
+        "fast_split_with_gems_vs_tk_split": {
+          "pooled_pair_median_pct": 17.59242929118201,
+          "by_process_pct": [
+            17.59242929118201,
+            20.629593237104736,
+            16.92855475875602
+          ]
+        },
+        "gems_core_vs_tk_core_with_tk_split": {
+          "pooled_pair_median_pct": 21.838978857001646,
+          "by_process_pct": [
+            23.194863308052415,
+            24.658067707468657,
+            17.946626525353782
+          ]
+        },
+        "gems_core_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": 25.047157604092853,
+          "by_process_pct": [
+            26.845136947929138,
+            24.501316111932415,
+            25.047157604092853
+          ]
+        },
+        "oracle_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": 69.33716108563631,
+          "by_process_pct": [
+            69.30870778339803,
+            68.82872894045609,
+            69.59072055657532
+          ]
+        },
+        "cut_vs_gems_core_with_fast_split": {
+          "pooled_pair_median_pct": -224.73023028734244,
+          "by_process_pct": [
+            -222.86107771149523,
+            -228.50054047805597,
+            -217.81453997392424
+          ]
+        },
+        "cut_vs_tk_core_with_fast_split": {
+          "pooled_pair_median_pct": -143.31111358136673,
+          "by_process_pct": [
+            -141.92241098753294,
+            -154.91316302885912,
+            -133.81903911521644
+          ]
+        }
+      }
+    }
+  }
+}

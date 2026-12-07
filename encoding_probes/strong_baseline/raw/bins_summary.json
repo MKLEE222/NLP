@@ -1,0 +1,406 @@
+{
+  "cl100k_base": {
+    "arb_Arab": {
+      "0": {
+        "range": "<=7",
+        "count": 5493,
+        "bytes": 31345,
+        "ns_per_piece": [
+          196.553905,
+          121.878646,
+          210.733807
+        ],
+        "gems_vs_tk_paired_reduction_pct": 37.485163011509,
+        "cut_vs_gems_paired_reduction_pct": -74.77993220330288
+      },
+      "1": {
+        "range": "8-15",
+        "count": 11879,
+        "bytes": 137067,
+        "ns_per_piece": [
+          574.995875,
+          311.991526,
+          462.473441
+        ],
+        "gems_vs_tk_paired_reduction_pct": 46.25414952173418,
+        "cut_vs_gems_paired_reduction_pct": -51.407918575847475
+      },
+      "2": {
+        "range": "16-31",
+        "count": 1694,
+        "bytes": 30733,
+        "ns_per_piece": [
+          979.794923,
+          440.820425,
+          643.825974
+        ],
+        "gems_vs_tk_paired_reduction_pct": 55.77730646270736,
+        "cut_vs_gems_paired_reduction_pct": -46.837588798205076
+      }
+    },
+    "eng_Latn": {
+      "0": {
+        "range": "<=7",
+        "count": 469,
+        "bytes": 2765,
+        "ns_per_piece": [
+          214.479445,
+          207.036547,
+          1714.766057
+        ],
+        "gems_vs_tk_paired_reduction_pct": 3.867752427133442,
+        "cut_vs_gems_paired_reduction_pct": -705.3179746771903
+      },
+      "1": {
+        "range": "8-15",
+        "count": 833,
+        "bytes": 8287,
+        "ns_per_piece": [
+          606.15581,
+          580.642446,
+          3697.211727
+        ],
+        "gems_vs_tk_paired_reduction_pct": 2.9690051545683493,
+        "cut_vs_gems_paired_reduction_pct": -538.8163745074442
+      }
+    },
+    "jpn_Jpan": {
+      "0": {
+        "range": "<=7",
+        "count": 187,
+        "bytes": 1069,
+        "ns_per_piece": [
+          169.952805,
+          101.563399,
+          184.152891
+        ],
+        "gems_vs_tk_paired_reduction_pct": 39.92332311800947,
+        "cut_vs_gems_paired_reduction_pct": -77.60705417608473
+      },
+      "1": {
+        "range": "8-15",
+        "count": 604,
+        "bytes": 7146,
+        "ns_per_piece": [
+          574.593242,
+          304.94273,
+          551.521523
+        ],
+        "gems_vs_tk_paired_reduction_pct": 47.10858848414485,
+        "cut_vs_gems_paired_reduction_pct": -77.8211996009661
+      },
+      "2": {
+        "range": "16-31",
+        "count": 829,
+        "bytes": 19343,
+        "ns_per_piece": [
+          1506.3076,
+          686.184258,
+          1065.68275
+        ],
+        "gems_vs_tk_paired_reduction_pct": 53.829530530539984,
+        "cut_vs_gems_paired_reduction_pct": -52.980885378514174
+      },
+      "3": {
+        "range": "32-63",
+        "count": 1327,
+        "bytes": 62000,
+        "ns_per_piece": [
+          3486.466466,
+          1538.276312,
+          2130.121075
+        ],
+        "gems_vs_tk_paired_reduction_pct": 56.329079862657714,
+        "cut_vs_gems_paired_reduction_pct": -42.331502478953276
+      },
+      "4": {
+        "range": "64-99",
+        "count": 626,
+        "bytes": 49674,
+        "ns_per_piece": [
+          6514.36688,
+          2514.660809,
+          3496.454207
+        ],
+        "gems_vs_tk_paired_reduction_pct": 60.87964547572828,
+        "cut_vs_gems_paired_reduction_pct": -41.870995116196475
+      },
+      "5": {
+        "range": ">=100",
+        "count": 185,
+        "bytes": 22453,
+        "ns_per_piece": [
+          7538.531274,
+          3593.562934,
+          5052.969112
+        ],
+        "gems_vs_tk_paired_reduction_pct": 51.76067410543512,
+        "cut_vs_gems_paired_reduction_pct": -41.585863491943556
+      }
+    },
+    "zho_Hans": {
+      "0": {
+        "range": "<=7",
+        "count": 527,
+        "bytes": 2981,
+        "ns_per_piece": [
+          186.33794,
+          135.384483,
+          619.39594
+        ],
+        "gems_vs_tk_paired_reduction_pct": 26.317064237240352,
+        "cut_vs_gems_paired_reduction_pct": -350.63038195965
+      },
+      "1": {
+        "range": "8-15",
+        "count": 777,
+        "bytes": 8782,
+        "ns_per_piece": [
+          598.331689,
+          409.831117,
+          1063.881882
+        ],
+        "gems_vs_tk_paired_reduction_pct": 32.122696412958994,
+        "cut_vs_gems_paired_reduction_pct": -154.99480498738194
+      },
+      "2": {
+        "range": "16-31",
+        "count": 1075,
+        "bytes": 25476,
+        "ns_per_piece": [
+          1545.889612,
+          830.169302,
+          1360.394419
+        ],
+        "gems_vs_tk_paired_reduction_pct": 48.96295572395339,
+        "cut_vs_gems_paired_reduction_pct": -68.13644284087101
+      },
+      "3": {
+        "range": "32-63",
+        "count": 1383,
+        "bytes": 61280,
+        "ns_per_piece": [
+          3221.503495,
+          1394.227766,
+          2260.120511
+        ],
+        "gems_vs_tk_paired_reduction_pct": 56.216394647463105,
+        "cut_vs_gems_paired_reduction_pct": -57.5872020048134
+      },
+      "4": {
+        "range": "64-99",
+        "count": 204,
+        "bytes": 15296,
+        "ns_per_piece": [
+          6080.95,
+          2286.411765,
+          3792.421078
+        ],
+        "gems_vs_tk_paired_reduction_pct": 62.676275428864045,
+        "cut_vs_gems_paired_reduction_pct": -66.4454808247188
+      }
+    }
+  },
+  "o200k_base": {
+    "arb_Arab": {
+      "0": {
+        "range": "<=7",
+        "count": 449,
+        "bytes": 2881,
+        "ns_per_piece": [
+          207.968293,
+          165.588014,
+          708.539704
+        ],
+        "gems_vs_tk_paired_reduction_pct": 20.413766605527094,
+        "cut_vs_gems_paired_reduction_pct": -326.41029451850176
+      },
+      "1": {
+        "range": "8-15",
+        "count": 7500,
+        "bytes": 90181,
+        "ns_per_piece": [
+          801.200311,
+          510.544178,
+          2125.716222
+        ],
+        "gems_vs_tk_paired_reduction_pct": 38.30605604398234,
+        "cut_vs_gems_paired_reduction_pct": -339.76757466359635
+      },
+      "2": {
+        "range": "16-31",
+        "count": 1590,
+        "bytes": 29000,
+        "ns_per_piece": [
+          1285.748428,
+          720.354843,
+          3191.74478
+        ],
+        "gems_vs_tk_paired_reduction_pct": 42.73777585495604,
+        "cut_vs_gems_paired_reduction_pct": -343.07951990821834
+      }
+    },
+    "eng_Latn": {
+      "0": {
+        "range": "<=7",
+        "count": 421,
+        "bytes": 2518,
+        "ns_per_piece": [
+          248.727746,
+          243.924895,
+          2125.161105
+        ],
+        "gems_vs_tk_paired_reduction_pct": 0.6839436570052593,
+        "cut_vs_gems_paired_reduction_pct": -743.1240057538225
+      },
+      "1": {
+        "range": "8-15",
+        "count": 813,
+        "bytes": 8127,
+        "ns_per_piece": [
+          678.713213,
+          635.174338,
+          4289.96051
+        ],
+        "gems_vs_tk_paired_reduction_pct": 4.332200554354149,
+        "cut_vs_gems_paired_reduction_pct": -580.1193158991662
+      }
+    },
+    "jpn_Jpan": {
+      "0": {
+        "range": "<=7",
+        "count": 141,
+        "bytes": 801,
+        "ns_per_piece": [
+          171.885456,
+          107.948109,
+          200.101465
+        ],
+        "gems_vs_tk_paired_reduction_pct": 36.947929194507424,
+        "cut_vs_gems_paired_reduction_pct": -80.28892275046789
+      },
+      "1": {
+        "range": "8-15",
+        "count": 578,
+        "bytes": 6900,
+        "ns_per_piece": [
+          666.79141,
+          301.733414,
+          665.641417
+        ],
+        "gems_vs_tk_paired_reduction_pct": 54.94487669466628,
+        "cut_vs_gems_paired_reduction_pct": -126.62751587954868
+      },
+      "2": {
+        "range": "16-31",
+        "count": 833,
+        "bytes": 19439,
+        "ns_per_piece": [
+          1780.767557,
+          744.727341,
+          1471.422719
+        ],
+        "gems_vs_tk_paired_reduction_pct": 58.89691604273602,
+        "cut_vs_gems_paired_reduction_pct": -103.48945252957664
+      },
+      "3": {
+        "range": "32-63",
+        "count": 1324,
+        "bytes": 61878,
+        "ns_per_piece": [
+          4058.024421,
+          1500.549094,
+          2723.475327
+        ],
+        "gems_vs_tk_paired_reduction_pct": 63.06492409963545,
+        "cut_vs_gems_paired_reduction_pct": -81.46369008802445
+      },
+      "4": {
+        "range": "64-99",
+        "count": 626,
+        "bytes": 49667,
+        "ns_per_piece": [
+          7793.329073,
+          2610.109691,
+          4636.806709
+        ],
+        "gems_vs_tk_paired_reduction_pct": 66.44251022690997,
+        "cut_vs_gems_paired_reduction_pct": -81.29583870708166
+      },
+      "5": {
+        "range": ">=100",
+        "count": 185,
+        "bytes": 22453,
+        "ns_per_piece": [
+          8753.616216,
+          3800.495753,
+          6860.233205
+        ],
+        "gems_vs_tk_paired_reduction_pct": 55.47344709183268,
+        "cut_vs_gems_paired_reduction_pct": -80.90652711149721
+      }
+    },
+    "zho_Hans": {
+      "0": {
+        "range": "<=7",
+        "count": 319,
+        "bytes": 1890,
+        "ns_per_piece": [
+          214.805904,
+          159.775862,
+          861.000522
+        ],
+        "gems_vs_tk_paired_reduction_pct": 24.558567556359268,
+        "cut_vs_gems_paired_reduction_pct": -445.75256722983704
+      },
+      "1": {
+        "range": "8-15",
+        "count": 752,
+        "bytes": 8554,
+        "ns_per_piece": [
+          721.499335,
+          422.725621,
+          1370.289229
+        ],
+        "gems_vs_tk_paired_reduction_pct": 41.45208150792749,
+        "cut_vs_gems_paired_reduction_pct": -230.69651301509407
+      },
+      "2": {
+        "range": "16-31",
+        "count": 1075,
+        "bytes": 25476,
+        "ns_per_piece": [
+          1874.419535,
+          781.619845,
+          1833.74093
+        ],
+        "gems_vs_tk_paired_reduction_pct": 58.280874705769016,
+        "cut_vs_gems_paired_reduction_pct": -138.86126421882855
+      },
+      "3": {
+        "range": "32-63",
+        "count": 1383,
+        "bytes": 61277,
+        "ns_per_piece": [
+          3992.282719,
+          1479.007713,
+          3129.177874
+        ],
+        "gems_vs_tk_paired_reduction_pct": 62.88176397271697,
+        "cut_vs_gems_paired_reduction_pct": -111.59461644798574
+      },
+      "4": {
+        "range": "64-99",
+        "count": 204,
+        "bytes": 15296,
+        "ns_per_piece": [
+          7390.253431,
+          2443.752941,
+          5123.067647
+        ],
+        "gems_vs_tk_paired_reduction_pct": 66.75278600555514,
+        "cut_vs_gems_paired_reduction_pct": -105.59301899880964
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+bytes_per_entry=24 state_bytes_vector=48 state_bytes_inline1=48 state_bytes_inline2=72

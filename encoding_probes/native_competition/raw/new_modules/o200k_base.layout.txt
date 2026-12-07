@@ -1,0 +1,4 @@
+words=199998 distinct_masks=6502 left_chain_ids=543802 solo_entries=1467537 posting_rows=80053 posting_entries=199742
+words=199998 distinct_masks=6502 left_chain_ids=543802 solo_entries=1467537 posting_rows=80053 posting_entries=199742
+words=199998 distinct_masks=6502 left_chain_ids=543802 solo_entries=1467537 posting_rows=80053 posting_entries=199742
+words=199998 distinct_masks=6502 left_chain_ids=543802 solo_entries=1467537 posting_rows=80053 posting_entries=199742

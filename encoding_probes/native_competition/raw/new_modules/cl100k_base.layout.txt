@@ -1,0 +1,4 @@
+words=100256 distinct_masks=5046 left_chain_ids=279674 solo_entries=930297 posting_rows=43594 posting_entries=100000
+words=100256 distinct_masks=5046 left_chain_ids=279674 solo_entries=930297 posting_rows=43594 posting_entries=100000
+words=100256 distinct_masks=5046 left_chain_ids=279674 solo_entries=930297 posting_rows=43594 posting_entries=100000
+words=100256 distinct_masks=5046 left_chain_ids=279674 solo_entries=930297 posting_rows=43594 posting_entries=100000

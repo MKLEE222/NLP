@@ -1,0 +1,135 @@
+{
+  "versions": {
+    "tiktoken": "0.12.0",
+    "regex": "2026.12.2"
+  },
+  "config": {
+    "window": 12,
+    "multi": 8,
+    "rounds": 6
+  },
+  "input_sha256": {
+    "automerge-paper.json.gz": "42c0ff1720c0cad77077e190e36135c9cab9f7bbc266351c0a7fe4981c6a1546",
+    "clownschool_flat.json.gz": "b433734c2b372651ca3254245d998de4a17d5c16594c9715bd09fa448ac86946",
+    "friendsforever_flat.json.gz": "a385143a43b59eb9a0fcc9f5a0807f39c070db8cde8f2885a43d0225b3732f46",
+    "json-crdt-blog-post.json.gz": "30d0c2f2f4c37cb61a27c940eda73fe2767405092da270185c5ddd9c409e716d",
+    "json-crdt-patch.json.gz": "c7e60bdeacd8fd3a560f34f3d306ec88d4976e6a3cc6820ecb88f5c1017dca5a",
+    "rustcode.json.gz": "a13d472b5641dcad18d52882eff8c2d68ecbc27aa0f1e5a17eeb42f0f3130f38",
+    "seph-blog1.json.gz": "43b5d326ca8c9094cd94e28ab66cd2f3073ce2893db959a0388c53f0aed8156d",
+    "sveltecomponent.json.gz": "0393353a1ff0281f4a2adad080b0843bffa7988f9a4869ed04faf0984f78a234"
+  },
+  "regressions": {
+    "cl100k_base": 166,
+    "o200k_base": 166
+  },
+  "summary": {
+    "natural+cl100k_base": {
+      "baseline_raw_bytes": 1893,
+      "oracle_raw_bytes": 1438,
+      "baseline_raw_calls": 656,
+      "oracle_raw_calls": 417,
+      "certified_unique_bytes_touched": 124,
+      "n": 288,
+      "any_unique_saved": 32,
+      "ids_checked": 2149524,
+      "baseline_p50_us": 8525.7895,
+      "baseline_p95_us": 40788.3025,
+      "baseline_stage_p50_us": [
+        3779.664,
+        3627.4705,
+        822.0635,
+        12.85375
+      ],
+      "oracle_p50_us": 8835.075,
+      "oracle_p95_us": 41306.589,
+      "oracle_stage_p50_us": [
+        3653.6045,
+        3656.0165,
+        834.9805,
+        12.70325
+      ],
+      "paired_delta_p50_us": 16.02025
+    },
+    "natural+o200k_base": {
+      "baseline_raw_bytes": 1881,
+      "oracle_raw_bytes": 1509,
+      "baseline_raw_calls": 652,
+      "oracle_raw_calls": 422,
+      "certified_unique_bytes_touched": 74,
+      "n": 288,
+      "any_unique_saved": 19,
+      "ids_checked": 2132895,
+      "baseline_p50_us": 9574.77975,
+      "baseline_p95_us": 42315.693,
+      "baseline_stage_p50_us": [
+        4604.473,
+        3951.8755,
+        913.305,
+        13.518
+      ],
+      "oracle_p50_us": 8882.88675,
+      "oracle_p95_us": 43428.7525,
+      "oracle_stage_p50_us": [
+        4558.47875,
+        3547.7875,
+        871.59225,
+        13.00625
+      ],
+      "paired_delta_p50_us": 115.98
+    },
+    "multi-enriched+cl100k_base": {
+      "baseline_raw_bytes": 1491,
+      "oracle_raw_bytes": 1375,
+      "baseline_raw_calls": 446,
+      "oracle_raw_calls": 374,
+      "certified_unique_bytes_touched": 21,
+      "n": 40,
+      "any_unique_saved": 6,
+      "ids_checked": 142559,
+      "baseline_p50_us": 4784.47375,
+      "baseline_p95_us": 24012.99,
+      "baseline_stage_p50_us": [
+        2239.875,
+        1919.05,
+        538.4635,
+        8.7615
+      ],
+      "oracle_p50_us": 4703.121,
+      "oracle_p95_us": 22277.9975,
+      "oracle_stage_p50_us": [
+        2153.18275,
+        1910.093,
+        546.152,
+        8.96625
+      ],
+      "paired_delta_p50_us": 23.6255
+    },
+    "multi-enriched+o200k_base": {
+      "baseline_raw_bytes": 1525,
+      "oracle_raw_bytes": 1381,
+      "baseline_raw_calls": 455,
+      "oracle_raw_calls": 375,
+      "certified_unique_bytes_touched": 29,
+      "n": 40,
+      "any_unique_saved": 7,
+      "ids_checked": 141403,
+      "baseline_p50_us": 5854.748,
+      "baseline_p95_us": 22504.563,
+      "baseline_stage_p50_us": [
+        2775.5965,
+        2100.372,
+        551.87375,
+        8.62075
+      ],
+      "oracle_p50_us": 5362.3075,
+      "oracle_p95_us": 22254.079,
+      "oracle_stage_p50_us": [
+        2743.073,
+        1934.8535,
+        554.2415,
+        8.3455
+      ],
+      "paired_delta_p50_us": 45.5765
+    }
+  }
+}

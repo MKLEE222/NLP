@@ -1,0 +1,188 @@
+// Fixed baseline revision: direct access keeps the stock frontend and BPE.
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../source/tiktoken/src/lib.rs"));
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use bpe_openai::Tokenizer;
+use rustc_hash::FxHashMap;
+use std::{hint::black_box, path::Path, time::Instant};
+
+const MODES: [&str; 7] = ["tiktoken", "rust_gems", "direct", "memo_vec", "fused", "fused_span", "memo_span"];
+
+fn core(path: &Path, pattern: &str) -> CoreBPE {
+    let ranks = std::fs::read_to_string(path).unwrap().lines().map(|s| {
+        let (token, rank) = s.split_once(' ').unwrap();
+        (STANDARD.decode(token).unwrap(), rank.parse::<u32>().unwrap())
+    }).collect();
+    CoreBPE::new_internal(ranks, HashMap::default(), pattern).unwrap()
+}
+
+fn encode(c: &CoreBPE, g: &Tokenizer, text: &str, mode: usize) -> Vec<u32> {
+    match mode {
+        0 => return c.encode_ordinary(text),
+        1 => return g.encode(text),
+        _ => (),
+    }
+    // Capacity policy is shared by all controlled arms.
+    let mut out = Vec::with_capacity(text.len() / 4);
+    let mut scratch = Vec::new();
+    let mut memo_vec: FxHashMap<&[u8], Vec<u32>> = FxHashMap::default();
+    let mut memo_span: FxHashMap<&[u8], (usize, usize)> = FxHashMap::default();
+    for p in g.split(text) {
+        let b = p.as_bytes();
+        if let Some(&id) = c.encoder.get(b) {
+            out.push(id);
+            continue;
+        }
+        let eligible = b.len() >= 4;
+        if mode == 3 && eligible {
+            if let Some(ids) = memo_vec.get(b) {
+                out.extend_from_slice(ids);
+                continue;
+            }
+            let ids = g.bpe.encode_via_backtracking(b);
+            out.extend_from_slice(&ids);
+            if memo_vec.len() < 4096 { memo_vec.insert(b, ids); }
+            continue;
+        }
+        let span = (mode == 5 || mode == 6) && eligible;
+        if span {
+            if let Some(&(start,end)) = memo_span.get(b) {
+                out.extend_from_within(start..end);
+                continue;
+            }
+        }
+        let start = out.len();
+        if mode == 4 || mode == 5 {
+            g.bpe.research_append_backtrack(b, &mut out, &mut scratch);
+        } else {
+            out.extend(g.bpe.encode_via_backtracking(b));
+        }
+        if span && memo_span.len() < 4096 {
+            memo_span.insert(b, (start,out.len()));
+        }
+    }
+    out
+}
+
+fn xor(r: &mut u64) -> usize {
+    *r ^= *r << 13;
+    *r ^= *r >> 7;
+    *r ^= *r << 17;
+    *r as usize
+}
+
+fn verify(c: &CoreBPE, g: &Tokenizer, vocab: &str) {
+    let mut r = 233;
+    let alphabet = ["a","A","é","\u{0301}","猫","亚洲","𠮷","あ","\u{200d}","🦀","🇯🇵","0","\r","\n"," ","\t","'s","/","ᾈ","\u{a0}"];
+    let mut named = vec!["a猫亚洲AVx".to_owned(), " ".repeat(5500), "校".repeat(1200),
+                         "ABc".repeat(6000), "".to_owned()];
+    for _ in 0..1600 {
+        let n = xor(&mut r)%75;
+        let s = (0..n).map(|_| alphabet[xor(&mut r)%alphabet.len()]).collect::<String>();
+        named.push(s);
+    }
+    let mut split_mismatches = 0;
+    for text in &named {
+        let gold = c.encode_ordinary(text);
+        let stock = g.encode(text.as_str());
+        if stock != gold {
+            split_mismatches += 1;
+            if split_mismatches <= 3 { eprintln!("REGEX_WITNESS,{vocab},{text:?},{gold:?},{stock:?}"); }
+        }
+        for mode in 2..MODES.len() {
+            assert_eq!(encode(c,g,text,mode), stock, "{vocab} mode {mode}: {text:?}");
+        }
+    }
+    println!("CHECK,{vocab},{},{split_mismatches}", named.len());
+}
+
+fn profile(c: &CoreBPE, g: &Tokenizer, text: &str, name: &str, vocab: &str) {
+    let pieces: Vec<&[u8]> = g.split(text).map(|p|p.as_bytes()).collect();
+    assert_eq!(pieces.iter().map(|b|b.len()).sum::<usize>(),text.len());
+    let mut miss = vec![];
+    let mut seen: FxHashMap<&[u8], usize> = FxHashMap::default();
+    for &b in &pieces {
+        if !c.encoder.contains_key(b) {
+            *seen.entry(b).or_insert(0) += 1;
+            miss.push(b);
+        }
+    }
+    let largest = pieces.iter().map(|x|x.len()).max().unwrap_or(0);
+    let long = miss.iter().filter(|b|b.len()>=256).count();
+    let long_bytes = miss.iter().filter(|b|b.len()>=256).map(|b|b.len()).sum::<usize>();
+    let repeated = seen.iter().filter(|(b,_)|b.len()>=4).map(|(_,n)|*n-1).sum::<usize>();
+    let reps = (120_000 / text.len().max(1)).clamp(3,30);
+    let mut measured = Vec::new();
+    for _ in 0..5 {
+        let start = Instant::now();
+        for _ in 0..reps {
+            for b in &miss { black_box(g.bpe.encode_via_backtracking(black_box(b))); }
+        }
+        measured.push(start.elapsed().as_nanos() as u64 / reps as u64);
+    }
+    measured.sort_unstable();
+    let total = measured[2];
+    let mut worst = 0;
+    let mut worst_bytes = 0;
+    for (b,_) in seen.iter().filter(|(b,_)|b.len()>=256) {
+        let repeats = (80_000 / b.len()).clamp(3,100);
+        let mut clock = [0u64;5];
+        for x in &mut clock {
+            let start = Instant::now();
+            for _ in 0..repeats { black_box(g.bpe.encode_via_backtracking(black_box(b))); }
+            *x = start.elapsed().as_nanos() as u64 / repeats as u64;
+        }
+        clock.sort_unstable();
+        if clock[2] > worst { worst = clock[2]; worst_bytes=b.len(); }
+    }
+    println!("PROFILE,{vocab},{name},{},{},{},{largest},{long},{long_bytes},{repeated},{total},{worst},{worst_bytes}",
+             text.len(),pieces.len(),miss.len());
+}
+
+fn main() {
+    let args: Vec<_> = std::env::args().collect();
+    let vocab = &args[1];
+    let root = Path::new(&args[2]);
+    let dir = Path::new(&args[3]);
+    let mut seed: u64 = args[4].parse().unwrap();
+    let rounds: usize = args[5].parse().unwrap();
+    assert!(seed > 0);
+    let pat = std::fs::read_to_string(root.join(format!("{vocab}.pattern"))).unwrap();
+    let c = core(&root.join("ranks").join(vocab), &pat);
+    let g = if vocab == "cl100k_base" { bpe_openai::cl100k_base() } else { bpe_openai::o200k_base() };
+    verify(&c,g,vocab);
+    let mut files: Vec<_> = std::fs::read_dir(dir).unwrap().map(|x|x.unwrap().path()).collect();
+    files.sort_unstable();
+    use std::io::Write;
+    for file in files {
+        let name = file.file_name().unwrap().to_str().unwrap();
+        let text = std::fs::read_to_string(&file).unwrap();
+        let gold = c.encode_ordinary(&text);
+        let stock = g.encode(text.as_str());
+        if stock != gold {
+            println!("DOC_MISMATCH,{vocab},{name},{},{}",gold.len(),stock.len());
+        }
+        for mode in 2..MODES.len() {
+            assert_eq!(encode(&c,g,&text,mode), stock, "{vocab} {name} {}",MODES[mode]);
+        }
+        if stock != gold {
+            continue;
+        }
+        profile(&c,g,&text,name,vocab);
+        println!("DOC,{vocab},{name},{}",gold.len());
+        let reps = (100_000 / text.len().max(1)).clamp(2,32);
+        for round in 0..rounds {
+            let mut order: Vec<_> = (0..MODES.len()).collect();
+            for i in (1..order.len()).rev() { order.swap(i,xor(&mut seed)%(i+1)); }
+            for mode in order {
+                let now = Instant::now();
+                for _ in 0..reps {
+                    black_box(encode(&c,g,black_box(&text),mode));
+                }
+                let ns = now.elapsed().as_nanos() as u64 / reps as u64;
+                println!("TIME,{vocab},{name},{round},{},{ns}",MODES[mode]);
+            }
+        }
+        std::io::stdout().flush().unwrap();
+    }
+}

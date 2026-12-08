@@ -1,0 +1,362 @@
+[
+  {
+    "file": "development__nbformat__00",
+    "bytes": 46130,
+    "sha256": "ed72fe81865b791a3bb5ee8381b7ef02b9699b8d6c8c9d622380efd9c5436547",
+    "source": "https://github.com/jupyter/nbformat/blob/cfb73afdd2a7f358953f2a34f747fd0d0e9d6288/tests/test2.ipynb"
+  },
+  {
+    "file": "development__nbformat__01",
+    "bytes": 28394,
+    "sha256": "414e10d37deb6c5dffca9a082a923e4bd5dddcbe1e2a999149eaf55f1b3b10ab",
+    "source": "https://github.com/jupyter/nbformat/blob/cfb73afdd2a7f358953f2a34f747fd0d0e9d6288/CHANGELOG.md"
+  },
+  {
+    "file": "development__nbformat__02",
+    "bytes": 18282,
+    "sha256": "83853eed4306b8fb2ca291fd9a634fc61c4cb520a36128277d58fc3da706959a",
+    "source": "https://github.com/jupyter/nbformat/blob/cfb73afdd2a7f358953f2a34f747fd0d0e9d6288/tests/test4plus.ipynb"
+  },
+  {
+    "file": "development__nbformat__03",
+    "bytes": 17539,
+    "sha256": "4b105388298204bec4505c5106d189eb6082ee0b0eeb669dab58e334eed170ea",
+    "source": "https://github.com/jupyter/nbformat/blob/cfb73afdd2a7f358953f2a34f747fd0d0e9d6288/tests/test4docinfo.ipynb"
+  },
+  {
+    "file": "development__nbformat__04",
+    "bytes": 17454,
+    "sha256": "5dc37eeddb491f410e21ad561c4811425bda0b04920f7e71e40c76bcc756f4be",
+    "source": "https://github.com/jupyter/nbformat/blob/cfb73afdd2a7f358953f2a34f747fd0d0e9d6288/tests/test4.ipynb"
+  },
+  {
+    "file": "development__nbformat__05",
+    "bytes": 17365,
+    "sha256": "249734777e8fa2bef1a0bed6d1ffc254403a4de94d39ef49207f128b8d34bcc8",
+    "source": "https://github.com/jupyter/nbformat/blob/cfb73afdd2a7f358953f2a34f747fd0d0e9d6288/tests/invalid.ipynb"
+  },
+  {
+    "file": "development__prism__00",
+    "bytes": 343002,
+    "sha256": "35310a3c0b5c5c63f3fab64ced1e1c6cfd0ebe318f1c62e1531cb898e5cf26fa",
+    "source": "https://github.com/PrismJS/prism/blob/321071a1ab3dd383ff89ca98fb3f1054c19bac57/package-lock.json"
+  },
+  {
+    "file": "development__prism__01",
+    "bytes": 272405,
+    "sha256": "74c0d7b80f4e9eb8ac47c62a3c7bbc235fd36f2c59d0bfcdc5a70ebba2823300",
+    "source": "https://github.com/PrismJS/prism/blob/321071a1ab3dd383ff89ca98fb3f1054c19bac57/CHANGELOG.md"
+  },
+  {
+    "file": "development__prism__02",
+    "bytes": 33693,
+    "sha256": "faa7719e277510f347b7a3665b3dd2f4c5d97e30bbb527da1427ec385158488d",
+    "source": "https://github.com/PrismJS/prism/blob/321071a1ab3dd383ff89ca98fb3f1054c19bac57/src/languages/sqf.js"
+  },
+  {
+    "file": "development__prism__03",
+    "bytes": 27901,
+    "sha256": "ccd73347c05dc4b9f0c278583694bbc9de9202be7bc821db7fccda73ac4a839c",
+    "source": "https://github.com/PrismJS/prism/blob/321071a1ab3dd383ff89ca98fb3f1054c19bac57/tests/pattern-tests.js"
+  },
+  {
+    "file": "development__prism__04",
+    "bytes": 27615,
+    "sha256": "0e16338a4e378b746c63403246bd7cfc563aedd0960a997f30da278270e557c4",
+    "source": "https://github.com/PrismJS/prism/blob/321071a1ab3dd383ff89ca98fb3f1054c19bac57/src/components.json"
+  },
+  {
+    "file": "development__prism__05",
+    "bytes": 21155,
+    "sha256": "b87e9aceb53fd0539b6c9f1e623355536bf635bcb707369362cd19da2d92e866",
+    "source": "https://github.com/PrismJS/prism/blob/321071a1ab3dd383ff89ca98fb3f1054c19bac57/src/languages/mikrotik.js"
+  },
+  {
+    "file": "holdout__jupyterlab__00",
+    "bytes": 323698,
+    "sha256": "0a9a242abbb1abda734994cd22bdb498d27eb7b745ecfb14fb4a9fc62e6bd5cf",
+    "source": "https://github.com/jupyterlab/jupyterlab/blob/1c05deedf53b1f5be60bcfe940ba3d3c918d7e04/docs/source/getting_started/changelog_v3.md"
+  },
+  {
+    "file": "holdout__jupyterlab__01",
+    "bytes": 187908,
+    "sha256": "406450fc4c0b4ee5ecba1948e2e15d3105675db475949e49e6a9e75bec200459",
+    "source": "https://github.com/jupyterlab/jupyterlab/blob/1c05deedf53b1f5be60bcfe940ba3d3c918d7e04/packages/notebook-extension/src/index.ts"
+  },
+  {
+    "file": "holdout__jupyterlab__02",
+    "bytes": 179761,
+    "sha256": "73e5caf6fe4ae62f27ab9eda2521c131add09ea63d9c110bb2c11b61e1438118",
+    "source": "https://github.com/jupyterlab/jupyterlab/blob/1c05deedf53b1f5be60bcfe940ba3d3c918d7e04/packages/notebook/test/actions.spec.ts"
+  },
+  {
+    "file": "holdout__jupyterlab__03",
+    "bytes": 176723,
+    "sha256": "0329a5698794b76297bda3b7051a62051655c31fa40251ecc807517df2f22381",
+    "source": "https://github.com/jupyterlab/jupyterlab/blob/1c05deedf53b1f5be60bcfe940ba3d3c918d7e04/examples/console/data/data.json"
+  },
+  {
+    "file": "holdout__jupyterlab__04",
+    "bytes": 148100,
+    "sha256": "3769f4e3e2e2afea55a3e31a0f1aec6187cb2a4510f98bfd9efed6413ef2a24f",
+    "source": "https://github.com/jupyterlab/jupyterlab/blob/1c05deedf53b1f5be60bcfe940ba3d3c918d7e04/galata/test/documentation/commands.test.ts-snapshots/commandsList-documentation-linux.json"
+  },
+  {
+    "file": "holdout__jupyterlab__05",
+    "bytes": 129839,
+    "sha256": "18907700772bb5f881fabf5a761688c939b0ad59fb3d2c811ff7d6287a17a5bc",
+    "source": "https://github.com/jupyterlab/jupyterlab/blob/1c05deedf53b1f5be60bcfe940ba3d3c918d7e04/packages/filebrowser/src/listing.ts"
+  },
+  {
+    "file": "confirmation__markdownit__00",
+    "bytes": 205025,
+    "sha256": "257c41ad946f7a1414a499aca402a1aa8fdac3678532266611348c1cf54f4b80",
+    "source": "https://github.com/markdown-it/markdown-it/blob/a8c00d474ec9b304fad9b71c16d6fa8b4909279e/test/fixtures/commonmark/spec.txt"
+  },
+  {
+    "file": "confirmation__markdownit__01",
+    "bytes": 152527,
+    "sha256": "6a552117ab9789bb9c628baf53d865293b6c54900dee7190d8d4ea69683ff0a8",
+    "source": "https://github.com/markdown-it/markdown-it/blob/a8c00d474ec9b304fad9b71c16d6fa8b4909279e/package-lock.json"
+  },
+  {
+    "file": "confirmation__markdownit__02",
+    "bytes": 85467,
+    "sha256": "648f30b5270a2f218c6198fb7f19ca64b2eb3306d4e6cd4a314f3878a21a0e65",
+    "source": "https://github.com/markdown-it/markdown-it/blob/a8c00d474ec9b304fad9b71c16d6fa8b4909279e/test/fixtures/commonmark/good.txt"
+  },
+  {
+    "file": "confirmation__markdownit__03",
+    "bytes": 28210,
+    "sha256": "015dd1d85af19892fa0440d6a8d51d903b118d50294a91d12e066c448e3f817f",
+    "source": "https://github.com/markdown-it/markdown-it/blob/a8c00d474ec9b304fad9b71c16d6fa8b4909279e/CHANGELOG.md"
+  },
+  {
+    "file": "confirmation__markdownit__04",
+    "bytes": 13784,
+    "sha256": "16cd9541a7af7f680c92e7bf07e967ee87f07ebc676c5d6c30cfa2d05cb4e960",
+    "source": "https://github.com/markdown-it/markdown-it/blob/a8c00d474ec9b304fad9b71c16d6fa8b4909279e/src/markdownit.ts"
+  },
+  {
+    "file": "confirmation__markdownit__05",
+    "bytes": 11450,
+    "sha256": "c10b592aabcc26839e72077859d07451fd2d0ee2189edcdeeca598217b77861c",
+    "source": "https://github.com/markdown-it/markdown-it/blob/a8c00d474ec9b304fad9b71c16d6fa8b4909279e/test/fixtures/markdown-it/commonmark_extras.txt"
+  },
+  {
+    "file": "confirmation__treesitter__00",
+    "bytes": 128754,
+    "sha256": "616d4ff10e6d5bc4ca15e45a43690fffca1021d862a52d9354574cd1321d6fa2",
+    "source": "https://github.com/tree-sitter/tree-sitter/blob/328fe22d576e52b9c471868a5fc077fb9ed3779f/lib/binding_web/package-lock.json"
+  },
+  {
+    "file": "confirmation__treesitter__01",
+    "bytes": 39560,
+    "sha256": "49a3d8bc516b6ce60ca678f2a553a8d6e719071c6dd2861b7ce5228672d3b005",
+    "source": "https://github.com/tree-sitter/tree-sitter/blob/328fe22d576e52b9c471868a5fc077fb9ed3779f/crates/cli/eslint/package-lock.json"
+  },
+  {
+    "file": "confirmation__treesitter__02",
+    "bytes": 35232,
+    "sha256": "905d5e72212d5b6c038d2e32dff9991b31a61cc123628a44e4d74a2de84a84fa",
+    "source": "https://github.com/tree-sitter/tree-sitter/blob/328fe22d576e52b9c471868a5fc077fb9ed3779f/lib/binding_web/src/query.ts"
+  },
+  {
+    "file": "confirmation__treesitter__03",
+    "bytes": 24522,
+    "sha256": "fafb0dbfc5faa8a4c4d0ff58f7b2461d4299eb29eda9eeb3f9deda4763f8fa90",
+    "source": "https://github.com/tree-sitter/tree-sitter/blob/328fe22d576e52b9c471868a5fc077fb9ed3779f/docs/src/creating-parsers/3-writing-the-grammar.md"
+  },
+  {
+    "file": "confirmation__treesitter__04",
+    "bytes": 23426,
+    "sha256": "3368a02f50d7162abe7b5ddc90be067a8b09b2fc9a5eac39e35e110ef9868166",
+    "source": "https://github.com/tree-sitter/tree-sitter/blob/328fe22d576e52b9c471868a5fc077fb9ed3779f/lib/binding_web/test/query.test.ts"
+  },
+  {
+    "file": "confirmation__treesitter__05",
+    "bytes": 22135,
+    "sha256": "2f7965d73b8ac4d747dd10d11fdde4c0cd62c6df5595e3e78ab2ae098e6613ae",
+    "source": "https://github.com/tree-sitter/tree-sitter/blob/328fe22d576e52b9c471868a5fc077fb9ed3779f/lib/binding_web/test/node.test.ts"
+  },
+  {
+    "file": "holdout__monaco__00",
+    "bytes": 665251,
+    "sha256": "535fd7a58da365880f4aa1853518381bb004b805b40f39b11bad42c7374a865b",
+    "source": "https://github.com/microsoft/monaco-editor/blob/e9e9150579fa9c3681559eb8370e8df10d9f01b3/test/manual/samples/run-editor-sample-f12-css.txt"
+  },
+  {
+    "file": "holdout__monaco__01",
+    "bytes": 588183,
+    "sha256": "f5cb461974b24a2c802d648227532cc84496e011053a056df01539fb0edde603",
+    "source": "https://github.com/microsoft/monaco-editor/blob/e9e9150579fa9c3681559eb8370e8df10d9f01b3/src/languages/features/typescript/lib/typescriptServices.d.ts"
+  },
+  {
+    "file": "holdout__monaco__02",
+    "bytes": 576709,
+    "sha256": "6f532a85fd6629eeb77513072497cefb90484b68cc1c0403478192b6f5e397c8",
+    "source": "https://github.com/microsoft/monaco-editor/blob/e9e9150579fa9c3681559eb8370e8df10d9f01b3/package-lock.json"
+  },
+  {
+    "file": "holdout__monaco__03",
+    "bytes": 244179,
+    "sha256": "0e92ed77ee676c4eb2d74591c42b9f3d0237b073a732d0fee069a46680bde05f",
+    "source": "https://github.com/microsoft/monaco-editor/blob/e9e9150579fa9c3681559eb8370e8df10d9f01b3/test/manual/samples/run-editor-sample-msn-js.txt"
+  },
+  {
+    "file": "holdout__monaco__04",
+    "bytes": 240127,
+    "sha256": "6490e9dcf886952f926d72874231430fea6c791db2e1682be57d8a94d97abd23",
+    "source": "https://github.com/microsoft/monaco-editor/blob/e9e9150579fa9c3681559eb8370e8df10d9f01b3/samples/browser-esm-webpack-typescript-react/package-lock.json"
+  },
+  {
+    "file": "holdout__monaco__05",
+    "bytes": 239278,
+    "sha256": "d974bd4cf31d9e6dada0dd914f63a67228dd204f66f3aa493ce9716400230083",
+    "source": "https://github.com/microsoft/monaco-editor/blob/e9e9150579fa9c3681559eb8370e8df10d9f01b3/website/package-lock.json"
+  },
+  {
+    "file": "context__edit_end__automerge-paper",
+    "bytes": 104852,
+    "sha256": "a489e9022976c14e46627aea174d07797edcb3fd17df42605956d4cf01bf9039",
+    "source": "https://github.com/josephg/editing-traces/blob/762fa6c51605c88a05ebe5c4b9d4540caca30b97/sequential_traces/automerge-paper.json.gz"
+  },
+  {
+    "file": "context__edit_end__clownschool_flat",
+    "bytes": 21148,
+    "sha256": "d0812d3d6bfd59eab997e16187c9f1f575c65c84b4b539b033ab499c2edc79d5",
+    "source": "https://github.com/josephg/editing-traces/blob/762fa6c51605c88a05ebe5c4b9d4540caca30b97/sequential_traces/clownschool_flat.json.gz"
+  },
+  {
+    "file": "context__edit_end__friendsforever_flat",
+    "bytes": 21362,
+    "sha256": "4720ec330c91e288c00b71cab318f7a1cdde689dfc401f269c353acfd6cb03f6",
+    "source": "https://github.com/josephg/editing-traces/blob/762fa6c51605c88a05ebe5c4b9d4540caca30b97/sequential_traces/friendsforever_flat.json.gz"
+  },
+  {
+    "file": "context__edit_end__json-crdt-blog-post",
+    "bytes": 31548,
+    "sha256": "6ec88c8b06c91f84f614be16552dba3d7997e1197dde149010caa706a6853314",
+    "source": "https://github.com/josephg/editing-traces/blob/762fa6c51605c88a05ebe5c4b9d4540caca30b97/sequential_traces/json-crdt-blog-post.json.gz"
+  },
+  {
+    "file": "context__edit_end__json-crdt-patch",
+    "bytes": 49352,
+    "sha256": "9540c169a3b43734e045b140e0ece3dec26e48e5b26795a4b600384f92cf2177",
+    "source": "https://github.com/josephg/editing-traces/blob/762fa6c51605c88a05ebe5c4b9d4540caca30b97/sequential_traces/json-crdt-patch.json.gz"
+  },
+  {
+    "file": "context__edit_end__rustcode",
+    "bytes": 65218,
+    "sha256": "2cde7bd1dedbcd198e3f5a66a4135f120571a4349d48d057009f311622a0894c",
+    "source": "https://github.com/josephg/editing-traces/blob/762fa6c51605c88a05ebe5c4b9d4540caca30b97/sequential_traces/rustcode.json.gz"
+  },
+  {
+    "file": "context__edit_end__seph-blog1",
+    "bytes": 56769,
+    "sha256": "fd42bef4fbb237f8cd748d2c1c628c51b489ea9b98992e6eb815d04a090a70ba",
+    "source": "https://github.com/josephg/editing-traces/blob/762fa6c51605c88a05ebe5c4b9d4540caca30b97/sequential_traces/seph-blog1.json.gz"
+  },
+  {
+    "file": "context__edit_end__sveltecomponent",
+    "bytes": 18451,
+    "sha256": "d8bb93b7cf87b4c3a0394fddc028284a093d90d5794a213d1ccb0794eb4ede8f",
+    "source": "https://github.com/josephg/editing-traces/blob/762fa6c51605c88a05ebe5c4b9d4540caca30b97/sequential_traces/sveltecomponent.json.gz"
+  },
+  {
+    "file": "context__arb_Arab__00",
+    "bytes": 8213,
+    "sha256": "54e0afc34bce97c9f2642960bb248337dfe56458ef08d7f9d4eff7fef0b79cd0",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/arb_Arab.devtest#L1"
+  },
+  {
+    "file": "context__arb_Arab__09",
+    "bytes": 5939,
+    "sha256": "c0f7f8a3d58120b468c5896f1723330106977cd67a917dd57b2114d02a68fbb2",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/arb_Arab.devtest#L289"
+  },
+  {
+    "file": "context__arb_Arab__18",
+    "bytes": 6431,
+    "sha256": "2effe8bcda9198ae1b122cfc9b399162777c47a584a553eb27bee7fb6793b404",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/arb_Arab.devtest#L577"
+  },
+  {
+    "file": "context__arb_Arab__27",
+    "bytes": 6468,
+    "sha256": "a735d9366d051c6142967cdbafdf28ce95d3d34ff40a357c52484ed79d4d0ed0",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/arb_Arab.devtest#L865"
+  },
+  {
+    "file": "context__eng_Latn__00",
+    "bytes": 5101,
+    "sha256": "81ab83f6068446d5093c2b17964e31aeb9a1681f52fb03a784177d65c0a09177",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/eng_Latn.devtest#L1"
+  },
+  {
+    "file": "context__eng_Latn__09",
+    "bytes": 3695,
+    "sha256": "2d774743be0b8b7a21299ecebb72ffec9e71bd0b5480301d9d2b7922f91e9f79",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/eng_Latn.devtest#L289"
+  },
+  {
+    "file": "context__eng_Latn__18",
+    "bytes": 4020,
+    "sha256": "1ec3da0d0b533f4b927da11a8ecfb51e6df020016556aa193e6b2272519aa534",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/eng_Latn.devtest#L577"
+  },
+  {
+    "file": "context__eng_Latn__27",
+    "bytes": 4058,
+    "sha256": "d8014c9125da39ff0ebc8ba4aaa858693f33e3540b36a9f4594062d35fa384ab",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/eng_Latn.devtest#L865"
+  },
+  {
+    "file": "context__jpn_Jpan__00",
+    "bytes": 6626,
+    "sha256": "f5ea9b2b9a99e4397502e0b93dd4db5f91b277e838b3589fcbdeb72cbc015504",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/jpn_Jpan.devtest#L1"
+  },
+  {
+    "file": "context__jpn_Jpan__09",
+    "bytes": 4655,
+    "sha256": "15634a52bdaf94afd2cb85ad2f7279dd297ed00033832591f12a6f00cc021b66",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/jpn_Jpan.devtest#L289"
+  },
+  {
+    "file": "context__jpn_Jpan__18",
+    "bytes": 4949,
+    "sha256": "c6662bbdbf4f878f937c70c6676511f4ee9b7640520370d7afdeeee047a0619f",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/jpn_Jpan.devtest#L577"
+  },
+  {
+    "file": "context__jpn_Jpan__27",
+    "bytes": 5028,
+    "sha256": "2e83609efb87c614ee94ace2e89dcf2212757a3e867ad384909c69df26d14677",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/jpn_Jpan.devtest#L865"
+  },
+  {
+    "file": "context__zho_Hans__00",
+    "bytes": 5017,
+    "sha256": "924a774e627655880a110c4625e0546c8f58b73b7c2e3f4d8058972ab7ecda8f",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/zho_Hans.devtest#L1"
+  },
+  {
+    "file": "context__zho_Hans__09",
+    "bytes": 3530,
+    "sha256": "e43ac1193a7fe799b1a3a4fce5430a78aad05558828b3da7c6ada0d402e179cc",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/zho_Hans.devtest#L289"
+  },
+  {
+    "file": "context__zho_Hans__18",
+    "bytes": 3525,
+    "sha256": "50870fe660fd637c128f2c6ccd12e26056a48ac44187602a0477b5d4b1a458f5",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/zho_Hans.devtest#L577"
+  },
+  {
+    "file": "context__zho_Hans__27",
+    "bytes": 3586,
+    "sha256": "c2f3f9d23bc304acf269c4142ea499ebee9e4cbc567c5c191f96a89fc0b4308a",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/blob/3cb4c84/devtest/zho_Hans.devtest#L865"
+  }
+]

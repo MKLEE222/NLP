@@ -1,0 +1,899 @@
+[
+  {
+    "run": 46571051698,
+    "url": "https://github.com/MKLEE222/NLP/actions/runs/46571051698",
+    "kind": "recursion-failure",
+    "jobs": [
+      {
+        "id": 142382009933,
+        "gates": [
+          "RecursionError: maximum recursion depth exceeded in comparison"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      },
+      {
+        "id": 142382010224,
+        "gates": [
+          "RecursionError: maximum recursion depth exceeded in comparison"
+        ]
+      },
+      {
+        "id": 142382010565,
+        "gates": [
+          "RecursionError: maximum recursion depth exceeded in comparison"
+        ]
+      }
+    ]
+  },
+  {
+    "run": 46578970119,
+    "url": "https://github.com/MKLEE222/NLP/actions/runs/46578970119",
+    "kind": "v3-workload",
+    "jobs": [
+      {
+        "id": 142408435083,
+        "gates": [],
+        "v7": [],
+        "correct": [],
+        "rawRatios": [
+          "r50k_base code ratio 0.5084465582390278",
+          "r50k_base mixed_edits ratio 0.526685988070079",
+          "r50k_base documentation ratio 0.5381391112722309",
+          "r50k_base stress ratio 54.68563540345096",
+          "cl100k_base code ratio 0.535023669362431",
+          "cl100k_base mixed_edits ratio 0.5606457177802803",
+          "cl100k_base documentation ratio 0.5534478360983695",
+          "cl100k_base stress ratio 25.856088881937417",
+          "o200k_base code ratio 0.6561030256995811",
+          "o200k_base mixed_edits ratio 0.6823544615618988",
+          "o200k_base documentation ratio 0.640473390805741",
+          "o200k_base stress ratio 21.36340120976794"
+        ]
+      },
+      {
+        "id": 142408435414,
+        "gates": [],
+        "v7": [],
+        "correct": [],
+        "rawRatios": [
+          "r50k_base code ratio 0.4820972475620154",
+          "r50k_base mixed_edits ratio 0.5021015552555803",
+          "r50k_base documentation ratio 0.4993468306084781",
+          "r50k_base stress ratio 40.99346806203379",
+          "cl100k_base code ratio 0.5245659948725034",
+          "cl100k_base mixed_edits ratio 0.5426241500954538",
+          "cl100k_base documentation ratio 0.5473892064219922",
+          "cl100k_base stress ratio 18.75953123713048",
+          "o200k_base code ratio 0.6933218833680875",
+          "o200k_base mixed_edits ratio 0.7303293957097504",
+          "o200k_base documentation ratio 0.6966342692910514",
+          "o200k_base stress ratio 15.654667894098733"
+        ]
+      },
+      {
+        "id": 142408435486,
+        "gates": [],
+        "v7": [],
+        "correct": [],
+        "rawRatios": [
+          "r50k_base code ratio 0.4871263589950597",
+          "r50k_base mixed_edits ratio 0.525534476734455",
+          "r50k_base documentation ratio 0.5274112784532902",
+          "r50k_base stress ratio 44.22942078434501",
+          "cl100k_base code ratio 0.538601754072681",
+          "cl100k_base mixed_edits ratio 0.5624795688014967",
+          "cl100k_base documentation ratio 0.5635320795940723",
+          "cl100k_base stress ratio 19.61087946783879",
+          "o200k_base code ratio 0.7179329089576896",
+          "o200k_base mixed_edits ratio 0.7465729898579945",
+          "o200k_base documentation ratio 0.7247509604882503",
+          "o200k_base stress ratio 15.977596681655228"
+        ]
+      }
+    ]
+  },
+  {
+    "run": 46585692138,
+    "url": "https://github.com/MKLEE222/NLP/actions/runs/46585692138",
+    "kind": "v4-checkpoint",
+    "jobs": [
+      {
+        "id": 142430924549,
+        "gates": [
+          "r50k_base candidate_gate False",
+          "cl100k_base candidate_gate False",
+          "o200k_base candidate_gate False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      },
+      {
+        "id": 142430924895,
+        "gates": [
+          "r50k_base candidate_gate False",
+          "cl100k_base candidate_gate False",
+          "o200k_base candidate_gate False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      },
+      {
+        "id": 142430924897,
+        "gates": [
+          "r50k_base candidate_gate False",
+          "cl100k_base candidate_gate False",
+          "o200k_base candidate_gate False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      }
+    ]
+  },
+  {
+    "run": 46593596479,
+    "url": "https://github.com/MKLEE222/NLP/actions/runs/46593596479",
+    "kind": "v5-indexed",
+    "jobs": [
+      {
+        "id": 142457150763,
+        "gates": [
+          "r50k_base candidate_gate False",
+          "cl100k_base candidate_gate False",
+          "o200k_base candidate_gate False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      },
+      {
+        "id": 142457151061,
+        "gates": [
+          "r50k_base candidate_gate False",
+          "cl100k_base candidate_gate False",
+          "o200k_base candidate_gate False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      },
+      {
+        "id": 142457151103,
+        "gates": [
+          "r50k_base candidate_gate False",
+          "cl100k_base candidate_gate False",
+          "o200k_base candidate_gate False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      }
+    ]
+  },
+  {
+    "run": 46600946516,
+    "url": "https://github.com/MKLEE222/NLP/actions/runs/46600946516",
+    "kind": "v5-variants",
+    "jobs": [
+      {
+        "id": 142481709504,
+        "gates": [
+          "r50k_base candidate_gate False",
+          "cl100k_base candidate_gate False",
+          "o200k_base candidate_gate False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      },
+      {
+        "id": 142481710135,
+        "gates": [
+          "r50k_base candidate_gate False",
+          "cl100k_base candidate_gate False",
+          "o200k_base candidate_gate False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      },
+      {
+        "id": 142481710169,
+        "gates": [
+          "r50k_base candidate_gate False",
+          "cl100k_base candidate_gate False",
+          "o200k_base candidate_gate False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      }
+    ]
+  },
+  {
+    "run": 46627284071,
+    "url": "https://github.com/MKLEE222/NLP/actions/runs/46627284071",
+    "kind": "v6-performance",
+    "jobs": [
+      {
+        "id": 142572226223,
+        "gates": [
+          "V6_PERFORMANCE_GATE False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      },
+      {
+        "id": 142572226795,
+        "gates": [
+          "V6_PERFORMANCE_GATE False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      },
+      {
+        "id": 142572226835,
+        "gates": [
+          "V6_PERFORMANCE_GATE False"
+        ],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      }
+    ]
+  },
+  {
+    "run": 46639706438,
+    "url": "https://github.com/MKLEE222/NLP/actions/runs/46639706438",
+    "kind": "v6-attribution",
+    "jobs": [
+      {
+        "id": 142615342666,
+        "gates": [],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      },
+      {
+        "id": 142615342972,
+        "gates": [],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      },
+      {
+        "id": 142615343145,
+        "gates": [],
+        "v7": [],
+        "correct": [],
+        "rawRatios": []
+      }
+    ]
+  },
+  {
+    "run": 47038322447,
+    "url": "https://github.com/MKLEE222/NLP/actions/runs/47038322447",
+    "kind": "v7-development",
+    "jobs": [
+      {
+        "id": 144020039622,
+        "gates": [
+          "V7_GATE True True"
+        ],
+        "v7": [
+          {
+            "vocab": "cl100k_base",
+            "group": "code",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.915916126353323,
+            "vs_split": 1.0199446670882508,
+            "split_vs_old": 1.8784510456071128,
+            "best_ms": 100.586363,
+            "split_ms": 53.547503,
+            "scan_ms": 52.5004
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "prose",
+            "best": "indexed_anchor",
+            "vs_old": 1.2019548463383938,
+            "vs_split": 1.023934324392857,
+            "split_vs_old": 1.1738593166618323,
+            "best_ms": 16.438747,
+            "split_ms": 14.004018,
+            "scan_ms": 13.676676
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "reflow",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.220836884094388,
+            "vs_split": 1.040897521546538,
+            "split_vs_old": 1.1728694312582288,
+            "best_ms": 16.00644,
+            "split_ms": 13.647248,
+            "scan_ms": 13.111039
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "stress",
+            "best": "piece_lru",
+            "vs_old": 1.4424469678363903,
+            "vs_split": 1.0100312063372394,
+            "split_vs_old": 1.4281211895098331,
+            "best_ms": 112.002675,
+            "split_ms": 78.42659,
+            "scan_ms": 77.64769
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "code",
+            "best": "indexed_general_offsets_cached",
+            "vs_old": 1.9277623952189087,
+            "vs_split": 1.000436539323171,
+            "split_vs_old": 1.9269212183344533,
+            "best_ms": 140.190681,
+            "split_ms": 72.753717,
+            "scan_ms": 72.721971
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "prose",
+            "best": "indexed_lf_cached",
+            "vs_old": 1.1694807801393705,
+            "vs_split": 0.9931893851452389,
+            "split_vs_old": 1.1775002810449406,
+            "best_ms": 26.290508,
+            "split_ms": 22.32739,
+            "scan_ms": 22.480496
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "reflow",
+            "best": "indexed_general_cached",
+            "vs_old": 1.1962141406666862,
+            "vs_split": 1.0109838560998066,
+            "split_vs_old": 1.1832178461102876,
+            "best_ms": 25.709575,
+            "split_ms": 21.728522,
+            "scan_ms": 21.492452
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "stress",
+            "best": "piece_native",
+            "vs_old": 1.3552400490607652,
+            "vs_split": 1.0031641593239276,
+            "split_vs_old": 1.350965379359362,
+            "best_ms": 124.24921,
+            "split_ms": 91.970684,
+            "scan_ms": 91.680592
+          }
+        ],
+        "correct": [
+          "V7_CORRECT cl100k_base 1658",
+          "V7_CORRECT o200k_base 1658"
+        ],
+        "rawRatios": []
+      },
+      {
+        "id": 144020039935,
+        "gates": [
+          "V7_GATE True True"
+        ],
+        "v7": [
+          {
+            "vocab": "cl100k_base",
+            "group": "code",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.8728584899347829,
+            "vs_split": 1.0252083077395162,
+            "split_vs_old": 1.8268077577953423,
+            "best_ms": 72.520671,
+            "split_ms": 39.698031,
+            "scan_ms": 38.721917
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "prose",
+            "best": "indexed_general",
+            "vs_old": 1.2039952189084298,
+            "vs_split": 1.0566653906536698,
+            "split_vs_old": 1.139429027919254,
+            "best_ms": 11.561759,
+            "split_ms": 10.146976,
+            "scan_ms": 9.602828
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "reflow",
+            "best": "indexed_general",
+            "vs_old": 1.2141930244479755,
+            "vs_split": 1.0492483907083763,
+            "split_vs_old": 1.1572026559204351,
+            "best_ms": 11.210388,
+            "split_ms": 9.687489,
+            "scan_ms": 9.232789
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "stress",
+            "best": "piece_lru",
+            "vs_old": 1.0599278739787703,
+            "vs_split": 1.0018248564778451,
+            "split_vs_old": 1.057997180969536,
+            "best_ms": 343.796203,
+            "split_ms": 324.950018,
+            "scan_ms": 324.358111
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "code",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.8984134434565063,
+            "vs_split": 1.0095508220600595,
+            "split_vs_old": 1.8804535660549113,
+            "best_ms": 89.473171,
+            "split_ms": 47.580633,
+            "scan_ms": 47.130498
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "prose",
+            "best": "indexed_anchor",
+            "vs_old": 1.2024617293382132,
+            "vs_split": 1.0261870459106714,
+            "split_vs_old": 1.171776367797656,
+            "best_ms": 16.177575,
+            "split_ms": 13.806026,
+            "scan_ms": 13.453713
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "reflow",
+            "best": "indexed_general",
+            "vs_old": 1.2172547937507232,
+            "vs_split": 1.032212312209181,
+            "split_vs_old": 1.1792678496011222,
+            "best_ms": 15.907407,
+            "split_ms": 13.489223,
+            "scan_ms": 13.068264
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "stress",
+            "best": "piece_lru",
+            "vs_old": 1.0540627735726804,
+            "vs_split": 0.998419995114336,
+            "split_vs_old": 1.0557308334474735,
+            "best_ms": 374.362579,
+            "split_ms": 354.600403,
+            "scan_ms": 355.16156
+          }
+        ],
+        "correct": [
+          "V7_CORRECT cl100k_base 1658",
+          "V7_CORRECT o200k_base 1658"
+        ],
+        "rawRatios": []
+      },
+      {
+        "id": 144020039990,
+        "gates": [
+          "V7_GATE True True"
+        ],
+        "v7": [
+          {
+            "vocab": "cl100k_base",
+            "group": "code",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.8125109486754336,
+            "vs_split": 0.9975772982788809,
+            "split_vs_old": 1.8169127864101928,
+            "best_ms": 71.888411,
+            "split_ms": 39.566242,
+            "scan_ms": 39.662332
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "prose",
+            "best": "indexed_anchor",
+            "vs_old": 1.1973469248104238,
+            "vs_split": 1.0368323393003218,
+            "split_vs_old": 1.1548124797288064,
+            "best_ms": 11.443478,
+            "split_ms": 9.909382,
+            "scan_ms": 9.557362
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "reflow",
+            "best": "indexed_general",
+            "vs_old": 1.2038743043488045,
+            "vs_split": 1.0452148950218627,
+            "split_vs_old": 1.1517959704579441,
+            "best_ms": 11.072847,
+            "split_ms": 9.613549,
+            "scan_ms": 9.197677
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "stress",
+            "best": "piece_lru",
+            "vs_old": 1.0564683711144824,
+            "vs_split": 0.9996969378688126,
+            "split_vs_old": 1.056788643733067,
+            "best_ms": 343.536306,
+            "split_ms": 325.075698,
+            "scan_ms": 325.174246
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "code",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.880200441643106,
+            "vs_split": 1.0013135324520022,
+            "split_vs_old": 1.8777339771279213,
+            "best_ms": 90.340433,
+            "split_ms": 48.111412,
+            "scan_ms": 48.048299
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "prose",
+            "best": "indexed_anchor",
+            "vs_old": 1.1819903112574015,
+            "vs_split": 1.0117158042589314,
+            "split_vs_old": 1.1683027054452253,
+            "best_ms": 16.026648,
+            "split_ms": 13.71789,
+            "scan_ms": 13.559035
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "reflow",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.1655859586497521,
+            "vs_split": 0.9884538559379505,
+            "split_vs_old": 1.1792011854146898,
+            "best_ms": 15.924092,
+            "split_ms": 13.504135,
+            "scan_ms": 13.661877
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "stress",
+            "best": "piece_lru",
+            "vs_old": 1.0516006385984868,
+            "vs_split": 1.0002527820370226,
+            "split_vs_old": 1.051334880025921,
+            "best_ms": 373.839808,
+            "split_ms": 355.585851,
+            "scan_ms": 355.495988
+          }
+        ],
+        "correct": [
+          "V7_CORRECT cl100k_base 1658",
+          "V7_CORRECT o200k_base 1658"
+        ],
+        "rawRatios": []
+      }
+    ]
+  },
+  {
+    "run": 47038988122,
+    "url": "https://github.com/MKLEE222/NLP/actions/runs/47038988122",
+    "kind": "v7-holdout",
+    "jobs": [
+      {
+        "id": 144022265655,
+        "gates": [
+          "V7_GATE True True"
+        ],
+        "v7": [
+          {
+            "vocab": "cl100k_base",
+            "group": "code",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.7109582145242577,
+            "vs_split": 1.0207646800859602,
+            "split_vs_old": 1.6761534248816048,
+            "best_ms": 103.619912,
+            "split_ms": 61.820064,
+            "scan_ms": 60.562503
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "prose",
+            "best": "indexed_general_cached",
+            "vs_old": 1.592267817783021,
+            "vs_split": 1.0382951021897044,
+            "split_vs_old": 1.5335407192281076,
+            "best_ms": 29.285176,
+            "split_ms": 19.096445,
+            "scan_ms": 18.392117
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "reflow",
+            "best": "indexed_general",
+            "vs_old": 1.5741693187733343,
+            "vs_split": 1.0430538139102339,
+            "split_vs_old": 1.5091928122788194,
+            "best_ms": 29.189022,
+            "split_ms": 19.340817,
+            "scan_ms": 18.542492
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "stress",
+            "best": "piece_lru",
+            "vs_old": 1.42557931846344,
+            "vs_split": 1.0062248435530785,
+            "split_vs_old": 1.416760207817549,
+            "best_ms": 110.478876,
+            "split_ms": 77.97994,
+            "scan_ms": 77.49753
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "code",
+            "best": "indexed_general_offsets_cached",
+            "vs_old": 1.7806770038922104,
+            "vs_split": 1.0138897452412399,
+            "split_vs_old": 1.756282684828344,
+            "best_ms": 142.985858,
+            "split_ms": 81.41392,
+            "scan_ms": 80.298593
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "prose",
+            "best": "indexed_general",
+            "vs_old": 1.5540095848528144,
+            "vs_split": 1.011242086869142,
+            "split_vs_old": 1.5367334934250103,
+            "best_ms": 44.433521,
+            "split_ms": 28.914266,
+            "scan_ms": 28.592823
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "reflow",
+            "best": "matched_native",
+            "vs_old": 1.5484659006007726,
+            "vs_split": 1.0208785936384686,
+            "split_vs_old": 1.5167973060165296,
+            "best_ms": 44.228144,
+            "split_ms": 29.158902,
+            "scan_ms": 28.562556
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "stress",
+            "best": "piece_native",
+            "vs_old": 1.3397790874960527,
+            "vs_split": 1.0080094753804694,
+            "split_vs_old": 1.329133426042804,
+            "best_ms": 122.267784,
+            "split_ms": 91.990602,
+            "scan_ms": 91.25966
+          }
+        ],
+        "correct": [
+          "V7_CORRECT cl100k_base 1848",
+          "V7_CORRECT o200k_base 1848"
+        ],
+        "rawRatios": []
+      },
+      {
+        "id": 144022266011,
+        "gates": [
+          "V7_GATE True True"
+        ],
+        "v7": [
+          {
+            "vocab": "cl100k_base",
+            "group": "code",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.716676869353443,
+            "vs_split": 1.023517327395661,
+            "split_vs_old": 1.6772328356389685,
+            "best_ms": 80.909343,
+            "split_ms": 48.23978,
+            "scan_ms": 47.131376
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "prose",
+            "best": "indexed_general_cached",
+            "vs_old": 1.5240510145337856,
+            "vs_split": 1.0222910852289804,
+            "split_vs_old": 1.4908190402466606,
+            "best_ms": 22.910178,
+            "split_ms": 15.367511,
+            "scan_ms": 15.032422
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "reflow",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.5392958826197367,
+            "vs_split": 1.0157549843192393,
+            "split_vs_old": 1.5154204570813652,
+            "best_ms": 23.061323,
+            "split_ms": 15.217772,
+            "scan_ms": 14.981735
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "stress",
+            "best": "piece_lru",
+            "vs_old": 1.3874067514352573,
+            "vs_split": 1.0159674614817575,
+            "split_vs_old": 1.3656015611088241,
+            "best_ms": 87.593953,
+            "split_ms": 64.143126,
+            "scan_ms": 63.13502
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "code",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.716626155625578,
+            "vs_split": 0.9957762310638012,
+            "split_vs_old": 1.723907542753539,
+            "best_ms": 108.57279,
+            "split_ms": 62.980634,
+            "scan_ms": 63.247778
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "prose",
+            "best": "indexed_general",
+            "vs_old": 1.510168183968256,
+            "vs_split": 0.9820560840144347,
+            "split_vs_old": 1.5377616498184221,
+            "best_ms": 34.42937,
+            "split_ms": 22.389276,
+            "scan_ms": 22.798368
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "reflow",
+            "best": "indexed_general",
+            "vs_old": 1.4916586974180686,
+            "vs_split": 0.9850478706734163,
+            "split_vs_old": 1.5143007175867644,
+            "best_ms": 34.059944,
+            "split_ms": 22.492193,
+            "scan_ms": 22.833604
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "stress",
+            "best": "piece_lru",
+            "vs_old": 1.3299872458282453,
+            "vs_split": 1.0047986388515546,
+            "split_vs_old": 1.3236355966289608,
+            "best_ms": 98.817535,
+            "split_ms": 74.656148,
+            "scan_ms": 74.299611
+          }
+        ],
+        "correct": [
+          "V7_CORRECT cl100k_base 1848",
+          "V7_CORRECT o200k_base 1848"
+        ],
+        "rawRatios": []
+      },
+      {
+        "id": 144022266019,
+        "gates": [
+          "V7_GATE True True"
+        ],
+        "v7": [
+          {
+            "vocab": "cl100k_base",
+            "group": "code",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.727010307912787,
+            "vs_split": 1.0410966204437266,
+            "split_vs_old": 1.6588376851869104,
+            "best_ms": 83.964775,
+            "split_ms": 50.616631,
+            "scan_ms": 48.618572
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "prose",
+            "best": "indexed_general",
+            "vs_old": 1.5377806246127073,
+            "vs_split": 1.0522682103789607,
+            "split_vs_old": 1.461396067509153,
+            "best_ms": 23.947627,
+            "split_ms": 16.386815,
+            "scan_ms": 15.57285
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "reflow",
+            "best": "indexed_general",
+            "vs_old": 1.4997388107341612,
+            "vs_split": 1.022714309987856,
+            "split_vs_old": 1.4664298681339167,
+            "best_ms": 23.504721,
+            "split_ms": 16.028534,
+            "scan_ms": 15.672543
+          },
+          {
+            "vocab": "cl100k_base",
+            "group": "stress",
+            "best": "piece_lru",
+            "vs_old": 1.3834491946619005,
+            "vs_split": 1.012291791112249,
+            "split_vs_old": 1.3666506108301486,
+            "best_ms": 87.462217,
+            "split_ms": 63.997496,
+            "scan_ms": 63.220404
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "code",
+            "best": "indexed_general_direct_cached",
+            "vs_old": 1.7147509243975443,
+            "vs_split": 1.010748604253761,
+            "split_vs_old": 1.696515748011891,
+            "best_ms": 114.130296,
+            "split_ms": 67.273349,
+            "scan_ms": 66.557944
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "prose",
+            "best": "indexed_general",
+            "vs_old": 1.4487800154880244,
+            "vs_split": 0.9728648063709232,
+            "split_vs_old": 1.4891894598309166,
+            "best_ms": 36.509423,
+            "split_ms": 24.516305,
+            "scan_ms": 25.200115
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "reflow",
+            "best": "indexed_general",
+            "vs_old": 1.4612853608962615,
+            "vs_split": 0.9911384103606672,
+            "split_vs_old": 1.4743504495648712,
+            "best_ms": 36.68504,
+            "split_ms": 24.882171,
+            "scan_ms": 25.104638
+          },
+          {
+            "vocab": "o200k_base",
+            "group": "stress",
+            "best": "piece_lru",
+            "vs_old": 1.3406369684287696,
+            "vs_split": 1.0153063656516887,
+            "split_vs_old": 1.320426044574499,
+            "best_ms": 100.067409,
+            "split_ms": 75.784183,
+            "scan_ms": 74.64169
+          }
+        ],
+        "correct": [
+          "V7_CORRECT cl100k_base 1848",
+          "V7_CORRECT o200k_base 1848"
+        ],
+        "rawRatios": []
+      }
+    ]
+  }
+]

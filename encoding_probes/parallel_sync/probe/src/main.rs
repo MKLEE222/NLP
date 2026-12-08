@@ -73,6 +73,11 @@ fn step_csr(
     }
 }
 
+enum CdcMode<'a> {
+    Lookup(&'a FxHashMap<Vec<u8>, Vec<u32>>),
+    Populate(&'a mut FxHashMap<Vec<u8>, Vec<u32>>),
+}
+
 impl FlatSyncIndex {
     fn build(ranks_list: &[(Vec<u8>, u32)]) -> Self {
         let mut has_factor2 = [0u64; 1024];
@@ -405,8 +410,7 @@ impl FlatSyncIndex {
         &self,
         g: &Tokenizer,
         text: &str,
-        cache: &FxHashMap<Vec<u8>, Vec<u32>>,
-        populate: Option<&mut FxHashMap<Vec<u8>, Vec<u32>>>,
+        mode: CdcMode<'_>,
     ) -> (Vec<u32>, usize, usize) {
         let data = text.as_bytes();
         let n = data.len();
@@ -449,23 +453,26 @@ impl FlatSyncIndex {
         let mut hit_bytes = 0usize;
         let mut hit_chunks = 0usize;
 
-        if let Some(pop_map) = populate {
-            for w in cuts.windows(2) {
-                let raw = &data[w[0]..w[1]];
-                let ids = g.encode(&text[w[0]..w[1]]);
-                out.extend_from_slice(&ids);
-                pop_map.insert(raw.to_vec(), ids);
-            }
-        } else {
-            for w in cuts.windows(2) {
-                let raw = &data[w[0]..w[1]];
-                if let Some(cached) = cache.get(raw) {
-                    hit_bytes += raw.len();
-                    hit_chunks += 1;
-                    out.extend_from_slice(cached);
-                } else {
+        match mode {
+            CdcMode::Populate(pop_map) => {
+                for w in cuts.windows(2) {
+                    let raw = &data[w[0]..w[1]];
                     let ids = g.encode(&text[w[0]..w[1]]);
                     out.extend_from_slice(&ids);
+                    pop_map.insert(raw.to_vec(), ids);
+                }
+            }
+            CdcMode::Lookup(cache) => {
+                for w in cuts.windows(2) {
+                    let raw = &data[w[0]..w[1]];
+                    if let Some(cached) = cache.get(raw) {
+                        hit_bytes += raw.len();
+                        hit_chunks += 1;
+                        out.extend_from_slice(cached);
+                    } else {
+                        let ids = g.encode(&text[w[0]..w[1]]);
+                        out.extend_from_slice(&ids);
+                    }
                 }
             }
         }
@@ -537,7 +544,8 @@ fn main() {
         }
         let mut warm_cache: FxHashMap<Vec<u8>, Vec<u32>> = FxHashMap::default();
         let ref_warm = c.encode_ordinary(&mega);
-        let (got_warm, _, _) = sync_idx.cdc_encode(g, &mega, &warm_cache, Some(&mut warm_cache));
+        let (got_warm, _, _) =
+            sync_idx.cdc_encode(g, &mega, CdcMode::Populate(&mut warm_cache));
         assert_eq!(got_warm, ref_warm, "CDC warm output mismatch!");
 
         // Construct 3 realistic incremental update scenarios
@@ -585,7 +593,8 @@ fn main() {
         for (sname, sdoc) in &scenarios {
             let ref_ids = c.encode_ordinary(sdoc);
             assert_eq!(g.encode(sdoc), ref_ids);
-            let (cdc_ids, hit_b, hit_c) = sync_idx.cdc_encode(g, sdoc, &warm_cache, None);
+            let (cdc_ids, hit_b, hit_c) =
+                sync_idx.cdc_encode(g, sdoc, CdcMode::Lookup(&warm_cache));
             assert_eq!(cdc_ids, ref_ids, "CDC scenario {sname} ID mismatch!");
             eprintln!(
                 "cdc_stats,{vocab},{sname},{},{},{hit_b},{hit_c}",
@@ -609,7 +618,11 @@ fn main() {
                         let out = match arm {
                             0 => c.encode_ordinary(black_box(sdoc)),
                             1 => g.encode(black_box(sdoc)),
-                            2 => sync_idx.cdc_encode(g, black_box(sdoc), &warm_cache, None).0,
+                            2 => {
+                                sync_idx
+                                    .cdc_encode(g, black_box(sdoc), CdcMode::Lookup(&warm_cache))
+                                    .0
+                            }
                             _ => unreachable!(),
                         };
                         ck = ck

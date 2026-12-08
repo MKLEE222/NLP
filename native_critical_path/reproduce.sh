@@ -19,6 +19,7 @@ for spec in \
     tar -xz -C "$work/source/$name" --strip-components=1
 done
 cat "$base/fused.inc.rs" >> "$work/source/rust-gems/crates/bpe/src/byte_pair_encoding.rs"
+cat "$base/../bpe_router_loop/budget.inc.rs" >> "$work/source/rust-gems/crates/bpe/src/byte_pair_encoding.rs"
 cp -R "$base/probe" "$work/"
 cp "$base/"*.pattern "$work/"
 for v in cl100k_base o200k_base; do

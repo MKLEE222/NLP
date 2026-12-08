@@ -8,7 +8,8 @@ use std::hash::BuildHasher;
 use mtc_inc_bpe::{Dictionary, IncBpeTokenization, IncBpeTokenizer, NormalizedDict, Vocab};
 use std::{hint::black_box, path::Path, time::Instant};
 
-const MODES: [&str; 10] = ["tiktoken", "rust_gems", "direct", "memo_vec", "fused", "fused_span", "memo_span", "all_map", "flat_fused", "icml"];
+const MODES: [&str; 16] = ["tiktoken", "rust_gems", "direct", "memo_vec", "fused", "fused_span", "memo_span", "all_map", "flat_fused", "icml",
+    "route_half", "route_one", "route_two", "route_non_ascii_12", "route_non_ascii_24", "icml_flat"];
 
 fn core(path: &Path, pattern: &str) -> CoreBPE {
     let ranks = std::fs::read_to_string(path).unwrap().lines().map(|s| {
@@ -58,12 +59,19 @@ fn paper_encode(c: &CoreBPE, g: &Tokenizer, p: &IncBpeTokenizer, text: &str) -> 
 struct Slot<'a>{ key: &'a [u8], start: usize, end: usize }
 
 fn encode(c: &CoreBPE,g: &Tokenizer,p: &IncBpeTokenizer,text: &str, mode: usize) -> Vec<u32> {
+    let mut stats = RouteStats::default();
     match mode {
         0 => c.encode_ordinary(text), 1 => g.encode(text),
         2 => encode_mode::<2>(c,g,text), 3 => encode_mode::<3>(c,g,text),
         4 => encode_mode::<4>(c,g,text), 5 => encode_mode::<5>(c,g,text),
         6 => encode_mode::<6>(c,g,text), 7 => encode_mode::<7>(c,g,text),
         8 => encode_mode::<8>(c,g,text), 9 => paper_encode(c,g,p,text),
+        10 => encode_router::<10,false>(c,g,p,text,&mut stats),
+        11 => encode_router::<11,false>(c,g,p,text,&mut stats),
+        12 => encode_router::<12,false>(c,g,p,text,&mut stats),
+        13 => encode_router::<13,false>(c,g,p,text,&mut stats),
+        14 => encode_router::<14,false>(c,g,p,text,&mut stats),
+        15 => encode_router::<15,false>(c,g,p,text,&mut stats),
         _ => unreachable!(),
     }
 }
@@ -146,6 +154,8 @@ fn encode_mode<const MODE: usize>(c: &CoreBPE, g: &Tokenizer, text: &str) -> Vec
     out
 }
 
+include!("router.inc.rs");
+
 fn xor(r: &mut u64) -> usize {
     *r ^= *r << 13;
     *r ^= *r >> 7;
@@ -175,6 +185,14 @@ fn verify(c: &CoreBPE, g: &Tokenizer, paper: &IncBpeTokenizer, vocab: &str) {
             assert_eq!(encode(c,g,paper,text,mode), stock, "{vocab} mode {mode}: {text:?}");
         }
     }
+    // Force a partial commit, then prove rollback never touches older IDs.
+    let mut viable = vec![u32::MAX, u32::MAX-1];
+    let b = &[b'a';257];
+    assert!(g.bpe.encode_via_backtracking(b).len() > 1);
+    let (ok, used) = g.bpe.research_append_budgeted(b,&mut viable,&mut Vec::new(),1);
+    assert!(!ok && used == 1 && viable == [u32::MAX,u32::MAX-1]);
+    assert!(g.bpe.research_append_budgeted(b,&mut viable,&mut Vec::new(),usize::MAX).0);
+    assert_eq!(&viable[2..],g.bpe.encode_via_backtracking(b));
     println!("CHECK,{vocab},{},{split_mismatches}", named.len());
 }
 
@@ -229,6 +247,17 @@ fn main() {
     let mut seed: u64 = args[4].parse().unwrap();
     let rounds: usize = args[5].parse().unwrap();
     assert!(seed > 0);
+    let selected = if let Some(modes) = args.get(6) {
+        modes.split(',').map(|name| MODES.iter().position(|s| *s == name)
+            .unwrap_or_else(|| panic!("unknown mode: {name}"))).collect::<Vec<_>>()
+    } else {
+        (0..10).collect()
+    };
+    let mut unique = selected.clone();
+    unique.sort_unstable();
+    unique.dedup();
+    assert!(!selected.is_empty() && unique.len() == selected.len());
+    assert!((1..=9).contains(&rounds));
     let pat = std::fs::read_to_string(root.join(format!("{vocab}.pattern"))).unwrap();
     let c = core(&root.join("ranks").join(vocab), &pat);
     let g = if vocab == "cl100k_base" { bpe_openai::cl100k_base() } else { bpe_openai::o200k_base() };
@@ -245,17 +274,24 @@ fn main() {
         if stock != gold {
             println!("DOC_MISMATCH,{vocab},{name},{},{}",gold.len(),stock.len());
         }
-        for mode in 2..MODES.len() {
+        for &mode in &selected {
             assert_eq!(encode(&c,g,&paper,&text,mode), stock, "{vocab} {name} {}",MODES[mode]);
+            if (10..=14).contains(&mode) {
+                let (ids,s) = traced_router(&c,g,&paper,&text,mode);
+                assert_eq!(ids,stock);
+                println!("ROUTE,{vocab},{name},{},{},{},{},{},{},{},{},{}", MODES[mode],
+                    s.pieces,s.dictionary,s.hits,s.completed_backtracks,s.budget_fallbacks,
+                    s.direct_icml,s.checks,s.fallback_bytes);
+            }
         }
         if stock != gold {
             continue;
         }
-        profile(&c,g,&text,name,vocab);
+        if args.get(6).is_none() { profile(&c,g,&text,name,vocab); }
         println!("DOC,{vocab},{name},{}",gold.len());
         let reps = (100_000 / text.len().max(1)).clamp(2,32);
         for round in 0..rounds {
-            let mut order: Vec<_> = (0..MODES.len()).collect();
+            let mut order = selected.clone();
             for i in (1..order.len()).rev() { order.swap(i,xor(&mut seed)%(i+1)); }
             for mode in order {
                 let now = Instant::now();

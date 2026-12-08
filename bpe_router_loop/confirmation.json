@@ -1,0 +1,170 @@
+[
+  {
+    "group": "eng_Latn",
+    "name": "eng_Latn__000",
+    "bytes": 3839,
+    "sha256": "bb3a0ca1e36ec82582b3e2b98751b82dc440a4bd9498f28de4cad540ed0c54d9",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/eng_Latn.dev#L1-L32"
+  },
+  {
+    "group": "eng_Latn",
+    "name": "eng_Latn__224",
+    "bytes": 3698,
+    "sha256": "9b7eabe45d124c62293035ab4f80091095d8753fa1adaa3320b66e6f77d2bc32",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/eng_Latn.dev#L225-L256"
+  },
+  {
+    "group": "eng_Latn",
+    "name": "eng_Latn__448",
+    "bytes": 4294,
+    "sha256": "2441561dbc0ab5095876645779e7a4e575b9c4998987f095b9c4383a41c2e316",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/eng_Latn.dev#L449-L480"
+  },
+  {
+    "group": "eng_Latn",
+    "name": "eng_Latn__672",
+    "bytes": 4207,
+    "sha256": "06f1afd781a9208bd750c5cd6f21deabb1dfa28cd94b8e579d4a4abdc1b08523",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/eng_Latn.dev#L673-L704"
+  },
+  {
+    "group": "zho_Hans",
+    "name": "zho_Hans__000",
+    "bytes": 3919,
+    "sha256": "18ad3fe54d094bc406e4f77374cd263f69e141be4026c97fe56c9a2d896fd509",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/zho_Hans.dev#L1-L32"
+  },
+  {
+    "group": "zho_Hans",
+    "name": "zho_Hans__224",
+    "bytes": 3197,
+    "sha256": "9c78b84132ca52adfe6d4c2c8ecd6efb4760f7feb75283785c65bb25f8700d88",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/zho_Hans.dev#L225-L256"
+  },
+  {
+    "group": "zho_Hans",
+    "name": "zho_Hans__448",
+    "bytes": 4096,
+    "sha256": "c3414668cb606cef6d0f6e3153953700c32efa16b04d116e73d51211a9d8fddb",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/zho_Hans.dev#L449-L480"
+  },
+  {
+    "group": "zho_Hans",
+    "name": "zho_Hans__672",
+    "bytes": 3696,
+    "sha256": "8546e32a49fbb82bb8d0c598e0c774ee16b63a573baf0babf2b70b72980b0be7",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/zho_Hans.dev#L673-L704"
+  },
+  {
+    "group": "jpn_Jpan",
+    "name": "jpn_Jpan__000",
+    "bytes": 5152,
+    "sha256": "3b1013b4b2add600c42e2d94758209998a9e8ad12f46629c678f9432d513a851",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/jpn_Jpan.dev#L1-L32"
+  },
+  {
+    "group": "jpn_Jpan",
+    "name": "jpn_Jpan__224",
+    "bytes": 4386,
+    "sha256": "59ad9a28be9a5124edafdd374b3a039b33dfb10a2fb76af5a5359d4990835960",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/jpn_Jpan.dev#L225-L256"
+  },
+  {
+    "group": "jpn_Jpan",
+    "name": "jpn_Jpan__448",
+    "bytes": 5622,
+    "sha256": "d44acc7033159b9d179cdf8f2fc63873402e46d8b2d07d5e2e1b62a7ab2b18d4",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/jpn_Jpan.dev#L449-L480"
+  },
+  {
+    "group": "jpn_Jpan",
+    "name": "jpn_Jpan__672",
+    "bytes": 5052,
+    "sha256": "08c4b84c9ab01d2db66d4a47b9fbc3786b3c79ba7ea8a0a1f6594e214dd03279",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/jpn_Jpan.dev#L673-L704"
+  },
+  {
+    "group": "arb_Arab",
+    "name": "arb_Arab__000",
+    "bytes": 6571,
+    "sha256": "6b5a20f80b7476f5746146d5a39b7f5ad35b014c4b9c308b7b0a786d7113a3a7",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/arb_Arab.dev#L1-L32"
+  },
+  {
+    "group": "arb_Arab",
+    "name": "arb_Arab__224",
+    "bytes": 5695,
+    "sha256": "9c8b6fd65ac257930acafaeb0bc0d9d1d5b8d174ca002d20052c23a8dd7d36a9",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/arb_Arab.dev#L225-L256"
+  },
+  {
+    "group": "arb_Arab",
+    "name": "arb_Arab__448",
+    "bytes": 6856,
+    "sha256": "13a76507663c0095f20e7caa293411894abbc29bceb30951b4f3118965967bf1",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/arb_Arab.dev#L449-L480"
+  },
+  {
+    "group": "arb_Arab",
+    "name": "arb_Arab__672",
+    "bytes": 6588,
+    "sha256": "c408e416ce92e32b53f45b60171a3595a21195ee4d18859790e62d20d51711e1",
+    "source": "https://huggingface.co/datasets/DGME/FLORES-200/resolve/3cb4c84/dev/arb_Arab.dev#L673-L704"
+  },
+  {
+    "group": "project",
+    "name": "project__click__00",
+    "bytes": 156302,
+    "sha256": "cce257121e530d9fea502f0f4b0a7b7e2ebbf2294fab8d97eaa253d9d5672d77",
+    "source": "https://github.com/pallets/click/blob/08b803cf32ceb2ae6a772c62d5da42757a897d44/src/click/core.py"
+  },
+  {
+    "group": "project",
+    "name": "project__click__01",
+    "bytes": 133566,
+    "sha256": "c85e8b3e9121890827abf152fbcf24c5ba31cc424c7380ad8d130977548f322e",
+    "source": "https://github.com/pallets/click/blob/08b803cf32ceb2ae6a772c62d5da42757a897d44/tests/test_options.py"
+  },
+  {
+    "group": "project",
+    "name": "project__click__02",
+    "bytes": 74071,
+    "sha256": "7e456f4dcc14e712f73aea3d64b4e1ad5ed0ef418f97c1d9bc46d33e0d69f141",
+    "source": "https://github.com/pallets/click/blob/08b803cf32ceb2ae6a772c62d5da42757a897d44/CHANGES.md"
+  },
+  {
+    "group": "project",
+    "name": "project__click__03",
+    "bytes": 69550,
+    "sha256": "2e16ea25e8c98d4dc1b99d31f80dc927212949d6d5bea811bcd26287f7ee7a09",
+    "source": "https://github.com/pallets/click/blob/08b803cf32ceb2ae6a772c62d5da42757a897d44/tests/test_termui.py"
+  },
+  {
+    "group": "project",
+    "name": "project__sphinx__00",
+    "bytes": 164671,
+    "sha256": "cbf8801f6d307c8ec2f6e74c0ceb9bb23cba0b7e1ce40fc7ad393550c141550e",
+    "source": "https://github.com/sphinx-doc/sphinx/blob/456bf308c6fdf530a7f3e03098462470381bca93/sphinx/domains/cpp/_ast.py"
+  },
+  {
+    "group": "project",
+    "name": "project__sphinx__01",
+    "bytes": 133149,
+    "sha256": "9e15c4d14c76d64ee9a91c92bcf20e49160fe858f42e360bad282a1309ed2cf1",
+    "source": "https://github.com/sphinx-doc/sphinx/blob/456bf308c6fdf530a7f3e03098462470381bca93/doc/usage/configuration.rst"
+  },
+  {
+    "group": "project",
+    "name": "project__sphinx__02",
+    "bytes": 130993,
+    "sha256": "36b1562eeb4e864c6443e5b5e0c1c3f2c62488d1ca44a8412b84b0c4621c29f7",
+    "source": "https://github.com/sphinx-doc/sphinx/blob/456bf308c6fdf530a7f3e03098462470381bca93/sphinx/search/non-minified-js/serbian-stemmer.js"
+  },
+  {
+    "group": "project",
+    "name": "project__sphinx__03",
+    "bytes": 113521,
+    "sha256": "53b2d2cf75bfea8655816d7dfd58df9ffa5911f8842d40ae046115b73a167fa7",
+    "source": "https://github.com/sphinx-doc/sphinx/blob/456bf308c6fdf530a7f3e03098462470381bca93/sphinx/ext/autodoc/_legacy_class_based/_documenters.py"
+  }
+]

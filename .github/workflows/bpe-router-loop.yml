@@ -1,0 +1,150 @@
+name: Exact BPE bounded router research loop
+
+on:
+  push:
+    branches: [bpe-router-loop]
+    paths:
+      - '.github/workflows/bpe-router-loop.yml'
+      - 'bpe_router_loop/**'
+      - 'native_critical_path/probe/**'
+      - 'native_critical_path/fused.inc.rs'
+      - 'native_critical_path/*.pattern'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bpe-router-loop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust and build native bundle
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          bpe_router_loop/build.sh work-build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-bundle
+          path: work-build/native-bundle.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  calibrate:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: native-bundle
+          path: input
+      - name: Run five frozen router candidates and the full baseline panel
+        env:
+          REPLICA: ${{ matrix.replica }}
+        run: |
+          mkdir bundle
+          tar -xzf input/native-bundle.tar.gz -C bundle
+          bpe_router_loop/run-phase.sh calibration "$REPLICA" bundle work "$GITHUB_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: calibration-${{ matrix.replica }}
+          path: work/results/
+          retention-days: 30
+
+  select:
+    needs: calibrate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: calibration-*
+          path: receipts
+      - name: Freeze one selected policy per vocabulary
+        run: python3 bpe_router_loop/policy.py select --runs receipts --sha "$GITHUB_SHA" --out selection.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: frozen-selection
+          path: selection.json
+          if-no-files-found: error
+          retention-days: 30
+
+  confirm:
+    needs: [build, select]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: native-bundle
+          path: input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: frozen-selection
+          path: input
+      - name: Confirm only the frozen policy with fresh sources and seeds
+        env:
+          REPLICA: ${{ matrix.replica }}
+        run: |
+          mkdir bundle
+          tar -xzf input/native-bundle.tar.gz -C bundle
+          bpe_router_loop/run-phase.sh confirmation "$REPLICA" bundle work "$GITHUB_SHA" input/selection.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: confirmation-${{ matrix.replica }}
+          path: work/results/
+          retention-days: 30
+
+  report:
+    needs: [select, confirm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: confirmation-*
+          path: receipts
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: frozen-selection
+          path: result
+      - name: Validate all receipts and apply the frozen gate
+        run: |
+          python3 bpe_router_loop/policy.py confirm --runs receipts --sha "$GITHUB_SHA" --selection result/selection.json --out result/decision.json --markdown result/summary.md
+          cat result/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: research-decision
+          path: result/
+          if-no-files-found: error
+          retention-days: 30

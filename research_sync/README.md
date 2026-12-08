@@ -1,5 +1,7 @@
 # Exact Block-Local BPE Synchronization & Four-Tier Adaptive-Halo Encoding
 
+> **Correctness erratum (2026-12-08, implementation 3166293).** The full-ordinary universal claim for o200k Rule B is falsified. Split `a猫亚洲AVx` after `猫`: the raw gate accepts, but ordinary IDs are [64,48091,6199,5345,87] whole and [64,48091,193819,87] split. Restarting the regex changes a later piece. With ASCII zero padding to 32,768 bytes and cut 2,048 this is also a scheduled native cut. Treat the affected parallel/CDC timings as panel observations, not a generally exact encoder. The raw overhang result has a separate contract. New exact-edit experiments must keep the ordinary regex semantics and check all IDs, including this witness.
+
 Research suite on branch `bpe-overhang-sync`, adhering to `BPE_RESEARCH.md`.
 
 ## Scope & Scientific Distinctions

@@ -1,0 +1,121 @@
+{
+  "cl100k_base": {
+    "seam_probe_quantiles_cs256": {
+      "python_stdlib_180kb": {
+        "seams": 691,
+        "probes_p50": 23,
+        "probes_p90": 112,
+        "probes_p99": 290,
+        "probes_mean": 45.95,
+        "shift_bytes_p50": 3,
+        "shift_bytes_p90": 10
+      },
+      "multilingual_cjk_ar_90kb": {
+        "seams": 352,
+        "probes_p50": 13,
+        "probes_p90": 37,
+        "probes_p99": 46,
+        "probes_mean": 16.2,
+        "shift_bytes_p50": 2,
+        "shift_bytes_p90": 4
+      }
+    },
+    "localized_edit_comparison": {
+      "unspaced_chinese_clause_2652B": {
+        "buffer_bytes": 2652,
+        "edits": 100,
+        "exact_matches": 100,
+        "stateless_reencoded_bytes_median": 7.0,
+        "stateless_reencoded_bytes_p95": 16,
+        "stateless_reencoded_bytes_mean": 8.34,
+        "stateless_search_probes_median": 17.0,
+        "stateless_search_probes_p95": 41,
+        "stateless_search_probes_mean": 19.48,
+        "stateful_indexed_reencoded_bytes_median": 4.0,
+        "stateful_indexed_reencoded_bytes_p95": 12,
+        "stateful_indexed_reencoded_bytes_mean": 5.14,
+        "tier_usage": {
+          "tier0": 111,
+          "tier1": 89
+        }
+      },
+      "python_code_buffer_4096B": {
+        "buffer_bytes": 4096,
+        "edits": 100,
+        "exact_matches": 100,
+        "stateless_reencoded_bytes_median": 11.5,
+        "stateless_reencoded_bytes_p95": 23,
+        "stateless_reencoded_bytes_mean": 12.15,
+        "stateless_search_probes_median": 32.0,
+        "stateless_search_probes_p95": 130,
+        "stateless_search_probes_mean": 42.86,
+        "stateful_indexed_reencoded_bytes_median": 8.0,
+        "stateful_indexed_reencoded_bytes_p95": 19,
+        "stateful_indexed_reencoded_bytes_mean": 8.8,
+        "tier_usage": {
+          "tier0": 186,
+          "tier1": 14
+        }
+      }
+    }
+  },
+  "o200k_base": {
+    "seam_probe_quantiles_cs256": {
+      "python_stdlib_180kb": {
+        "seams": 691,
+        "probes_p50": 22,
+        "probes_p90": 108,
+        "probes_p99": 290,
+        "probes_mean": 45.09,
+        "shift_bytes_p50": 3,
+        "shift_bytes_p90": 10
+      },
+      "multilingual_cjk_ar_90kb": {
+        "seams": 351,
+        "probes_p50": 20,
+        "probes_p90": 66,
+        "probes_p99": 84,
+        "probes_mean": 26.48,
+        "shift_bytes_p50": 2,
+        "shift_bytes_p90": 6
+      }
+    },
+    "localized_edit_comparison": {
+      "unspaced_chinese_clause_2652B": {
+        "buffer_bytes": 2652,
+        "edits": 100,
+        "exact_matches": 100,
+        "stateless_reencoded_bytes_median": 10.0,
+        "stateless_reencoded_bytes_p95": 20,
+        "stateless_reencoded_bytes_mean": 11.34,
+        "stateless_search_probes_median": 44.0,
+        "stateless_search_probes_p95": 83,
+        "stateless_search_probes_mean": 46.48,
+        "stateful_indexed_reencoded_bytes_median": 6.0,
+        "stateful_indexed_reencoded_bytes_p95": 13,
+        "stateful_indexed_reencoded_bytes_mean": 6.45,
+        "tier_usage": {
+          "tier1": 200
+        }
+      },
+      "python_code_buffer_4096B": {
+        "buffer_bytes": 4096,
+        "edits": 100,
+        "exact_matches": 100,
+        "stateless_reencoded_bytes_median": 11.5,
+        "stateless_reencoded_bytes_p95": 23,
+        "stateless_reencoded_bytes_mean": 12.06,
+        "stateless_search_probes_median": 32.0,
+        "stateless_search_probes_p95": 123,
+        "stateless_search_probes_mean": 41.68,
+        "stateful_indexed_reencoded_bytes_median": 7.5,
+        "stateful_indexed_reencoded_bytes_p95": 19,
+        "stateful_indexed_reencoded_bytes_mean": 8.84,
+        "tier_usage": {
+          "tier0": 187,
+          "tier1": 13
+        }
+      }
+    }
+  }
+}

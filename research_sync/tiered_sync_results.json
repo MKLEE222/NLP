@@ -1,0 +1,560 @@
+{
+  "cl100k_base": {
+    "tier0_zero_pairs": 58925,
+    "tier0_zero_pair_pct": 89.91,
+    "tier1_rev_trie_nodes": 306988,
+    "soundness_adversarial_checks": 528,
+    "per_cut_audit": {
+      "python_code": {
+        "cuts_tested": 8128,
+        "tier0_2byte_certified_pct": 18.73,
+        "tier1_trie_certified_pct": 2.08,
+        "combined_tier01_certified_pct": 20.8,
+        "avg_bytes_read_when_certified": 2.77,
+        "avg_probes_when_certified": 2.16
+      },
+      "chinese_utf8": {
+        "cuts_tested": 629,
+        "tier0_2byte_certified_pct": 18.44,
+        "tier1_trie_certified_pct": 19.87,
+        "combined_tier01_certified_pct": 38.31,
+        "avg_bytes_read_when_certified": 3.08,
+        "avg_probes_when_certified": 3.24
+      },
+      "japanese_utf8": {
+        "cuts_tested": 671,
+        "tier0_2byte_certified_pct": 17.29,
+        "tier1_trie_certified_pct": 19.52,
+        "combined_tier01_certified_pct": 36.81,
+        "avg_bytes_read_when_certified": 3.21,
+        "avg_probes_when_certified": 3.41
+      },
+      "arabic_utf8": {
+        "cuts_tested": 539,
+        "tier0_2byte_certified_pct": 21.15,
+        "tier1_trie_certified_pct": 15.03,
+        "combined_tier01_certified_pct": 36.18,
+        "avg_bytes_read_when_certified": 3.44,
+        "avg_probes_when_certified": 3.76
+      }
+    },
+    "parallel_chunk_evaluation": {
+      "python_stdlib_180kb": {
+        "ref_tokens": 42392,
+        "runs": {
+          "chunk=64": {
+            "bytes": 180000,
+            "chunks": 2649,
+            "max_chunk_bytes": 95,
+            "parallel_span_ratio": 1894.74,
+            "total_seams": 2648,
+            "certified_seams": 2635,
+            "certified_seam_pct": 99.51,
+            "seam_tier0": 2448,
+            "seam_tier1": 187,
+            "seam_tier2": 0,
+            "seam_speculative": 13,
+            "avg_probes_per_seam": 46.36,
+            "tier3_repairs": 13,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 1593
+          },
+          "chunk=128": {
+            "bytes": 180000,
+            "chunks": 1364,
+            "max_chunk_bytes": 160,
+            "parallel_span_ratio": 1125.0,
+            "total_seams": 1363,
+            "certified_seams": 1355,
+            "certified_seam_pct": 99.41,
+            "seam_tier0": 1238,
+            "seam_tier1": 117,
+            "seam_tier2": 0,
+            "seam_speculative": 8,
+            "avg_probes_per_seam": 48.3,
+            "tier3_repairs": 7,
+            "tier3_lucky_compatible": 1,
+            "tier3_reencoded_bytes": 750
+          },
+          "chunk=256": {
+            "bytes": 180000,
+            "chunks": 692,
+            "max_chunk_bytes": 287,
+            "parallel_span_ratio": 627.18,
+            "total_seams": 691,
+            "certified_seams": 690,
+            "certified_seam_pct": 99.86,
+            "seam_tier0": 635,
+            "seam_tier1": 54,
+            "seam_tier2": 1,
+            "seam_speculative": 1,
+            "avg_probes_per_seam": 45.95,
+            "tier3_repairs": 1,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 111
+          },
+          "chunk=512": {
+            "bytes": 180000,
+            "chunks": 349,
+            "max_chunk_bytes": 541,
+            "parallel_span_ratio": 332.72,
+            "total_seams": 348,
+            "certified_seams": 347,
+            "certified_seam_pct": 99.71,
+            "seam_tier0": 320,
+            "seam_tier1": 27,
+            "seam_tier2": 0,
+            "seam_speculative": 1,
+            "avg_probes_per_seam": 49.79,
+            "tier3_repairs": 1,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 129
+          }
+        }
+      },
+      "multilingual_cjk_ar_90kb": {
+        "ref_tokens": 34070,
+        "runs": {
+          "chunk=64": {
+            "bytes": 90870,
+            "chunks": 1390,
+            "max_chunk_bytes": 72,
+            "parallel_span_ratio": 1262.08,
+            "total_seams": 1389,
+            "certified_seams": 1389,
+            "certified_seam_pct": 100.0,
+            "seam_tier0": 710,
+            "seam_tier1": 679,
+            "seam_tier2": 0,
+            "seam_speculative": 0,
+            "avg_probes_per_seam": 11.82,
+            "tier3_repairs": 0,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 0
+          },
+          "chunk=128": {
+            "bytes": 90870,
+            "chunks": 703,
+            "max_chunk_bytes": 133,
+            "parallel_span_ratio": 683.23,
+            "total_seams": 702,
+            "certified_seams": 702,
+            "certified_seam_pct": 100.0,
+            "seam_tier0": 321,
+            "seam_tier1": 381,
+            "seam_tier2": 0,
+            "seam_speculative": 0,
+            "avg_probes_per_seam": 13.0,
+            "tier3_repairs": 0,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 0
+          },
+          "chunk=256": {
+            "bytes": 90870,
+            "chunks": 353,
+            "max_chunk_bytes": 262,
+            "parallel_span_ratio": 346.83,
+            "total_seams": 352,
+            "certified_seams": 352,
+            "certified_seam_pct": 100.0,
+            "seam_tier0": 192,
+            "seam_tier1": 160,
+            "seam_tier2": 0,
+            "seam_speculative": 0,
+            "avg_probes_per_seam": 16.2,
+            "tier3_repairs": 0,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 0
+          },
+          "chunk=512": {
+            "bytes": 90870,
+            "chunks": 177,
+            "max_chunk_bytes": 517,
+            "parallel_span_ratio": 175.76,
+            "total_seams": 176,
+            "certified_seams": 176,
+            "certified_seam_pct": 100.0,
+            "seam_tier0": 88,
+            "seam_tier1": 88,
+            "seam_tier2": 0,
+            "seam_speculative": 0,
+            "avg_probes_per_seam": 12.59,
+            "tier3_repairs": 0,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 0
+          }
+        }
+      },
+      "adversarial_mixed_110kb": {
+        "ref_tokens": 33153,
+        "runs": {
+          "chunk=64": {
+            "bytes": 120336,
+            "chunks": 1840,
+            "max_chunk_bytes": 95,
+            "parallel_span_ratio": 1266.69,
+            "total_seams": 1839,
+            "certified_seams": 1288,
+            "certified_seam_pct": 70.04,
+            "seam_tier0": 429,
+            "seam_tier1": 207,
+            "seam_tier2": 652,
+            "seam_speculative": 551,
+            "avg_probes_per_seam": 521.76,
+            "tier3_repairs": 540,
+            "tier3_lucky_compatible": 11,
+            "tier3_reencoded_bytes": 104993
+          },
+          "chunk=128": {
+            "bytes": 120336,
+            "chunks": 931,
+            "max_chunk_bytes": 160,
+            "parallel_span_ratio": 752.1,
+            "total_seams": 930,
+            "certified_seams": 651,
+            "certified_seam_pct": 70.0,
+            "seam_tier0": 237,
+            "seam_tier1": 86,
+            "seam_tier2": 328,
+            "seam_speculative": 279,
+            "avg_probes_per_seam": 516.99,
+            "tier3_repairs": 279,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 104636
+          },
+          "chunk=256": {
+            "bytes": 120336,
+            "chunks": 468,
+            "max_chunk_bytes": 283,
+            "parallel_span_ratio": 425.22,
+            "total_seams": 467,
+            "certified_seams": 331,
+            "certified_seam_pct": 70.88,
+            "seam_tier0": 120,
+            "seam_tier1": 49,
+            "seam_tier2": 162,
+            "seam_speculative": 136,
+            "avg_probes_per_seam": 511.76,
+            "tier3_repairs": 130,
+            "tier3_lucky_compatible": 6,
+            "tier3_reencoded_bytes": 149957
+          },
+          "chunk=512": {
+            "bytes": 120336,
+            "chunks": 235,
+            "max_chunk_bytes": 530,
+            "parallel_span_ratio": 227.05,
+            "total_seams": 234,
+            "certified_seams": 165,
+            "certified_seam_pct": 70.51,
+            "seam_tier0": 66,
+            "seam_tier1": 15,
+            "seam_tier2": 84,
+            "seam_speculative": 69,
+            "avg_probes_per_seam": 514.65,
+            "tier3_repairs": 69,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 212652
+          }
+        }
+      }
+    },
+    "ordinary_intra_piece_cjk_verification": {
+      "long_zh_clause": {
+        "bytes": 2652,
+        "tokens": 1020,
+        "chunks": 41,
+        "certified_seam_pct": 100.0,
+        "avg_probes_per_seam": 11.65,
+        "exact_ordinary_match": true
+      },
+      "long_ja_clause": {
+        "bytes": 2856,
+        "tokens": 1056,
+        "chunks": 44,
+        "certified_seam_pct": 100.0,
+        "avg_probes_per_seam": 9.21,
+        "exact_ordinary_match": true
+      }
+    }
+  },
+  "o200k_base": {
+    "tier0_zero_pairs": 55097,
+    "tier0_zero_pair_pct": 84.07,
+    "tier1_rev_trie_nodes": 802420,
+    "soundness_adversarial_checks": 320,
+    "per_cut_audit": {
+      "python_code": {
+        "cuts_tested": 8128,
+        "tier0_2byte_certified_pct": 18.65,
+        "tier1_trie_certified_pct": 2.05,
+        "combined_tier01_certified_pct": 20.71,
+        "avg_bytes_read_when_certified": 2.75,
+        "avg_probes_when_certified": 2.1
+      },
+      "chinese_utf8": {
+        "cuts_tested": 629,
+        "tier0_2byte_certified_pct": 0.79,
+        "tier1_trie_certified_pct": 25.6,
+        "combined_tier01_certified_pct": 26.39,
+        "avg_bytes_read_when_certified": 5.03,
+        "avg_probes_when_certified": 6.64
+      },
+      "japanese_utf8": {
+        "cuts_tested": 671,
+        "tier0_2byte_certified_pct": 0.3,
+        "tier1_trie_certified_pct": 27.27,
+        "combined_tier01_certified_pct": 27.57,
+        "avg_bytes_read_when_certified": 5.43,
+        "avg_probes_when_certified": 7.19
+      },
+      "arabic_utf8": {
+        "cuts_tested": 539,
+        "tier0_2byte_certified_pct": 8.53,
+        "tier1_trie_certified_pct": 1.3,
+        "combined_tier01_certified_pct": 9.83,
+        "avg_bytes_read_when_certified": 2.94,
+        "avg_probes_when_certified": 2.57
+      }
+    },
+    "parallel_chunk_evaluation": {
+      "python_stdlib_180kb": {
+        "ref_tokens": 42398,
+        "runs": {
+          "chunk=64": {
+            "bytes": 180000,
+            "chunks": 2648,
+            "max_chunk_bytes": 95,
+            "parallel_span_ratio": 1894.74,
+            "total_seams": 2647,
+            "certified_seams": 2636,
+            "certified_seam_pct": 99.58,
+            "seam_tier0": 2455,
+            "seam_tier1": 180,
+            "seam_tier2": 1,
+            "seam_speculative": 11,
+            "avg_probes_per_seam": 45.71,
+            "tier3_repairs": 11,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 1287
+          },
+          "chunk=128": {
+            "bytes": 180000,
+            "chunks": 1364,
+            "max_chunk_bytes": 160,
+            "parallel_span_ratio": 1125.0,
+            "total_seams": 1363,
+            "certified_seams": 1356,
+            "certified_seam_pct": 99.49,
+            "seam_tier0": 1252,
+            "seam_tier1": 102,
+            "seam_tier2": 2,
+            "seam_speculative": 7,
+            "avg_probes_per_seam": 49.54,
+            "tier3_repairs": 7,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 616
+          },
+          "chunk=256": {
+            "bytes": 180000,
+            "chunks": 692,
+            "max_chunk_bytes": 287,
+            "parallel_span_ratio": 627.18,
+            "total_seams": 691,
+            "certified_seams": 690,
+            "certified_seam_pct": 99.86,
+            "seam_tier0": 635,
+            "seam_tier1": 54,
+            "seam_tier2": 1,
+            "seam_speculative": 1,
+            "avg_probes_per_seam": 45.09,
+            "tier3_repairs": 1,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 111
+          },
+          "chunk=512": {
+            "bytes": 180000,
+            "chunks": 349,
+            "max_chunk_bytes": 541,
+            "parallel_span_ratio": 332.72,
+            "total_seams": 348,
+            "certified_seams": 347,
+            "certified_seam_pct": 99.71,
+            "seam_tier0": 322,
+            "seam_tier1": 25,
+            "seam_tier2": 0,
+            "seam_speculative": 1,
+            "avg_probes_per_seam": 49.54,
+            "tier3_repairs": 1,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 64
+          }
+        }
+      },
+      "multilingual_cjk_ar_90kb": {
+        "ref_tokens": 21395,
+        "runs": {
+          "chunk=64": {
+            "bytes": 90870,
+            "chunks": 1346,
+            "max_chunk_bytes": 80,
+            "parallel_span_ratio": 1135.88,
+            "total_seams": 1345,
+            "certified_seams": 1345,
+            "certified_seam_pct": 100.0,
+            "seam_tier0": 407,
+            "seam_tier1": 938,
+            "seam_tier2": 0,
+            "seam_speculative": 0,
+            "avg_probes_per_seam": 37.54,
+            "tier3_repairs": 0,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 0
+          },
+          "chunk=128": {
+            "bytes": 90870,
+            "chunks": 692,
+            "max_chunk_bytes": 145,
+            "parallel_span_ratio": 626.69,
+            "total_seams": 691,
+            "certified_seams": 691,
+            "certified_seam_pct": 100.0,
+            "seam_tier0": 200,
+            "seam_tier1": 491,
+            "seam_tier2": 0,
+            "seam_speculative": 0,
+            "avg_probes_per_seam": 37.34,
+            "tier3_repairs": 0,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 0
+          },
+          "chunk=256": {
+            "bytes": 90870,
+            "chunks": 352,
+            "max_chunk_bytes": 270,
+            "parallel_span_ratio": 336.56,
+            "total_seams": 351,
+            "certified_seams": 351,
+            "certified_seam_pct": 100.0,
+            "seam_tier0": 119,
+            "seam_tier1": 232,
+            "seam_tier2": 0,
+            "seam_speculative": 0,
+            "avg_probes_per_seam": 26.48,
+            "tier3_repairs": 0,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 0
+          },
+          "chunk=512": {
+            "bytes": 90870,
+            "chunks": 177,
+            "max_chunk_bytes": 523,
+            "parallel_span_ratio": 173.75,
+            "total_seams": 176,
+            "certified_seams": 176,
+            "certified_seam_pct": 100.0,
+            "seam_tier0": 61,
+            "seam_tier1": 115,
+            "seam_tier2": 0,
+            "seam_speculative": 0,
+            "avg_probes_per_seam": 42.07,
+            "tier3_repairs": 0,
+            "tier3_lucky_compatible": 0,
+            "tier3_reencoded_bytes": 0
+          }
+        }
+      },
+      "adversarial_mixed_110kb": {
+        "ref_tokens": 26516,
+        "runs": {
+          "chunk=64": {
+            "bytes": 120336,
+            "chunks": 1840,
+            "max_chunk_bytes": 94,
+            "parallel_span_ratio": 1280.17,
+            "total_seams": 1839,
+            "certified_seams": 996,
+            "certified_seam_pct": 54.16,
+            "seam_tier0": 336,
+            "seam_tier1": 286,
+            "seam_tier2": 374,
+            "seam_speculative": 843,
+            "avg_probes_per_seam": 603.33,
+            "tier3_repairs": 627,
+            "tier3_lucky_compatible": 216,
+            "tier3_reencoded_bytes": 118514
+          },
+          "chunk=128": {
+            "bytes": 120336,
+            "chunks": 930,
+            "max_chunk_bytes": 160,
+            "parallel_span_ratio": 752.1,
+            "total_seams": 929,
+            "certified_seams": 504,
+            "certified_seam_pct": 54.25,
+            "seam_tier0": 171,
+            "seam_tier1": 151,
+            "seam_tier2": 182,
+            "seam_speculative": 425,
+            "avg_probes_per_seam": 597.23,
+            "tier3_repairs": 374,
+            "tier3_lucky_compatible": 51,
+            "tier3_reencoded_bytes": 155297
+          },
+          "chunk=256": {
+            "bytes": 120336,
+            "chunks": 468,
+            "max_chunk_bytes": 283,
+            "parallel_span_ratio": 425.22,
+            "total_seams": 467,
+            "certified_seams": 256,
+            "certified_seam_pct": 54.82,
+            "seam_tier0": 91,
+            "seam_tier1": 77,
+            "seam_tier2": 88,
+            "seam_speculative": 211,
+            "avg_probes_per_seam": 596.64,
+            "tier3_repairs": 184,
+            "tier3_lucky_compatible": 27,
+            "tier3_reencoded_bytes": 311063
+          },
+          "chunk=512": {
+            "bytes": 120336,
+            "chunks": 235,
+            "max_chunk_bytes": 530,
+            "parallel_span_ratio": 227.05,
+            "total_seams": 234,
+            "certified_seams": 128,
+            "certified_seam_pct": 54.7,
+            "seam_tier0": 45,
+            "seam_tier1": 36,
+            "seam_tier2": 47,
+            "seam_speculative": 106,
+            "avg_probes_per_seam": 593.07,
+            "tier3_repairs": 96,
+            "tier3_lucky_compatible": 10,
+            "tier3_reencoded_bytes": 707702
+          }
+        }
+      }
+    },
+    "ordinary_intra_piece_cjk_verification": {
+      "long_zh_clause": {
+        "bytes": 2652,
+        "tokens": 716,
+        "chunks": 40,
+        "certified_seam_pct": 100.0,
+        "avg_probes_per_seam": 28.67,
+        "exact_ordinary_match": true
+      },
+      "long_ja_clause": {
+        "bytes": 2856,
+        "tokens": 792,
+        "chunks": 43,
+        "certified_seam_pct": 100.0,
+        "avg_probes_per_seam": 27.24,
+        "exact_ordinary_match": true
+      }
+    }
+  }
+}

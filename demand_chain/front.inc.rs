@@ -1,7 +1,12 @@
-fn demand_doc<const LAZY:bool,const TRACE:bool>(c:&CoreBPE,g:&Tokenizer,p:&IncBpeTokenizer,text:&str) -> (Vec<u32>,[usize;9]) {
+fn demand_doc<const LAZY:bool,const TRACE:bool,const GUARD:bool>(c:&CoreBPE,g:&Tokenizer,p:&IncBpeTokenizer,text:&str) -> (Vec<u32>,[usize;9]) {
     let mut s=[0;9]; // raw bytes, computed prefix states, cold, repeated (doc gate, length gate, slot displaced), raw calls, cache hits, dict
     let mut seen=std::collections::HashSet::new();
-    let mut flat=if text.len()>=4096 {vec![Slot{key:&[], start:0,end:0};1024]} else {vec![]};
+    let cache_on = match std::env::var("BPE_GUARD_CACHE").as_deref() {
+        Ok("on") => true,
+        Ok("off") => false,
+        _ => text.len() >= 4096,
+    };
+    let mut flat=if cache_on {vec![Slot{key:&[], start:0,end:0};1024]} else {vec![]};
     let mut ws=mtc_inc_bpe::DemandScratch::default();
     let mut out=Vec::with_capacity(text.len()/4);
     for piece in g.split(text) {
@@ -13,7 +18,7 @@ fn demand_doc<const LAZY:bool,const TRACE:bool>(c:&CoreBPE,g:&Tokenizer,p:&IncBp
         let start=out.len();
         if let Some(&id)=c.encoder.get(b){out.push(id);if TRACE{s[8]+=1;}}
         else {
-            let k=p.research_bytes::<LAZY,TRACE>(b,&mut out,&mut ws);
+            let k=p.research_bytes::<LAZY,TRACE,GUARD>(b,&mut out,&mut ws);
             if TRACE {s[0]+=b.len();s[1]+=k;s[6]+=1;
                 let j=if seen.insert(b){2}else if flat.is_empty(){3}else if b.len()>32{4}else{5};
                 s[j]+=1;}
@@ -42,7 +47,7 @@ fn audit_doc(c:&CoreBPE,g:&Tokenizer,p:&IncBpeTokenizer,text:&str,name:&str,voca
         else {
             let a=p.audit_byte_dependencies(b,&mut out);
             lazy.clear();
-            let count=p.research_bytes::<true,true>(b,&mut lazy,&mut ws);
+            let count=p.research_bytes::<true,true,false>(b,&mut lazy,&mut ws);
             assert_eq!(lazy,&out[start..]);
             if b.len()<=256 {assert_eq!(a[1],count);}
             println!("DEP,{vocab},{name},{},{index},{begin},{pos},{count},{}",usize::from(cache),a.map(|x|x.to_string()).join(","));

@@ -8,8 +8,8 @@ use std::hash::BuildHasher;
 use mtc_inc_bpe::{Dictionary, IncBpeTokenization, IncBpeTokenizer, NormalizedDict, Vocab};
 use std::{hint::black_box, path::Path, time::Instant};
 
-const MODES: [&str; 18] = ["tiktoken", "rust_gems", "direct", "memo_vec", "fused", "fused_span", "memo_span", "all_map", "flat_fused", "icml",
-    "route_half", "route_one", "route_two", "route_non_ascii_12", "route_non_ascii_24", "icml_flat","byte_eager","byte_demand"];
+const MODES: [&str; 19] = ["tiktoken", "rust_gems", "direct", "memo_vec", "fused", "fused_span", "memo_span", "all_map", "flat_fused", "icml",
+    "route_half", "route_one", "route_two", "route_non_ascii_12", "route_non_ascii_24", "icml_flat","byte_eager","byte_demand","byte_guard"];
 
 fn core(path: &Path, pattern: &str) -> CoreBPE {
     let ranks = std::fs::read_to_string(path).unwrap().lines().map(|s| {
@@ -72,8 +72,9 @@ fn encode(c: &CoreBPE,g: &Tokenizer,p: &IncBpeTokenizer,text: &str, mode: usize)
         13 => encode_router::<13,false>(c,g,p,text,&mut stats),
         14 => encode_router::<14,false>(c,g,p,text,&mut stats),
         15 => encode_router::<15,false>(c,g,p,text,&mut stats),
-        16 => demand_doc::<false,false>(c,g,p,text).0,
-        17 => demand_doc::<true,false>(c,g,p,text).0,
+        16 => demand_doc::<false,false,false>(c,g,p,text).0,
+        18 => demand_doc::<false,false,true>(c,g,p,text).0,
+        17 => demand_doc::<true,false,false>(c,g,p,text).0,
         _ => unreachable!(),
     }
 }
@@ -294,7 +295,10 @@ fn main() {
         }
         if selected.contains(&17) {
             assert_eq!(stock,gold,"reference mismatch: {name}");
-            let (ids,stats)=demand_doc::<true,true>(&c,g,&paper,&text);
+            let (guard_ids, guard_stats) = demand_doc::<false,true,true>(&c,g,&paper,&text);
+            assert_eq!(guard_ids, stock);
+            println!("GUARD,{vocab},{name},{},{}", guard_stats[1], guard_stats[0]);
+            let (ids,stats)=demand_doc::<true,true,false>(&c,g,&paper,&text);
             assert_eq!(ids,gold);
             println!("DEMAND,{vocab},{name},{}",stats.map(|v|v.to_string()).join(","));
         }

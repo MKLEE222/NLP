@@ -54,3 +54,46 @@ impl IncBpeTokenizer {
         }
     }
 }
+
+impl IncBpeTokenizer {
+    pub fn audit_byte_dependencies(&self,b:&[u8], out:&mut Vec<u32>)->[usize;7] {
+        let mut ac=AC_NODE_ROOT;
+        let mut resolved=vec![FOREST_VIRTUAL_ROOT;b.len()+1];
+        let mut reads=vec![Vec::new();b.len()+1];
+        let mut search=vec![false;b.len()+1];
+        let mut check=vec![false;b.len()+1];
+        for (i,&x) in b.iter().enumerate(){
+            let p=i+1;
+            ac=self.trans_table.get(ac,x);
+            let longest=self.forest_data.longest_token_node[ac];
+            let n=&self.forest_data[longest];
+            let edges=std::cell::RefCell::new(&mut reads[p]);
+            let get=|s:usize| if s==0 || s>=p {FOREST_VIRTUAL_ROOT} else {
+                edges.borrow_mut().push(p-s); resolved[p-s]
+            };
+            resolved[p]=if (n.skip_len as usize)<p {
+                check[p]=true;
+                if !n.verify(get){search[p]=true;self.trees.get(longest).search(get)}else{longest}
+            }else{longest};
+        }
+        let start=out.len();
+        let mut pending=Vec::new();
+        let mut p=b.len();
+        while p>0 {
+            pending.push(p);
+            let n=&self.forest_data[resolved[p]];
+            out.push(n.repr_id.inner());
+            p-=n.skip_len as usize;
+        }
+        let emitted=out.len()-start;
+        out[start..].reverse();
+        let mut used=vec![false;b.len()+1];
+        let (mut close,mut closed_reads,mut closed_search)=(0,0,0);
+        while let Some(q)=pending.pop(){
+            if std::mem::replace(&mut used[q],true){continue;}
+            close+=1;closed_reads+=reads[q].len();closed_search+=usize::from(search[q]);
+            pending.extend(reads[q].iter().copied());
+        }
+        [emitted, close, reads.iter().map(Vec::len).sum(), closed_reads, search.iter().filter(|&&x|x).count(), closed_search, check.iter().filter(|&&x|x).count()]
+    }
+}

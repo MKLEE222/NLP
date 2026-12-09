@@ -22,3 +22,33 @@ fn demand_doc<const LAZY:bool,const TRACE:bool>(c:&CoreBPE,g:&Tokenizer,p:&IncBp
     }
     (out,s)
 }
+
+fn audit_doc(c:&CoreBPE,g:&Tokenizer,p:&IncBpeTokenizer,text:&str,name:&str,vocab:&str,cache:bool) -> Vec<u32> {
+    let mut flat=vec![Slot{key:&[],start:0,end:0};1024];
+    let mut out=Vec::new();
+    let mut ws=mtc_inc_bpe::DemandScratch::default();
+    let mut lazy=Vec::new();
+    let mut pos=0;
+    for (index,piece) in g.split(text).enumerate(){
+        let b=piece.as_bytes();let begin=pos;pos+=b.len();
+        let slot=if cache && b.len()<=32{
+            let i=FxBuildHasher.hash_one(b) as usize & 1023;
+            let hit=flat[i];
+            if hit.key==b {out.extend_from_within(hit.start..hit.end);continue;}
+            Some(i)
+        }else{None};
+        let start=out.len();
+        if let Some(&id)=c.encoder.get(b){out.push(id);}
+        else {
+            let a=p.audit_byte_dependencies(b,&mut out);
+            lazy.clear();
+            let count=p.research_bytes::<true,true>(b,&mut lazy,&mut ws);
+            assert_eq!(lazy,&out[start..]);
+            if b.len()<=256 {assert_eq!(a[1],count);}
+            println!("DEP,{vocab},{name},{},{index},{begin},{pos},{count},{}",usize::from(cache),a.map(|x|x.to_string()).join(","));
+        }
+        if let Some(i)=slot{flat[i]=Slot{key:b,start,end:out.len()};}
+    }
+    assert_eq!(pos,text.len());
+    out
+}

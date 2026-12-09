@@ -1,0 +1,22 @@
+{
+  "cl100k_base": {
+    "ids": 341251,
+    "nonempty_payloads": 67945,
+    "requires_byte_offset": 5511,
+    "questions": 4344,
+    "literal_single_cell": 2635,
+    "all_matching_cells_require_clip": 174,
+    "after_exact_or_generic_strip": 0,
+    "tables": 421
+  },
+  "o200k_base": {
+    "ids": 336862,
+    "nonempty_payloads": 67945,
+    "requires_byte_offset": 3624,
+    "questions": 4344,
+    "literal_single_cell": 2635,
+    "all_matching_cells_require_clip": 130,
+    "after_exact_or_generic_strip": 0,
+    "tables": 421
+  }
+}

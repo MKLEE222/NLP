@@ -14,7 +14,9 @@ for spec in \
 done
 cat "$base/native_critical_path/fused.inc.rs" "$base/bpe_router_loop/budget.inc.rs" \
   >> "$work/source/rust-gems/crates/bpe/src/byte_pair_encoding.rs"
+python3 "$base/demand_chain/apply.py" "$work/source/mtc"
 cp -R "$base/native_critical_path/probe" "$work/"
+cp "$base/demand_chain/front.inc.rs" "$work/probe/src/"
 cp "$base/native_critical_path/"*.pattern "$work/bundle/"
 for v in cl100k_base o200k_base; do
   gzip -dc "$work/source/rust-gems/crates/bpe-openai/data/$v.tiktoken.gz" > "$work/bundle/ranks/$v"

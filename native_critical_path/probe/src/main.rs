@@ -8,8 +8,8 @@ use std::hash::BuildHasher;
 use mtc_inc_bpe::{Dictionary, IncBpeTokenization, IncBpeTokenizer, NormalizedDict, Vocab};
 use std::{hint::black_box, path::Path, time::Instant};
 
-const MODES: [&str; 16] = ["tiktoken", "rust_gems", "direct", "memo_vec", "fused", "fused_span", "memo_span", "all_map", "flat_fused", "icml",
-    "route_half", "route_one", "route_two", "route_non_ascii_12", "route_non_ascii_24", "icml_flat"];
+const MODES: [&str; 18] = ["tiktoken", "rust_gems", "direct", "memo_vec", "fused", "fused_span", "memo_span", "all_map", "flat_fused", "icml",
+    "route_half", "route_one", "route_two", "route_non_ascii_12", "route_non_ascii_24", "icml_flat","byte_eager","byte_demand"];
 
 fn core(path: &Path, pattern: &str) -> CoreBPE {
     let ranks = std::fs::read_to_string(path).unwrap().lines().map(|s| {
@@ -72,6 +72,8 @@ fn encode(c: &CoreBPE,g: &Tokenizer,p: &IncBpeTokenizer,text: &str, mode: usize)
         13 => encode_router::<13,false>(c,g,p,text,&mut stats),
         14 => encode_router::<14,false>(c,g,p,text,&mut stats),
         15 => encode_router::<15,false>(c,g,p,text,&mut stats),
+        16 => demand_doc::<false,false>(c,g,p,text).0,
+        17 => demand_doc::<true,false>(c,g,p,text).0,
         _ => unreachable!(),
     }
 }
@@ -155,6 +157,7 @@ fn encode_mode<const MODE: usize>(c: &CoreBPE, g: &Tokenizer, text: &str) -> Vec
 }
 
 include!("router.inc.rs");
+include!("front.inc.rs");
 
 fn xor(r: &mut u64) -> usize {
     *r ^= *r << 13;
@@ -283,6 +286,12 @@ fn main() {
                     s.pieces,s.dictionary,s.hits,s.completed_backtracks,s.budget_fallbacks,
                     s.direct_icml,s.checks,s.fallback_bytes);
             }
+        }
+        if selected.contains(&17) {
+            assert_eq!(stock,gold,"reference mismatch: {name}");
+            let (ids,stats)=demand_doc::<true,true>(&c,g,&paper,&text);
+            assert_eq!(ids,gold);
+            println!("DEMAND,{vocab},{name},{}",stats.map(|v|v.to_string()).join(","));
         }
         if stock != gold {
             continue;

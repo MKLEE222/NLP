@@ -1,0 +1,146 @@
+[
+  {
+    "name": "eng_Latn__064",
+    "sha256": "a574ac807082809748b7f99fa4a699f452022bc147f91e2bab6c66d7de0b7ac3",
+    "bytes": 4297,
+    "lines": [
+      65,
+      96
+    ]
+  },
+  {
+    "name": "eng_Latn__288",
+    "sha256": "2d774743be0b8b7a21299ecebb72ffec9e71bd0b5480301d9d2b7922f91e9f79",
+    "bytes": 3695,
+    "lines": [
+      289,
+      320
+    ]
+  },
+  {
+    "name": "eng_Latn__512",
+    "sha256": "b0ffb37753f61112cd064093290d352a8a7d8bfee5c1e28584de66d7ce14532c",
+    "bytes": 4324,
+    "lines": [
+      513,
+      544
+    ]
+  },
+  {
+    "name": "eng_Latn__736",
+    "sha256": "44c27f12048516338c68533e029221a1b1bdfa06f591913df6042a7f73f47fc0",
+    "bytes": 4175,
+    "lines": [
+      737,
+      768
+    ]
+  },
+  {
+    "name": "zho_Hans__064",
+    "sha256": "1f3ebe2f6f9847a6193ce3bed51eaf65b3983ff9c63967e0c8ae8402c7ef895b",
+    "bytes": 4043,
+    "lines": [
+      65,
+      96
+    ]
+  },
+  {
+    "name": "zho_Hans__288",
+    "sha256": "e43ac1193a7fe799b1a3a4fce5430a78aad05558828b3da7c6ada0d402e179cc",
+    "bytes": 3530,
+    "lines": [
+      289,
+      320
+    ]
+  },
+  {
+    "name": "zho_Hans__512",
+    "sha256": "f45e56ce923d03fe8da94e258cc4f5b48c0dbaf14a193b550e09af322e11c1f4",
+    "bytes": 3634,
+    "lines": [
+      513,
+      544
+    ]
+  },
+  {
+    "name": "zho_Hans__736",
+    "sha256": "c17fb05efdbd474e7432d56519995cbe3dbb5b213deb030bb1a6cdf5dddd224a",
+    "bytes": 3644,
+    "lines": [
+      737,
+      768
+    ]
+  },
+  {
+    "name": "jpn_Jpan__064",
+    "sha256": "604fd7ce49e0f302ea9517183de2fa7822e32acb3e122e86d07dae3b68c0d392",
+    "bytes": 5718,
+    "lines": [
+      65,
+      96
+    ]
+  },
+  {
+    "name": "jpn_Jpan__288",
+    "sha256": "15634a52bdaf94afd2cb85ad2f7279dd297ed00033832591f12a6f00cc021b66",
+    "bytes": 4655,
+    "lines": [
+      289,
+      320
+    ]
+  },
+  {
+    "name": "jpn_Jpan__512",
+    "sha256": "56983ba83342716d208e256782a2604c1181fe3a15eb2c3ce813f0ef1404bc1d",
+    "bytes": 5303,
+    "lines": [
+      513,
+      544
+    ]
+  },
+  {
+    "name": "jpn_Jpan__736",
+    "sha256": "a54d7033b1a51dc618319e809b927ab5808b7f1201915e5002c3106fb5f9af11",
+    "bytes": 4974,
+    "lines": [
+      737,
+      768
+    ]
+  },
+  {
+    "name": "arb_Arab__064",
+    "sha256": "90d8483724cd76f54a3df4b72e079e9b85facc2ecc027ad1704d4e89f03ee68a",
+    "bytes": 6885,
+    "lines": [
+      65,
+      96
+    ]
+  },
+  {
+    "name": "arb_Arab__288",
+    "sha256": "c0f7f8a3d58120b468c5896f1723330106977cd67a917dd57b2114d02a68fbb2",
+    "bytes": 5939,
+    "lines": [
+      289,
+      320
+    ]
+  },
+  {
+    "name": "arb_Arab__512",
+    "sha256": "8c6aebd821d4b63940732ae3685625a2d1f25b4c114bb5c1ff1fa5c7d5de076d",
+    "bytes": 6619,
+    "lines": [
+      513,
+      544
+    ]
+  },
+  {
+    "name": "arb_Arab__736",
+    "sha256": "fe02e8d2571bbbe4ed6a43f7c2ca1091ac38b2c3825b62808aaaac9aa38a380d",
+    "bytes": 6610,
+    "lines": [
+      737,
+      768
+    ]
+  }
+]

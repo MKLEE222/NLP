@@ -52,3 +52,27 @@ fn audit_doc(c:&CoreBPE,g:&Tokenizer,p:&IncBpeTokenizer,text:&str,name:&str,voca
     assert_eq!(pos,text.len());
     out
 }
+
+fn block_doc(c:&CoreBPE,g:&Tokenizer,p:&IncBpeTokenizer,text:&str,name:&str,vocab:&str,cache:bool) -> Vec<u32> {
+    let mut flat=vec![Slot{key:&[],start:0,end:0};1024];
+    let mut out=Vec::new();
+    let mut pos=0;
+    for (index,piece) in g.split(text).enumerate(){
+        let b=piece.as_bytes();let begin=pos;pos+=b.len();
+        let slot=if cache && b.len()<=32{
+            let i=FxBuildHasher.hash_one(b) as usize & 1023;
+            let hit=flat[i];
+            if hit.key==b {out.extend_from_within(hit.start..hit.end);continue;}
+            Some(i)
+        }else{None};
+        let start=out.len();
+        if let Some(&id)=c.encoder.get(b){out.push(id);}
+        else {
+            let prefix = format!("BLOCK,{vocab},{name},{},{index},{begin}",usize::from(cache));
+            p.audit_blocks(b,&mut out,&prefix);
+        }
+        if let Some(i)=slot{flat[i]=Slot{key:b,start,end:out.len()};}
+    }
+    assert_eq!(pos,text.len());
+    out
+}

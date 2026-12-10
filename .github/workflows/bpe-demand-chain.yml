@@ -1,7 +1,7 @@
-name: BPE prefix-state and cell-boundary replication
+name: BPE statistical block audit
 on:
   push:
-    branches: [bpe-demand-chain]
+    branches: [bpe-statistical-block-audit]
     paths: ['demand_chain/**','native_critical_path/probe/**','bpe_router_loop/build.sh','.github/workflows/bpe-demand-chain.yml']
   workflow_dispatch:
 permissions:
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [401, 973]
+        seed: [401]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -31,29 +31,18 @@ jobs:
           curl -fsSL --retry 2 --max-time 120 https://codeload.github.com/ppasupat/WikiTableQuestions/tar.gz/7d455a5a707b96341ef72aff9428749d443d8aa9 -o tables.tar.gz
           python3 "$d/tables.py" tables.tar.gz tables tables.json
           cmp tables.json "$d/receipts/table-manifest.json"
-      - name: Paired whole-input replay
-        env:
-          SEED: ${{ matrix.seed }}
+      - name: Collect native block receipts, then fit on docs and test on fresh and tables
         run: |
+          mkdir -p out
           for p in docs fresh tables; do
-            bash demand_chain/run.sh work "$p" "out/$p" "$SEED"
-            python3 demand_chain/summarize.py "out/$p" | tee "out/$p/summary.txt"
+            for v in cl100k_base o200k_base; do
+              BPE_BLOCK_AUDIT=1 work/bundle/bpe-router "$v" work/bundle "$p" 401 1 icml > "out/$p.$v.csv"
+            done
           done
-      - name: Check cell offsets against a second CSV parser and canonical bytes
-        run: |
-          python3 -m venv venv
-          venv/bin/pip install 'tiktoken==0.14.0'
-          mkdir wdata
-          tar -xzf tables.tar.gz --wildcards --strip-components=2 -C wdata '*/data/training.tsv' '*/data/pristine-unseen-tables.tsv'
-          venv/bin/python demand_chain/cell_spans.py work/bundle tables tables.json wdata/training.tsv wdata/pristine-unseen-tables.tsv > out/cell-spans.json
-          cmp out/cell-spans.json demand_chain/receipts/cell-spans.json
-          python3 demand_chain/qa_panel.py tables.tar.gz wdata/pristine-unseen-tables.tsv qa qa-manifest.json
-          venv/bin/python demand_chain/cell_spans.py work/bundle qa qa-manifest.json wdata/pristine-unseen-tables.tsv > out/unseen-cells.json
-          gzip -dc demand_chain/receipts/unseen-cells.json.gz | cmp - out/unseen-cells.json
+          python3 demand_chain/block_report.py out | tee -a "$GITHUB_STEP_SUMMARY"
+          gzip out/*.csv
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() }}
         with:
-          name: prefix-state-${{ matrix.seed }}
+          name: statistical-block-receipts
           path: out/
-          if-no-files-found: error
-          retention-days: 30

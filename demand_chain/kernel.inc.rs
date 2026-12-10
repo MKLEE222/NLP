@@ -97,3 +97,58 @@ impl IncBpeTokenizer {
         [emitted, close, reads.iter().map(Vec::len).sum(), closed_reads, search.iter().filter(|&&x|x).count(), closed_search, check.iter().filter(|&&x|x).count()]
     }
 }
+
+impl IncBpeTokenizer {
+    pub fn audit_blocks(&self, b: &[u8], out: &mut Vec<u32>, prefix: &str) {
+        use std::collections::BTreeMap;
+        if b.len() < 4 { self.audit_byte_dependencies(b,out); return; }
+        let mut ac = AC_NODE_ROOT;
+        let mut states = Vec::with_capacity(b.len()+1);
+        let mut resolved = Vec::with_capacity(b.len());
+        let mut reads = Vec::with_capacity(b.len());
+        for (i,&byte) in b.iter().enumerate() {
+            states.push(ac);
+            ac = self.trans_table.get(ac,byte);
+            let longest = self.forest_data.longest_token_node[ac];
+            let n = &self.forest_data[longest];
+            let deps = std::cell::RefCell::new(Vec::new());
+            let get = |s:usize| {
+                if s==0 || s>i { FOREST_VIRTUAL_ROOT } else {
+                    deps.borrow_mut().push(i-s);
+                    resolved[i-s]
+                }
+            };
+            let checked = n.skip_len as usize <= i;
+            let id = if checked && !n.verify(get) {self.trees.get(longest).search(get)} else {longest};
+            reads.push(deps.into_inner());
+            resolved.push(id);
+        }
+        let initial = out.len();
+        let mut p = b.len();
+        while p>0 {
+            let n = &self.forest_data[resolved[p-1]];
+            out.push(n.repr_id.inner());
+            p-=n.skip_len as usize;
+        }
+        out[initial..].reverse();
+
+        // The BOS distance is saturated above the largest production byte token.
+        // 256 is independently checked for this frozen vocabulary in the driver.
+        let encode = |xs: &[u8]| xs.iter().map(|x|format!("{x:02x}")).collect::<String>();
+        for width in [4,8,16] {
+            for lo in (0..b.len().saturating_sub(width-1)).step_by(width) {
+                let hi=lo+width;
+                let mut outside=BTreeMap::new();
+                for edges in &reads[lo..hi] {
+                    for &r in edges {
+                        if r<lo {outside.insert(lo-r,resolved[r].inner());}
+                    }
+                }
+                let ext=outside.iter().map(|(d,v)|format!("{d}:{v}")).collect::<Vec<_>>().join(";");
+                let ids=resolved[lo..hi].iter().map(|v|v.inner().to_string()).collect::<Vec<_>>().join(";");
+                println!("{prefix},{width},{lo},{},{},{},{ext},{ids}",encode(&b[lo..hi]),
+                    states[lo].inner(), lo.min(256));
+            }
+        }
+    }
+}

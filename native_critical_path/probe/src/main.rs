@@ -277,6 +277,11 @@ fn main() {
         if stock != gold {
             println!("DOC_MISMATCH,{vocab},{name},{},{}",gold.len(),stock.len());
         }
+        if std::env::var_os("BPE_BLOCK_AUDIT").is_some() {
+            assert!(c.encoder.keys().all(|b| b.len() <= 256));
+            for cache in [false,true] {assert_eq!(block_doc(&c,g,&paper,&text,name,vocab,cache),gold);}
+            continue;
+        }
         if std::env::var_os("BPE_AUDIT").is_some(){
             assert_eq!(stock,gold);
             for cache in [false,true] { assert_eq!(audit_doc(&c,g,&paper,&text,name,vocab,cache),gold); }

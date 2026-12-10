@@ -106,6 +106,7 @@ impl IncBpeTokenizer {
         let mut states = Vec::with_capacity(b.len()+1);
         let mut resolved = Vec::with_capacity(b.len());
         let mut reads = Vec::with_capacity(b.len());
+        let mut decisions = Vec::with_capacity(b.len());
         for (i,&byte) in b.iter().enumerate() {
             states.push(ac);
             ac = self.trans_table.get(ac,byte);
@@ -119,13 +120,21 @@ impl IncBpeTokenizer {
                 }
             };
             let checked = n.skip_len as usize <= i;
-            let id = if checked && !n.verify(get) {self.trees.get(longest).search(get)} else {longest};
+            let search=checked && !n.verify(get);
+            let id = if search {self.trees.get(longest).search(get)} else {longest};
+            decisions.push((n.skip_len, usize::from(checked)+usize::from(search),self.forest_data[id].skip_len));
             reads.push(deps.into_inner());
             resolved.push(id);
         }
+        let mut last_use = vec![0; b.len()];
+        for (i,edges) in reads.iter().enumerate() {
+            for &r in edges {last_use[r]=last_use[r].max(i);}
+        }
+        let mut output_positions=vec![false;b.len()];
         let initial = out.len();
         let mut p = b.len();
         while p>0 {
+            output_positions[p-1]=true;
             let n = &self.forest_data[resolved[p-1]];
             out.push(n.repr_id.inner());
             p-=n.skip_len as usize;
@@ -146,7 +155,15 @@ impl IncBpeTokenizer {
                 }
                 let ext=outside.iter().map(|(d,v)|format!("{d}:{v}")).collect::<Vec<_>>().join(";");
                 let ids=resolved[lo..hi].iter().map(|v|v.inner().to_string()).collect::<Vec<_>>().join(";");
-                println!("{prefix},{width},{lo},{},{},{},{ext},{ids}",encode(&b[lo..hi]),
+                let live=(lo..hi).filter(|&r|last_use[r]>=hi).count();
+                let output=(lo..hi).filter(|&r|output_positions[r]).count();
+                let union=(lo..hi).filter(|&r|last_use[r]>=hi || output_positions[r]).count();
+                let shape=(lo..hi).map(|r| {
+                    let (head,branch,skip)=decisions[r];
+                    let distance=reads[r].iter().map(|&j|(r-j).to_string()).collect::<Vec<_>>().join(".");
+                    format!("{head}:{branch}:{skip}:{distance}")
+                }).collect::<Vec<_>>().join(";");
+                println!("{prefix},{width},{lo},{},{},{},{ext},{ids},{live},{output},{union},{shape}",encode(&b[lo..hi]),
                     states[lo].inner(), lo.min(256));
             }
         }

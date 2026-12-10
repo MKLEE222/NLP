@@ -1,7 +1,7 @@
-name: BPE statistical block audit
+name: BPE representation trials
 on:
   push:
-    branches: [bpe-statistical-block-audit]
+    branches: [bpe-representation-trials]
     paths: ['demand_chain/**','native_critical_path/probe/**','bpe_router_loop/build.sh','.github/workflows/bpe-demand-chain.yml']
   workflow_dispatch:
 permissions:
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [401]
+        seed: [401, 973]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -31,18 +31,24 @@ jobs:
           curl -fsSL --retry 2 --max-time 120 https://codeload.github.com/ppasupat/WikiTableQuestions/tar.gz/7d455a5a707b96341ef72aff9428749d443d8aa9 -o tables.tar.gz
           python3 "$d/tables.py" tables.tar.gz tables tables.json
           cmp tables.json "$d/receipts/table-manifest.json"
-      - name: Collect native block receipts, then fit on docs and test on fresh and tables
+      - name: Measure live states, structural transfer and batched eager delivery
+        env:
+          SEED: ${{ matrix.seed }}
         run: |
           mkdir -p out
-          for p in docs fresh tables; do
-            for v in cl100k_base o200k_base; do
-              BPE_BLOCK_AUDIT=1 work/bundle/bpe-router "$v" work/bundle "$p" 401 1 icml > "out/$p.$v.csv"
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          for v in cl100k_base o200k_base; do
+            for p in docs fresh tables; do
+              BPE_BLOCK_AUDIT=1 work/bundle/bpe-router "$v" work/bundle "$p" "$SEED" 1 icml > "out/$p.$v.csv"
+            done
+            for p in fresh tables; do
+              BPE_STREAM_TRIAL=1 taskset -c "$cpu" work/bundle/bpe-router "$v" work/bundle "$p" "$SEED" 1 icml > "out/stream.$p.$v.csv"
             done
           done
-          python3 demand_chain/block_report.py out | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 demand_chain/representation_report.py out | tee -a "$GITHUB_STEP_SUMMARY"
           gzip out/*.csv
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() }}
         with:
-          name: statistical-block-receipts
+          name: representation-trials-${{ matrix.seed }}
           path: out/

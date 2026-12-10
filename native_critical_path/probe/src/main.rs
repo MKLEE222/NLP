@@ -277,6 +277,11 @@ fn main() {
         if stock != gold {
             println!("DOC_MISMATCH,{vocab},{name},{},{}",gold.len(),stock.len());
         }
+        if std::env::var_os("BPE_STREAM_TRIAL").is_some() {
+            assert_eq!(stock,gold);
+            stream_trial(g,&paper,&text,name,vocab,&gold,&mut seed);
+            continue;
+        }
         if std::env::var_os("BPE_BLOCK_AUDIT").is_some() {
             assert!(c.encoder.keys().all(|b| b.len() <= 256));
             for cache in [false,true] {assert_eq!(block_doc(&c,g,&paper,&text,name,vocab,cache),gold);}
@@ -322,5 +327,50 @@ fn main() {
             }
         }
         std::io::stdout().flush().unwrap();
+    }
+}
+
+fn stream_trial(g:&Tokenizer,p:&IncBpeTokenizer,text:&str,name:&str,vocab:&str,gold:&[u32],seed:&mut u64) {
+    fn replay<const DEFER:bool,const TRACE:bool>(
+        g:&Tokenizer,p:&IncBpeTokenizer,text:&str,chunk:usize
+    )->(Vec<u32>,Vec<usize>) {
+        let mut state=p.eager();
+        let mut ids=Vec::with_capacity(text.len()/4);
+        let mut checkpoints=Vec::new();
+        for piece in g.split(text) {
+            state.reset();
+            for batch in piece.as_bytes().chunks(chunk) {
+                for &b in batch {
+                    state.research_feed::<DEFER>(p.find_by_byte_unchecked(b));
+                }
+                if DEFER {state.research_cleanup();}
+                ids.extend((&mut state).map(|t|t.token_id.inner()));
+                if TRACE {checkpoints.push(ids.len());}
+            }
+            state.feed(mtc_inc_bpe::TokenId::MAX);
+            ids.extend((&mut state).map(|t|t.token_id.inner()));
+            if TRACE {checkpoints.push(ids.len());}
+        }
+        (ids,checkpoints)
+    }
+    for chunk in [1,8,32] {
+        let legacy=replay::<false,true>(g,p,text,chunk);
+        assert_eq!(legacy.0,gold);
+        if replay::<true,true>(g,p,text,chunk)!=legacy {
+            println!("STREAM_INVALID,{vocab},{name},{chunk}");
+            continue;
+        }
+        let reps=(160_000/text.len().max(1)).clamp(8,60);
+        for round in 0..7 {
+            let first=xor(seed)%2;
+            for arm in [first,1-first] {
+                let start=Instant::now();
+                for _ in 0..reps {
+                    if arm==0 {black_box(replay::<false,false>(g,p,text,chunk));}
+                    else {black_box(replay::<true,false>(g,p,text,chunk));}
+                }
+                println!("STREAM,{vocab},{name},{chunk},{round},{arm},{}",start.elapsed().as_nanos()/reps as u128);
+            }
+        }
     }
 }

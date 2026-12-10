@@ -1,0 +1,125 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -8,7 +8,7 @@
+ use mtc_inc_bpe::{Dictionary, IncBpeTokenization, IncBpeTokenizer, NormalizedDict, Vocab};
+ use std::{hint::black_box, path::Path, time::Instant};
+ 
+-const MODES: [&str; 10] = ["tiktoken", "rust_gems", "direct", "memo_vec", "fused", "fused_span", "memo_span", "all_map", "flat_fused", "icml"];
++const MODES: [&str; 13] = ["tiktoken", "rust_gems", "direct", "memo_vec", "fused", "fused_span", "memo_span", "all_map", "flat_fused", "icml","forward_paper","half_paper","half_flat"];
+ 
+ fn core(path: &Path, pattern: &str) -> CoreBPE {
+     let ranks = std::fs::read_to_string(path).unwrap().lines().map(|s| {
+@@ -54,6 +54,44 @@
+     out
+ }
+ 
++fn forward_paper(c: &CoreBPE, g: &Tokenizer, p: &IncBpeTokenizer, text: &str) -> Vec<u32> {
++    let mut out = Vec::with_capacity(text.len()/4);
++    let mut state = IncBpeTokenization::new(p);
++    for piece in g.split_forward(text) {
++        let b = piece.as_bytes();
++        if let Some(&x) = c.encoder.get(b) {
++            out.push(x);
++            continue;
++        }
++        state.reset();
++        state.reserve(b.len());
++        for &ch in b { state.feed(p.find_by_byte_unchecked(ch)); }
++        let offset = out.len();
++        out.extend(state.current_token_chain().token_ids().map(|t|t.inner()));
++        out[offset..].reverse();
++    }
++    out
++}
++
++fn half_paper(c: &CoreBPE, g: &Tokenizer, p: &IncBpeTokenizer, text: &str) -> Vec<u32> {
++    let mut out = Vec::with_capacity(text.len()/4);
++    let mut state = IncBpeTokenization::new(p);
++    for piece in g.split_half(text) {
++        let b = piece.as_bytes();
++        if let Some(&x) = c.encoder.get(b) {
++            out.push(x);
++            continue;
++        }
++        state.reset();
++        state.reserve(b.len());
++        for &ch in b { state.feed(p.find_by_byte_unchecked(ch)); }
++        let offset = out.len();
++        out.extend(state.current_token_chain().token_ids().map(|t|t.inner()));
++        out[offset..].reverse();
++    }
++    out
++}
++
+ #[derive(Clone,Copy)]
+ struct Slot<'a>{ key: &'a [u8], start: usize, end: usize }
+ 
+@@ -64,10 +102,53 @@
+         4 => encode_mode::<4>(c,g,text), 5 => encode_mode::<5>(c,g,text),
+         6 => encode_mode::<6>(c,g,text), 7 => encode_mode::<7>(c,g,text),
+         8 => encode_mode::<8>(c,g,text), 9 => paper_encode(c,g,p,text),
+-        _ => unreachable!(),
++        12 => half_flat::<8>(c,g,text), 11 => half_paper(c,g,p,text), 10 => forward_paper(c,g,p,text), _ => unreachable!(),
+     }
+ }
+ 
++fn half_flat<const MODE: usize>(c: &CoreBPE, g: &Tokenizer, text: &str) -> Vec<u32> {
++    let mode = MODE;
++    // Capacity policy is shared by all controlled arms.
++    let mut out = Vec::with_capacity(text.len() / 4);
++    let mut scratch = Vec::new();
++    let mut memo_vec: FxHashMap<&[u8], Vec<u32>> = FxHashMap::default();
++    let mut memo_span: FxHashMap<&[u8], (usize, usize)> = FxHashMap::default();
++    if MODE == 7 || MODE == 8 {
++        let active = text.len() >= 4096;
++        let mut flat = if MODE == 8 && active {
++            vec![Slot{key: &[], start: 0, end: 0}; 1024]
++        } else { Vec::new() };
++        for piece in g.split_half(text) {
++            let b = piece.as_bytes();
++            let can_cache = active && b.len() <= 32;
++            let slot = if MODE == 8 && can_cache {
++                let index = FxBuildHasher.hash_one(b) as usize & (flat.len()-1);
++                let hit = flat[index];
++                if hit.key == b {
++                    out.extend_from_within(hit.start..hit.end);
++                    continue;
++                }
++                Some(index)
++            } else { None };
++            if MODE == 7 && can_cache {
++                if let Some(&(a,z)) = memo_span.get(b) {
++                    out.extend_from_within(a..z);
++                    continue;
++                }
++            }
++            let start = out.len();
++            if let Some(&x) = c.encoder.get(b) { out.push(x); }
++            else { g.bpe.research_append_backtrack(b,&mut out,&mut scratch); }
++            if let Some(i) = slot {
++                flat[i] = Slot{key:b,start,end:out.len()};
++            } else if MODE == 7 && can_cache && memo_span.len() < 4096 {
++                memo_span.insert(b,(start,out.len()));
++            }
++        }
++        return out;
++    }
++unreachable!()
++}
+ fn encode_mode<const MODE: usize>(c: &CoreBPE, g: &Tokenizer, text: &str) -> Vec<u32> {
+     let mode = MODE;
+     // Capacity policy is shared by all controlled arms.
+@@ -251,11 +332,11 @@
+         if stock != gold {
+             continue;
+         }
+-        profile(&c,g,&text,name,vocab);
++        assert!(g.split(&text).eq(g.split_forward(&text)));assert!(g.split(&text).eq(g.split_half(&text)));
+         println!("DOC,{vocab},{name},{}",gold.len());
+         let reps = (100_000 / text.len().max(1)).clamp(2,32);
+         for round in 0..rounds {
+-            let mut order: Vec<_> = (0..MODES.len()).collect();
++            let mut order: Vec<_> = vec![0,1,3,4,5,6,7,8,9,11,12];
+             for i in (1..order.len()).rev() { order.swap(i,xor(&mut seed)%(i+1)); }
+             for mode in order {
+                 let now = Instant::now();

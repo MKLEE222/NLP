@@ -1,0 +1,27 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -133,6 +133,24 @@
+         String::from_utf8(self.bpe.decode_tokens(tokens)).ok()
+     }
+ 
++    pub fn split_forward<'a>(&'a self,text:&'a str)->impl Iterator<Item=&'a str> {
++        let pre=self.pre.as_ref().unwrap(); let mut cache=pre.pat.create_cache(); let mut rest=text;
++        std::iter::from_fn(move || {
++            if rest.is_empty(){return None}
++            let m=pre.pat.search_half_with(&mut cache,&Input::new(rest).anchored(Anchored::Yes)).unwrap();
++            let mut e=m.offset(); if pre.lookahead[m.pattern().as_usize()] {e-=rest[..e].chars().next_back().unwrap().len_utf8();}
++            let (p,r)=rest.split_at(e);rest=r;Some(p)
++        })
++    }
++    pub fn split_half<'a>(&'a self,text:&'a str)->impl Iterator<Item=&'a str> {
++        let pre=self.pre.as_ref().unwrap();  let mut rest=text;
++        std::iter::from_fn(move || {
++            if rest.is_empty(){return None}
++            let m=pre.pat.search_half(&Input::new(rest).anchored(Anchored::Yes)).unwrap();
++            let mut e=m.offset(); if pre.lookahead[m.pattern().as_usize()] {e-=rest[..e].chars().next_back().unwrap().len_utf8();}
++            let (p,r)=rest.split_at(e);rest=r;Some(p)
++        })
++    }
+     /// Returns an iterator with the text pieces resulting from pre-tokenization. If this
+     /// tokenizer does not have pre-tokenization, the iterator returns the full text.
+     pub fn split<'a>(&'a self, text: &'a str) -> impl Iterator<Item = &'a str> {

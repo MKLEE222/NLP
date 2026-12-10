@@ -76,3 +76,38 @@ fn block_doc(c:&CoreBPE,g:&Tokenizer,p:&IncBpeTokenizer,text:&str,name:&str,voca
     assert_eq!(pos,text.len());
     out
 }
+
+fn planned_doc<const PLAN:bool>(c:&CoreBPE,g:&Tokenizer,p:&IncBpeTokenizer,text:&str,
+        plan:&[(usize,usize,usize)], blocks:&[mtc_inc_bpe::BlockPayload]) -> Vec<u32> {
+    let mut cursor=0;
+    let mut local=Vec::new();
+    let mut flat=vec![Slot{key:&[], start:0,end:0};1024];
+    let mut ws=mtc_inc_bpe::DemandScratch::default();
+    let mut out=Vec::with_capacity(text.len()/4);
+    for (piece_id,piece) in g.split(text).enumerate() {
+        let b=piece.as_bytes();
+        let slot=if !flat.is_empty() && b.len()<=32 {
+            let i=FxBuildHasher.hash_one(b) as usize & 1023; let v=flat[i];
+            if v.key==b {out.extend_from_within(v.start..v.end); continue;} Some(i)
+        } else {None};
+        let start=out.len();
+        if let Some(&id)=c.encoder.get(b){out.push(id);}
+        else {
+            if PLAN {
+                local.clear();
+                while let Some(&(piece_id_plan, offset, block))=plan.get(cursor) {
+                    if piece_id_plan!=piece_id { break; }
+                    local.push((offset,block));
+                    cursor+=1;
+                }
+                p.planned_bytes(b,&mut out,&mut ws,&local,blocks);
+            } else {
+                p.research_bytes::<false,false>(b,&mut out,&mut ws);
+            }
+        }
+        if let Some(i)=slot {flat[i]=Slot{key:b,start,end:out.len()};}
+    }
+    assert_eq!(cursor,plan.len());
+    out
+}
+

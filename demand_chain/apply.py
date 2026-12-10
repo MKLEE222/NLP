@@ -8,3 +8,5 @@ def append(p, extra):
     if extra not in s: p.write_text(s+'\n'+extra)
 append(src/'inc_bpe.rs',(base/'kernel.inc.rs').read_text())
 append(src/'lib.rs','pub use inc_bpe::DemandScratch;\n')
+
+append(src/'lib.rs','pub use inc_bpe::BlockPayload;\n')

@@ -101,6 +101,7 @@ impl IncBpeTokenizer {
 impl IncBpeTokenizer {
     pub fn audit_blocks(&self, b: &[u8], out: &mut Vec<u32>, prefix: &str) {
         use std::collections::BTreeMap;
+        println!("RAW,{prefix},{}",b.len());
         if b.len() < 4 { self.audit_byte_dependencies(b,out); return; }
         let mut ac = AC_NODE_ROOT;
         let mut states = Vec::with_capacity(b.len()+1);
@@ -123,6 +124,7 @@ impl IncBpeTokenizer {
             reads.push(deps.into_inner());
             resolved.push(id);
         }
+        states.push(ac);
         let initial = out.len();
         let mut p = b.len();
         while p>0 {
@@ -146,9 +148,56 @@ impl IncBpeTokenizer {
                 }
                 let ext=outside.iter().map(|(d,v)|format!("{d}:{v}")).collect::<Vec<_>>().join(";");
                 let ids=resolved[lo..hi].iter().map(|v|v.inner().to_string()).collect::<Vec<_>>().join(";");
-                println!("{prefix},{width},{lo},{},{},{},{ext},{ids}",encode(&b[lo..hi]),
-                    states[lo].inner(), lo.min(256));
+                println!("{prefix},{width},{lo},{},{},{},{ext},{ids},{}",encode(&b[lo..hi]),
+                    states[lo].inner(), lo.min(256), states[hi].inner());
             }
         }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct BlockPayload {
+    ids: [ForestNodeId; 8],
+    exit: ACNodeId,
+}
+impl BlockPayload {
+    pub fn new(ids: [u32; 8], exit: u32) -> Self {
+        Self { ids: ids.map(ForestNodeId::new), exit: ACNodeId::new(exit) }
+    }
+}
+impl IncBpeTokenizer {
+    pub fn planned_bytes(&self, b: &[u8], out: &mut Vec<u32>, ws: &mut DemandScratch,
+                         plan: &[(usize, usize)], blocks: &[BlockPayload]) {
+        let mut ac = AC_NODE_ROOT;
+        let start = out.len();
+        ws.eager.clear();
+        ws.eager.reserve(b.len());
+        let mut i=0;
+        let mut entries = plan.iter().peekable();
+        while i<b.len() {
+            if entries.peek().is_some_and(|x| x.0==i) {
+                let (_,block)=entries.next().unwrap();
+                let payload=&blocks[*block];
+                ws.eager.extend_from_slice(&payload.ids);
+                ac=payload.exit;
+                i+=8;
+                continue;
+            }
+            ac=self.trans_table.get(ac,b[i]);
+            let longest=self.forest_data.longest_token_node[ac];
+            let n=&self.forest_data[longest];
+            let get=|s:usize| if s==0 || s>i {FOREST_VIRTUAL_ROOT} else {ws.eager[i-s]};
+            let id=if (n.skip_len as usize)<=i && !n.verify(get) {self.trees.get(longest).search(get)} else {longest};
+            ws.eager.push(id);
+            i+=1;
+        }
+        debug_assert!(entries.next().is_none());
+        let mut p=b.len();
+        while p>0 {
+            let n=&self.forest_data[ws.eager[p-1]];
+            out.push(n.repr_id.inner());
+            p-=n.skip_len as usize;
+        }
+        out[start..].reverse();
     }
 }

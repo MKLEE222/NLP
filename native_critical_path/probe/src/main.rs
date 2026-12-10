@@ -277,6 +277,11 @@ fn main() {
         if stock != gold {
             println!("DOC_MISMATCH,{vocab},{name},{},{}",gold.len(),stock.len());
         }
+        if let Ok(plan_dir) = std::env::var("BPE_PLAN_DIR") {
+            assert_eq!(stock,gold);
+            bench_plan(&c,g,&paper,&text,name,vocab,Path::new(&plan_dir),&gold,rounds,&mut seed);
+            continue;
+        }
         if std::env::var_os("BPE_BLOCK_AUDIT").is_some() {
             assert!(c.encoder.keys().all(|b| b.len() <= 256));
             for cache in [false,true] {assert_eq!(block_doc(&c,g,&paper,&text,name,vocab,cache),gold);}
@@ -322,5 +327,32 @@ fn main() {
             }
         }
         std::io::stdout().flush().unwrap();
+    }
+}
+
+fn bench_plan(c:&CoreBPE,g:&Tokenizer,p:&IncBpeTokenizer,text:&str,name:&str,vocab:&str,
+              dir:&Path,gold:&[u32],rounds:usize,seed:&mut u64) {
+    let numbers=|s:&str|s.split_ascii_whitespace().map(|x|x.parse::<u32>().unwrap()).collect::<Vec<_>>();
+    let dictionary=numbers(&std::fs::read_to_string(dir.join(format!("{vocab}.dict"))).unwrap());
+    let blocks:Vec<_>=dictionary.chunks_exact(9).map(|r|
+        mtc_inc_bpe::BlockPayload::new(r[..8].try_into().unwrap(),r[8])).collect();
+    let entries=numbers(&std::fs::read_to_string(dir.join(format!("{vocab}.{name}.plan"))).unwrap());
+    let plan:Vec<_>=entries.chunks_exact(3).map(|r|(r[0] as usize,r[1] as usize,r[2] as usize)).collect();
+    let exec=|arm|match arm {
+        0=>planned_doc::<false>(c,g,p,text,&[],&blocks),
+        1=>planned_doc::<true>(c,g,p,text,&[],&blocks),
+        2=>planned_doc::<true>(c,g,p,text,&plan,&blocks),
+        _=>unreachable!(),
+    };
+    for arm in 0..3 {assert_eq!(exec(arm),gold,"{name} arm {arm}");}
+    let reps=(300_000/text.len().max(1)).clamp(12,100);
+    for round in 0..rounds {
+        let mut order=[0,1,2];
+        for i in (1..3).rev() {order.swap(i,xor(seed)%(i+1));}
+        for arm in order {
+            let now=Instant::now();
+            for _ in 0..reps {black_box(exec(black_box(arm)));}
+            println!("PLAN,{vocab},{name},{round},{arm},{},{}",now.elapsed().as_nanos()/reps as u128,plan.len());
+        }
     }
 }

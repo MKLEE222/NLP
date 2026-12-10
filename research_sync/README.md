@@ -1,6 +1,6 @@
 # Exact Block-Local BPE Synchronization & Four-Tier Adaptive-Halo Encoding
 
-> **Correctness erratum (2026-12-08, implementation 3166293).** The full-ordinary universal claim for o200k Rule B is falsified. Split `a猫亚洲AVx` after `猫`: the raw gate accepts, but ordinary IDs are [64,48091,6199,5345,87] whole and [64,48091,193819,87] split. Restarting the regex changes a later piece. With ASCII zero padding to 32,768 bytes and cut 2,048 this is also a scheduled native cut. Treat the affected parallel/CDC timings as panel observations, not a generally exact encoder. The raw overhang result has a separate contract. New exact-edit experiments must keep the ordinary regex semantics and check all IDs, including this witness.
+> **Correctness erratum (2026-12-08, implementation 3166293).** The full-ordinary universal claim for o200k Rule B is falsified. Split `a猫亚洲AVx` after `猫`: the raw gate accepts, but ordinary IDs are [64,48091,6199,5345,87] whole and [64,48091,193819,87] split. Restarting the regex changes a later piece. With ASCII zero padding to 32,768 bytes and cut 2,048 this is also a scheduled native cut. Affected o200k parallel/CDC figures are excluded from results and rankings. The raw overhang result has a separate contract. New exact-edit experiments must keep the ordinary regex semantics and check all IDs, including this witness.
 
 Research suite on branch `bpe-overhang-sync`, adhering to `BPE_RESEARCH.md`.
 
@@ -19,7 +19,7 @@ Research suite on branch `bpe-overhang-sync`, adhering to `BPE_RESEARCH.md`.
 - `sync_coalescence.py` -> `sync_coalescence_results.json`: Exact Tier 2 forward/backward reachability on `python_code`, `chinese_utf8`, `japanese_utf8`, `arabic_utf8`, and `periodic_stress` ($W \in \{16,24,32,48,64\}$), with 10,360 positive context checks and 173 constructive negative crossing witnesses verified against `tiktoken` (0 errors).
 - `tiered_sync_encoder.py` -> `tiered_sync_results.json`: Full Four-Tier (`Tier 0` 8-KB 2-byte bitmap -> `Tier 1` linked reversed-prefix trie -> `Tier 2` $\Phi_L/\Phi_R$ DAG -> `Tier 3` speculative `can_join` seam repair) parallel chunked encoder across 180 KB Python stdlib, 90 KB multilingual CJK/Arabic, 110 KB adversarial mixed stress, and full-ordinary long CJK clauses (0 ID errors).
 - `stateless_edit_eval.py` -> `stateless_edit_eval_results.json`: Seam probe quantiles (P50/P90/P99) and head-to-head localized edit comparison between full re-encoding, stateless Tier 0+1+2 universal-cut resynchronization, and stateful indexed `can_join` widening (400/400 exact ID matches).
-- `full_tokenizer_sync.py` -> `full_tokenizer_sync_results.json`: Full-ordinary-tokenizer (`Regex + BPE`) local synchronization certificate $\Psi_{\mathrm{full}}$ (`Rule A1/A2` regex resets + `Rule B` intra-piece `\p{Lo}` Tier 0/1 universal cuts) verified across 26,232 adversarial fuzz splits (0 errors) plus **Stateless Exact Tokenizer-CDC** (99.93% byte reuse under 51-byte prefix prepend at byte 0).
+- `full_tokenizer_sync_results.json`: retained cl100k-only measurements.
 - Native pure-Rust multi-core & CDC benchmark harness: `../encoding_probes/parallel_sync/` + `../.github/workflows/bpe-parallel-sync.yml`.
 
 ## Reproduce

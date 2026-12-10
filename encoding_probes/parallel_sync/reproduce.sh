@@ -33,7 +33,7 @@ cargo build --locked --release --manifest-path "$work/probe/Cargo.toml"
 bin="$work/probe/target/release/bpe-boundary-baseline"
 
 echo "Detected vCPUs: $(nproc)"
-for v in cl100k_base o200k_base; do
+for v in cl100k_base; do
   for seed in 104 233 609; do
     # Multi-thread scaling benchmark: allow all cores (do NOT pin all 4 threads to 1 core!)
     "$bin" "$v" "$work" "$seed" parallel \

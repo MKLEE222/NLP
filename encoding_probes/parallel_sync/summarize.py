@@ -31,12 +31,14 @@ def summarize_dir(res_dir: pathlib.Path):
         seed = p.name.split(".")[1]
         with p.open() as f:
             for vocab, wname, rnd, arm, val, ck in csv.reader(f):
+                if vocab == "o200k_base": continue  # withdrawn Rule B arm
                 par_rounds[(vocab, wname, seed, int(rnd))][int(arm)] = (float(val), int(ck))
 
     for p in sorted(res_dir.glob("*.cdc.csv")):
         seed = p.name.split(".")[1]
         with p.open() as f:
             for vocab, sname, rnd, arm, val, ck in csv.reader(f):
+                if vocab == "o200k_base": continue  # withdrawn Rule B arm
                 cdc_rounds[(vocab, sname, seed, int(rnd))][int(arm)] = (float(val), int(ck))
 
     out = {"parallel_ns_per_byte": {}, "cdc_us_per_update": {}}

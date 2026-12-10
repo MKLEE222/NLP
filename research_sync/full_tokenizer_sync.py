@@ -1,32 +1,4 @@
-"""Full-Ordinary-Tokenizer (Regex + BPE) Exact Local Synchronization & Content-Defined Chunking (CDC).
-
-Extends the Four-Tier Raw-BPE Synchronizer to preserve the FULL `encode_ordinary` contract
-(including `cl100k_base` and `o200k_base` pretokenization regexes!) at arbitrary byte offsets,
-WITHOUT running the pretokenizer regex from byte 0 first!
-
-Defines Psi_full(data, c): a purely local boolean certificate inspecting only a tiny byte halo
-around byte offset c:
-  - Rule A1 (ASCII Letter | Space + ASCII Letter, 3 bytes):
-      data[c-1] in [A-Za-z] and data[c] == ord(' ') and data[c+1] in [A-Za-z]
-      -> Guaranteed inter-piece regex reset boundary (c in P) for BOTH cl100k_base and o200k_base!
-  - Rule A2 (Newline | Safe Letter Start, 2-4 bytes):
-      data[c-1] == ord('\\n') and (data[c] in [A-Za-z] or next_cp(data, c) in Safe_CJK_Lo)
-      -> Guaranteed inter-piece regex reset boundary (c in P) for BOTH cl100k_base and o200k_base!
-  - Rule B (Safe_CJK_Lo | Safe_CJK_Lo + Raw-BPE Tier 0/1 Universal Cut, ~3-7 bytes):
-      prev_cp(data, c) in Safe_CJK_Lo and next_cp(data, c) in Safe_CJK_Lo
-      and test_cut_tier01_context_free(data, c, is_bos=False, is_eos=False) is certified!
-      -> Guaranteed intra-piece sub-cut c in T inside a single \\p{L}+ / \\p{Lo}+ regex piece,
-         preserving exact full-ordinary output by K <= P <= P u {c} <= T!
-
-Includes:
-  1. 10,000-case adversarial fuzz test against native `tiktoken.encode_ordinary` (contractions,
-     CRLF, trailing spaces, digits 1234567, mixed CJK+ASCII "A中文WORLD", accents \\p{M}, emojis).
-  2. Multi-worker full-ordinary parallel chunked encoding on 350 KB mixed multilingual + code +
-     periodic corpus (100% bit-for-bit `encode_ordinary` match!).
-  3. Stateless Exact Tokenizer-CDC (Content-Defined Chunking via Gear rolling hash gated by Psi_full):
-     measures exact ID identity and chunk-cache reuse rate under localized edits and **prefix insertions**
-     (where fixed-offset chunking suffers 0% reuse due to coordinate shift!).
-"""
+"""Historical cl100k full-tokenizer synchronization experiment. The o200k Rule B claim was withdrawn; see README."""
 import argparse
 import collections as C
 import json
@@ -309,7 +281,7 @@ def build_realistic_multilingual_doc():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vocabs", nargs="+", default=["cl100k_base", "o200k_base"])
+    ap.add_argument("--vocabs", nargs="+", choices=["cl100k_base"], default=["cl100k_base"])
     ap.add_argument("--out", default=str(pathlib.Path(__file__).with_name("full_tokenizer_sync_results.json")))
     args = ap.parse_args()
 

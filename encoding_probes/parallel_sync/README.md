@@ -1,5 +1,7 @@
 # Native Parallel Synchronization & Stateless Exact Tokenizer-CDC Probe
 
+Only cl100k results are reported here. The o200k Rule B parallel and CDC results have been withdrawn.
+
 Pure-Rust native benchmark pairing the local full-tokenizer synchronization certificate
 $\Psi_{\mathrm{full}}$ (`Tier 0` 8-KB 2-byte bitmap + `Tier 1` flat CSR reversed-prefix/forward
 linked tries + regex reset guards) with the pinned `bpe-openai` (`rust-gems` `f8f43ad7`) and

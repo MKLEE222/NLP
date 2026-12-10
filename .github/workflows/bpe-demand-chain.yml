@@ -41,7 +41,7 @@ jobs:
           done
           python3 demand_chain/block_plan.py fit out | tee -a "$GITHUB_STEP_SUMMARY"
           for v in cl100k_base o200k_base; do
-            BPE_PLAN_DIR=out taskset -c "$cpu" work/bundle/bpe-router "$v" work/bundle fresh "$SEED" 15 icml > "out/timed.$v.csv"
+            BPE_PLAN_DIR=out taskset -c "$cpu" work/bundle/bpe-router "$v" work/bundle fresh "$SEED" 9 icml > "out/timed.$v.csv"
           done
           python3 demand_chain/block_plan.py report out | tee -a "$GITHUB_STEP_SUMMARY"
           gzip out/docs.*.csv out/fresh.*.csv

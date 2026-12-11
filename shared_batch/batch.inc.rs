@@ -291,36 +291,239 @@ mod shared_batch {
         accept.unwrap()
     }
 
+
+    struct PackedRow {
+        map: [u8; 64],
+        values: Vec<Pair>,
+        intervals: Vec<(u8, Pair)>,
+    }
+
+    struct PairTable {
+        groups: Vec<u16>,
+        directory: Vec<[u16; 64]>,
+        rows: Vec<PackedRow>,
+    }
+
+    impl PairTable {
+        fn new(m: &Matcher, train: BTreeMap<(StateID, u8), Row>) -> Self {
+            let mut table = Self { groups: vec![0; m.rows.len()], directory: Vec::new(), rows: Vec::new() };
+            for ((q, lead), row) in train {
+                if row.intervals.iter().all(|(_, p)| p.consumed == 1) { continue; }
+                table.insert(m, q, lead, row);
+            }
+            table
+        }
+
+        fn insert(&mut self, m: &Matcher, q: StateID, lead: u8, row: Row) {
+            let (low, high) = legal_second(lead).unwrap();
+            let existing = self.rows.iter().position(|old| {
+                // The legal lower bound is encoded by an invalid selector prefix.
+                let old_low = old.map.iter().position(|&v| v != u8::MAX).unwrap() as u8 + 0x80;
+                old_low == low && old.intervals.last().unwrap().0 == high &&
+                    old.intervals == row.intervals
+            });
+            let row_id = existing.unwrap_or_else(|| {
+                let (mut map, mut values, mut start) = ([u8::MAX;64], Vec::new(), low);
+                for &(end, value) in &row.intervals {
+                    let id = values.iter().position(|&p| p == value).unwrap_or_else(|| {
+                        values.push(value);
+                        values.len() - 1
+                    });
+                    for byte in start..=end { map[(byte - 0x80) as usize] = id as u8; }
+                    start = end + 1;
+                }
+                self.rows.push(PackedRow { map, values, intervals: row.intervals });
+                self.rows.len() - 1
+            });
+            let slot = &mut self.groups[q.as_usize() >> m.shift];
+            if *slot == 0 {
+                self.directory.push([0;64]);
+                *slot = u16::try_from(self.directory.len()).unwrap();
+            }
+            self.directory[*slot as usize - 1][(lead - 0xC0) as usize] =
+                u16::try_from(row_id + 1).unwrap();
+        }
+
+        #[inline]
+        fn lookup(&self, m: &Matcher, q: StateID, lead: u8) -> Option<&PackedRow> {
+            let group = *self.groups.get(q.as_usize() >> m.shift)?;
+            if group == 0 { return None; }
+            let id = self.directory[group as usize - 1][(lead - 0xC0) as usize];
+            if id == 0 { None } else { Some(&self.rows[id as usize - 1]) }
+        }
+    }
+
+    #[inline]
+    fn recognized_scalar(m: &Matcher, q: StateID, a: u8, b: u8) -> Pair {
+        scalar_pair(&m.dfa, q, a, b)
+    }
+
+    type Claims = Vec<(usize, usize, Pair)>;
+
+    #[inline(never)]
+    fn time_recognized_scalar(
+        m: &Matcher, table: &PairTable, regex: &Regex, flags: &[bool], bpe: &BytePairEncoding,
+        text: &str, claims: &mut Claims,
+    ) -> Vec<u32> {
+        paired_encode::<1,false>(m,table,regex,flags,bpe,text,claims)
+    }
+
+    #[inline(never)]
+    fn pair_raw<const ARM: usize, const CHECK: bool>(
+        m: &Matcher, table: &PairTable, text: &str, base: usize, claims: &mut Claims,
+    ) -> (usize, PatternID) {
+        let dfa = &m.dfa;
+        let bytes = text.as_bytes();
+        let mut q = dfa.start_state_forward(&Input::new(text).anchored(Anchored::Yes)).unwrap();
+        let mut pos = 0;
+        let mut accept = None;
+        while pos < bytes.len() {
+            if let Some(block) = bytes.get(pos..pos + WIDTH) {
+                if let Some(class) = byte_class(block[0]) {
+                    if let Some(e) = m.rows[q.as_usize() >> m.shift][class] {
+                        if block[1..].iter().all(|&b| byte_class(b) == Some(class)) {
+                            if let Some((i, p)) = e.accept { accept = Some((pos + i, p)); }
+                            q = e.end;
+                            pos += WIDTH;
+                            continue;
+                        }
+                    }
+                }
+            }
+            let first = bytes[pos];
+            if ARM != 0 && (0xC2..=0xF4).contains(&first) {
+                if let Some(&second) = bytes.get(pos + 1) {
+                    if let Some(row) = table.lookup(m, q, first) {
+                        if ARM != 4 || row.values.len() <= 2 {
+                            // Input is &str, so a real lead has a legal second byte.
+                            let pair = match ARM {
+                                1 => recognized_scalar(m, q, first, second),
+                                3 => row.intervals.iter().find(|(end, _)| second <= *end).unwrap().1,
+                                _ => row.values[row.map[(second - 0x80) as usize] as usize],
+                            };
+                            if CHECK {
+                                assert_eq!(pair, scalar_pair(dfa, q, first, second));
+                                claims.push((base, pos, pair));
+                            }
+                            if let Some((i, p)) = pair.accept { accept = Some((pos + i, p)); }
+                            q = pair.state;
+                            if dfa.is_dead_state(q) { return accept.unwrap(); }
+                            assert!(!dfa.is_quit_state(q));
+                            pos += pair.consumed;
+                            continue;
+                        }
+                    }
+                }
+            }
+            q = dfa.next_state(q, first);
+            if dfa.is_match_state(q) { accept = Some((pos, dfa.match_pattern(q, 0))); }
+            if dfa.is_dead_state(q) { return accept.unwrap(); }
+            assert!(!dfa.is_quit_state(q));
+            pos += 1;
+        }
+        q = dfa.next_eoi_state(q);
+        if dfa.is_match_state(q) { accept = Some((pos, dfa.match_pattern(q, 0))); }
+        accept.unwrap()
+    }
+
+    fn paired_encode<const ARM: usize, const CHECK: bool>(
+        m: &Matcher, table: &PairTable, regex: &Regex, flags: &[bool], bpe: &BytePairEncoding,
+        text: &str, claims: &mut Claims,
+    ) -> Vec<u32> {
+        let mut rest = text;
+        let mut ids = Vec::with_capacity(text.len() / 4);
+        let mut scratch = Vec::new();
+        while !rest.is_empty() {
+            let event = pair_raw::<ARM, CHECK>(m, table, rest, text.len() - rest.len(), claims);
+            if CHECK { assert_eq!(event, native(regex, rest)); }
+            let end = boundary(rest, event, flags);
+            assert!(end > 0);
+            bpe.research_append_backtrack(&rest.as_bytes()[..end], &mut ids, &mut scratch);
+            rest = &rest[end..];
+        }
+        ids
+    }
+
     pub fn run(pats: &[&str], regex: &Regex, flags: &[bool], bpe: &BytePairEncoding, panel: &Path) {
         let m = Matcher::new(pats);
         let mut rows = BTreeMap::new();
+        let train = std::env::var_os("BPE_PAIR_TRAIN").unwrap();
+        let build = Instant::now();
+        for file in std::fs::read_dir(train).unwrap() {
+            let text = std::fs::read_to_string(file.unwrap().path()).unwrap();
+            let mut rest = text.as_str();
+            let mut work = Workload::default();
+            while !rest.is_empty() {
+                let r = observed(&m, rest, &mut work, &mut rows);
+                assert_eq!(r, native(regex, rest));
+                let end = boundary(rest, r, flags);
+                assert!(end > 0);
+                rest = &rest[end..];
+            }
+        }
+        let train_ns = build.elapsed().as_nanos();
+        let keys = rows.len();
+        let start = Instant::now();
+        let table = PairTable::new(&m, rows);
+        let table_ns = start.elapsed().as_nanos();
+        let index = table.groups.capacity()*2 + table.directory.capacity()*128;
+        let header = table.rows.capacity()*std::mem::size_of::<PackedRow>();
+        let outcomes = table.rows.iter().map(|r| r.values.capacity()*std::mem::size_of::<Pair>()).sum::<usize>();
+        let intervals = table.rows.iter().map(|r| r.intervals.capacity()*std::mem::size_of::<(u8,Pair)>()).sum::<usize>();
+        let active = table.directory.iter().flat_map(|g| g.iter()).filter(|&&x| x != 0).count();
+        println!("PAIR_TABLE,{keys},{active},{},{index},{header},{outcomes},{intervals},{train_ns},{table_ns}",table.rows.len());
         let mut files: Vec<_> = std::fs::read_dir(panel).unwrap().map(|f| f.unwrap().path()).collect();
         files.sort();
+        let mut seed = std::env::var("BPE_BATCH_SEED").unwrap().parse::<u64>().unwrap();
+        let mut holdout_rows = BTreeMap::new();
         for file in files {
             let name = file.file_name().unwrap().to_str().unwrap();
             let text = std::fs::read_to_string(&file).unwrap();
-            let mut audit = Workload::default();
-            let mut stock = Work::default();
-            let mut ids = Vec::new();
-            let mut scratch = Vec::new();
-            let mut rest = text.as_str();
-            while !rest.is_empty() {
-                let reference = native(regex, rest);
-                assert_eq!(m.raw::<2, true>(rest, &mut stock), reference);
-                let found = observed(&m, rest, &mut audit, &mut rows);
-                assert_eq!(found, reference, "{name}:{}", text.len() - rest.len());
-                let end = boundary(rest, found, flags);
-                assert!(end > 0);
-                bpe.research_append_backtrack(&rest.as_bytes()[..end], &mut ids, &mut scratch);
-                rest = &rest[end..];
+            let mut claims: [Claims; 5] = std::array::from_fn(|_| Vec::new());
+            let expected = encode::<3>(&m, regex, flags, bpe, &text);
+            for (i, claim) in claims.iter_mut().enumerate() {
+                let got = match i {
+                    0 => paired_encode::<0,true>(&m,&table,regex,flags,bpe,&text,claim),
+                    1 => paired_encode::<1,true>(&m,&table,regex,flags,bpe,&text,claim),
+                    2 => paired_encode::<2,true>(&m,&table,regex,flags,bpe,&text,claim),
+                    3 => paired_encode::<3,true>(&m,&table,regex,flags,bpe,&text,claim),
+                    _ => paired_encode::<4,true>(&m,&table,regex,flags,bpe,&text,claim),
+                };
+                assert_eq!(got, expected, "{name} arm {i}");
             }
-            assert_eq!(ids, encode::<3>(&m, regex, flags, bpe, &text));
-            assert_eq!((audit.scalar, audit.ascii_blocks), (stock.scalar, stock.blocks));
-            println!("UTF_DOC,{name},{},{},{},{},{}",text.len(),audit.scalar,audit.ascii_blocks,audit.fused,audit.first_stop);
-            for ((state, first), visits) in audit.counts {
-                let row = &rows[&(state, first)];
-                let stops = row.intervals.iter().all(|(_, p)| p.consumed == 1);
-                println!("UTF_KEY,{name},{},{first},{visits},{},{},{}",state.as_usize(),row.distinct,row.intervals.len(),stops as usize);
+            assert_eq!(claims[1], claims[2]);
+            assert_eq!(claims[2], claims[3]);
+            let mut rest = text.as_str();
+            let mut work = Workload::default();
+            while !rest.is_empty() {
+                let r = observed(&m, rest, &mut work, &mut holdout_rows);
+                rest = &rest[boundary(rest, r, flags)..];
+            }
+            println!("PAIR_DOC,{name},{},{},{},{},{},{},{}", text.len(),expected.len(),work.scalar,
+                     work.fused,work.first_stop,claims[2].len(),claims[4].len());
+            let reps = (220_000 / text.len().max(1)).clamp(4, 50);
+            let mut sink = Vec::new();
+            for round in 0..17 {
+                let mut arms = [0,1,2,3,4,5];
+                for i in (1..arms.len()).rev() {
+                    seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17;
+                    arms.swap(i, seed as usize % (i+1));
+                }
+                for arm in arms {
+                    let start = Instant::now();
+                    for _ in 0..reps {
+                        let input = black_box(text.as_str());
+                        black_box(match arm {
+                            0 => paired_encode::<0,false>(&m,&table,regex,flags,bpe,input,&mut sink),
+                            1 => time_recognized_scalar(&m,&table,regex,flags,bpe,input,&mut sink),
+                            2 => paired_encode::<2,false>(&m,&table,regex,flags,bpe,input,&mut sink),
+                            3 => paired_encode::<3,false>(&m,&table,regex,flags,bpe,input,&mut sink),
+                            4 => paired_encode::<4,false>(&m,&table,regex,flags,bpe,input,&mut sink),
+                            _ => encode::<3>(&m,regex,flags,bpe,input),
+                        });
+                    }
+                    println!("PAIR_TIME,{name},{round},{arm},{}",start.elapsed().as_nanos()/reps as u128);
+                }
             }
         }
     }

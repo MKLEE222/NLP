@@ -1,0 +1,46 @@
+name: BPE exact UTF-8 pair native timing
+on:
+  push:
+    branches: [bpe-utf8-pair-native]
+    paths: ['shared_batch/**', '.github/workflows/bpe-utf8-pair-native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [401, 973]
+    env:
+      BPE_BATCH_SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build pinned tokenizer and dense variants
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          bash shared_batch/build.sh work
+      - name: Run paired benchmarks
+        run: |
+          mkdir -p out
+          for phase in A B; do
+            python3 endpoint_confirm/panel.py cache "docs-$phase" "out/manifest-$phase.json" "$phase"
+
+          done
+          objdump -Cd work/probe/target/release/bpe-boundary-baseline > out/disassembly.txt
+          python3 shared_batch/assembly.py out/disassembly.txt | tee out/assembly-check.txt
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          for v in cl100k_base o200k_base; do
+            BPE_PAIR_TRAIN=docs-A BPE_BATCH_PANEL=docs-B taskset -c "$cpu" work/bundle/bpe-router "$v" work/bundle docs-B 401 1 > "out/$v.log"
+            test "$(grep -c '^PAIR_DOC,' "out/$v.log")" -eq 16
+            python3 shared_batch/report.py "out/$v.log" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: utf8-pair-native-${{ matrix.seed }}
+          path: out/

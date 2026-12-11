@@ -1,0 +1,44 @@
+name: BPE digit endpoint interaction
+on:
+  push:
+    branches: [bpe-endpoint-digit-interaction]
+    paths: ['digit_trial/**', '.github/workflows/bpe-endpoint-digit-interaction.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [401, 973]
+    env:
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build pinned baselines and matched frontend variants
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          bash digit_trial/build.sh work
+      - name: Run both frozen multilingual panels
+        run: |
+          mkdir -p out
+          cpu=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          for phase in A B; do
+            directory="out/$phase"
+            mkdir -p "$directory"
+            python3 endpoint_confirm/panel.py cache "docs-$phase" "$directory/manifest.json" "$phase"
+            for v in cl100k_base o200k_base; do
+              taskset -c "$cpu" work/bundle/bpe-router "$v" work/bundle "docs-$phase" "$SEED"  9 > "$directory/$v.csv"
+            done
+            python3 digit_trial/report.py "$directory" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: digit-interaction-${{ matrix.seed }}
+          path: out/

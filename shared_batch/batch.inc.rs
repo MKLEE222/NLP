@@ -200,7 +200,7 @@ mod shared_batch {
     }
 
     #[inline]
-    fn probe<const CLASS_FIRST: bool, const REUSE: bool, const COUNT: bool>(
+    fn probe<const CLASS_FIRST: bool, const REUSE: bool, const COUNT: bool, const ENABLE_BLOCKS: bool>(
         m: &Matcher, text: &str, a: &mut Audit,
     ) -> (usize, PatternID) {
         let bytes = text.as_bytes();
@@ -209,7 +209,7 @@ mod shared_batch {
         let (mut pos, mut stop) = (0, 0);
         let mut accept = None;
         while pos < bytes.len() {
-            if let Some(block) = bytes.get(pos..pos + WIDTH) {
+            if let Some(block) = if ENABLE_BLOCKS { bytes.get(pos..pos + WIDTH) } else { None } {
                 let covered = (COUNT || REUSE) && pos < stop;
                 if REUSE && covered {
                     if COUNT { a.skipped += 1; }
@@ -258,37 +258,14 @@ mod shared_batch {
         accept.unwrap()
     }
 
-    fn census(m: &Matcher, regex: &Regex, flags: &[bool], mut text: &str) -> [Audit; 4] {
-        let mut a: [Audit; 4] = std::array::from_fn(|_| Audit::default());
-        let mut stock = Work::default();
-        while !text.is_empty() {
-            let r = native(regex, text);
-            assert_eq!(m.raw::<2, true>(text, &mut stock), r);
-            assert_eq!(probe::<false,false,true>(m, text, &mut a[0]), r);
-            assert_eq!(probe::<false,true,true>(m, text, &mut a[1]), r);
-            assert_eq!(probe::<true,false,true>(m, text, &mut a[2]), r);
-            assert_eq!(probe::<true,true,true>(m, text, &mut a[3]), r);
-            for arm in &mut a { arm.piece += 1; }
-            let end = boundary(text, r, flags);
-            assert!(end > 0);
-            text = &text[end..];
-        }
-        assert_eq!((stock.scalar, stock.probes, stock.blocks), (a[0].scalar, a[0].probes, a[0].successes.len()));
-        for arm in &a[1..] {
-            assert_eq!(arm.scalar, a[0].scalar);
-            assert_eq!(arm.successes, a[0].successes);
-        }
-        a
-    }
-
-    fn experimental<const CLASS_FIRST: bool, const REUSE: bool>(
+    fn experimental<const CLASS_FIRST: bool, const REUSE: bool, const ENABLE_BLOCKS: bool>(
         m: &Matcher, flags: &[bool], bpe: &BytePairEncoding, mut text: &str,
     ) -> Vec<u32> {
         let mut ids = Vec::with_capacity(text.len() / 4);
         let mut scratch = Vec::new();
         let mut a = Audit::default();
         while !text.is_empty() {
-            let event = probe::<CLASS_FIRST,REUSE,false>(m, text, &mut a);
+            let event = probe::<CLASS_FIRST,REUSE,false,ENABLE_BLOCKS>(m, text, &mut a);
             let end = boundary(text, event, flags);
             bpe.research_append_backtrack(&text.as_bytes()[..end], &mut ids, &mut scratch);
             text = &text[end..];
@@ -296,64 +273,55 @@ mod shared_batch {
         ids
     }
 
+
+    fn counts(m: &Matcher, regex: &Regex, flags: &[bool], mut text: &str) -> (usize, usize) {
+        let (mut a,mut c) = (Audit::default(),Audit::default());
+        while !text.is_empty() {
+            let raw = native(regex, text);
+            assert_eq!(probe::<false,false,true,false>(m,text,&mut a),raw);
+            assert_eq!(probe::<false,false,true,true>(m,text,&mut c),raw);
+            let end = boundary(text,raw,flags);
+            assert!(end > 0);
+            text = &text[end..];
+        }
+        assert_eq!(a.scalar, c.scalar + WIDTH * c.successes.len());
+        (a.scalar,c.scalar)
+    }
+
     pub fn run(pats: &[&str], regex: &Regex, flags: &[bool], bpe: &BytePairEncoding, panel: &Path) {
         let m = Matcher::new(pats);
-        for prefix in ["", "このバンドの運営会社である", " ", "'", "🦀", "\r\n"] {
-            for run in ["HK", "HKAA", "abcD", "abcde FGü", "12AB1234", "    ", "\t \t ", "あAAＡ"] {
-                for suffix in ["", "a", "!", "'s", "漢", "１", "\r\n"] {
-                    census(&m, regex, flags, &format!("{prefix}{run}{suffix}"));
-                }
-            }
-        }
         let mut files: Vec<_> = std::fs::read_dir(panel).unwrap().map(|f| f.unwrap().path()).collect();
         files.sort();
-        let mut all = Vec::new();
-        let mut possible = 0;
+        let mut seed = std::env::var("BPE_BATCH_SEED").unwrap().parse::<u64>().unwrap();
         for file in files {
             let name = file.file_name().unwrap().to_str().unwrap();
-            if !name.starts_with("eng_Latn__") { continue; }
             let text = std::fs::read_to_string(&file).unwrap();
-            let stats = census(&m, regex, flags, &text);
-            possible += stats[0].covered;
-            let ids = encode::<3>(&m, regex, flags, bpe, &text);
-            assert_eq!(encode::<0>(&m, regex, flags, bpe, &text), ids);
-            assert_eq!(encode::<2>(&m, regex, flags, bpe, &text), ids);
-            assert_eq!(experimental::<false,true>(&m, flags, bpe, &text), ids);
-            assert_eq!(experimental::<true,false>(&m, flags, bpe, &text), ids);
-            assert_eq!(experimental::<true,true>(&m, flags, bpe, &text), ids);
-            for (arm, x) in stats.iter().enumerate() {
-                println!("FAIL_WORK,{name},{arm},{},{},{},{},{},{},{},{},{},{},{}", x.scalar,
-                         x.successes.len(), x.probes, x.classes, x.loads, x.no_class,
-                         x.no_row, x.mixed, x.covered, x.covered_loads, x.skipped);
-            }
-            all.push((name.to_owned(), text));
-        }
-        if possible == 0 { println!("FAIL_NO_OVERLAP"); return; }
-        let mut seed = std::env::var("BPE_BATCH_SEED").unwrap().parse::<u64>().unwrap();
-        for (name, text) in all {
-            let reps = (180_000 / text.len().max(1)).clamp(3, 40);
-            for round in 0..15 {
-                let mut order = [0,1,2,3,4,5];
-                for i in (1..order.len()).rev() {
+            let (scalar, block_scalar) = counts(&m,regex,flags,&text);
+            let ids = encode::<3>(&m,regex,flags,bpe,&text);
+            assert_eq!(encode::<0>(&m,regex,flags,bpe,&text),ids);
+            assert_eq!(experimental::<false,false,false>(&m,flags,bpe,&text),ids);
+            assert_eq!(experimental::<false,false,true>(&m,flags,bpe,&text),ids);
+            println!("ARM_DOC,{name},{},{},{scalar},{block_scalar}",text.len(),ids.len());
+            let reps = (200_000 / text.len().max(1)).clamp(4,48);
+            for round in 0..19 {
+                let mut arms = [0,1,2];
+                for i in (1..arms.len()).rev() {
                     seed ^= seed << 13;
                     seed ^= seed >> 7;
                     seed ^= seed << 17;
-                    order.swap(i, seed as usize % (i+1));
+                    arms.swap(i, seed as usize % (i+1));
                 }
-                for arm in order {
-                    let t = Instant::now();
+                for arm in arms {
+                    let start = Instant::now();
                     for _ in 0..reps {
                         let input = black_box(text.as_str());
                         black_box(match arm {
-                            0 => encode::<0>(&m, regex, flags, bpe, input),
-                            1 => encode::<2>(&m, regex, flags, bpe, input),
-                            2 => experimental::<false,true>(&m, flags, bpe, input),
-                            3 => experimental::<true,false>(&m, flags, bpe, input),
-                            4 => experimental::<true,true>(&m, flags, bpe, input),
-                            _ => experimental::<false,false>(&m, flags, bpe, input),
+                            0 => encode::<0>(&m,regex,flags,bpe,input),
+                            1 => experimental::<false,false,false>(&m,flags,bpe,input),
+                            _ => experimental::<false,false,true>(&m,flags,bpe,input),
                         });
                     }
-                    println!("FAIL_TIME,{name},{round},{arm},{}", t.elapsed().as_nanos() / reps as u128);
+                    println!("ARM_TIME,{name},{round},{arm},{}", start.elapsed().as_nanos()/reps as u128);
                 }
             }
         }

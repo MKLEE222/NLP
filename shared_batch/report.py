@@ -5,28 +5,31 @@ from statistics import median
 import sys
 
 p = Path(sys.argv[1])
-work = defaultdict(dict)
+docs = {}
 times = defaultdict(dict)
 for row in csv.reader(p.open()):
-    if row[0] == "FAIL_WORK":
-        _, doc, arm, *stats = row
-        work[doc][int(arm)] = tuple(map(int, stats))
-    elif row[0] == "FAIL_TIME":
+    if row[0] == "ARM_DOC":
+        _, name, *stats = row
+        docs[name] = tuple(map(int,stats))
+    elif row[0] == "ARM_TIME":
         _, doc, rnd, arm, ns = row
         times[doc, int(rnd)][int(arm)] = int(ns)
-assert len(work) == 8
-for arm in range(4):
-    print("FAIL_SUM", p.stem, arm, *map(sum, zip(*(v[arm] for v in work.values()))))
-if times:
-    paired = []
-    for doc in sorted(work):
-        values = []
-        for rnd in range(15):
-            a, c, reuse, class_first, both, common = (times[doc, rnd][i] for i in range(6))
-            values.append((a,c,reuse,class_first,both,common,c-a,reuse-a,class_first-a,both-a,
-                           common-c,reuse-common,class_first-common,both-class_first,
-                           (both-class_first)-(reuse-common)))
-        medians = list(map(median, zip(*values)))
-        paired.append(medians)
-        print("FAIL_DOC", p.stem, doc, *medians)
-    print("FAIL_PAIRED", p.stem, *map(median, zip(*paired)))
+assert len(docs) == 16
+blocks = defaultdict(list)
+for doc in sorted(docs):
+    rows = []
+    for rnd in range(19):
+        a, scalar, c = (times[doc,rnd][i] for i in range(3))
+        rows.append((c-a,c-scalar,scalar-a,a/c,scalar/c))
+    stat = list(map(median,zip(*rows)))
+    blocks[doc.rsplit("__",1)[0]].append(stat)
+    print("ARM_DOC_SUM",p.stem,doc,*stat,*docs[doc])
+by_work = []
+for work, vals in sorted(blocks.items()):
+    assert len(vals) == 2
+    stat = list(map(median,zip(*vals)))
+    by_work.append(stat)
+    print("ARM_WORK",p.stem,work,*stat)
+assert len(by_work) == 8
+print("ARM_GROUP",p.stem,*map(median,zip(*by_work)),
+      sum(s[0] < 0 for s in by_work),sum(s[1] < 0 for s in by_work))

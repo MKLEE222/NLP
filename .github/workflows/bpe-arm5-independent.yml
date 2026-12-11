@@ -1,0 +1,42 @@
+name: BPE arm 5 independent English
+on:
+  push:
+    branches: [bpe-arm5-independent-english]
+    paths: ['shared_batch/**', '.github/workflows/bpe-arm5-independent.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [401, 973]
+    env:
+      BPE_BATCH_SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build pinned tokenizer and dense variants
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          bash shared_batch/build.sh work
+      - name: Run paired benchmarks
+        run: |
+          mkdir -p out
+          curl -fsSL --retry 2 --max-time 90 https://raw.githubusercontent.com/nltk/nltk_data/5f09e470fe339e1a119dd174ca284129a3c7a5bb/packages/corpora/gutenberg.zip -o gutenberg.zip
+          python3 shared_batch/english_panel.py gutenberg.zip docs out/manifest.json
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          for v in cl100k_base o200k_base; do
+            BPE_BATCH_PANEL=docs taskset -c "$cpu" work/bundle/bpe-router "$v" work/bundle docs 401 1 > "out/$v.log"
+            test "$(grep -c '^ARM_DOC,' "out/$v.log")" -eq 16
+            python3 shared_batch/report.py "out/$v.log" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: arm5-gutenberg-${{ matrix.seed }}
+          path: out/

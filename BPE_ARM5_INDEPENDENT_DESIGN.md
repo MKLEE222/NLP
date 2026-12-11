@@ -1,0 +1,5 @@
+# Arm 5 independent English confirmation
+
+Freeze the table-first non-reuse algorithm from e93f0e786. A is the original scalar dense matcher; S uses the same full-output loop and matcher source as arm 5 with the block branch disabled at compile time. All three use the same backtracking BPE, allocate owned IDs and have no result cache. Compare exact raw half-match and rule to the native matcher and verify complete IDs. Separate transition counts from timing.
+
+Use the pinned NLTK Gutenberg corpus, eight named prose works and two predetermined line-aligned windows per work. Freeze the source commit and archive/window manifests before benchmarking. Analyze paired C−A and C−S per round, then medians by window and work; use works as the unit of text replication. Both runners use the same panel, with independent arm order. Compare cross-runner work-level signs for each vocabulary. Initialization is outside the warm request timer. This is an English cross-corpus confirmation, without making a cold-session or cross-language deployment claim.

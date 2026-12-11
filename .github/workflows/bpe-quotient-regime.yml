@@ -1,0 +1,109 @@
+name: BPE Quotient & Stratified Operators Benchmark
+on:
+  push:
+    branches: [bpe-quotient-regime-operators]
+    paths: ['quotient_regime/**', '.github/workflows/bpe-quotient-regime.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bpe-quotient-regime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust and build quotient_regime bundle
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          bash quotient_regime/build.sh work-build
+          mkdir -p build-audit
+          objdump -Cd work-build/probe/target/release/bpe-boundary-baseline > build-audit/disassembly.txt || true
+          grep -n -E "scan_raw|next_piece|research_bytes_fast|encode_quotient_unified" build-audit/disassembly.txt | head -n 40 || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: quotient-bundle
+          path: work-build/native-bundle.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  benchmark:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [401, 973]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: quotient-bundle
+          path: input
+      - name: Reconstruct byte-pinned calibration and four held-out panels
+        run: |
+          mkdir -p bundle docs-calibration docs-confirmation docs-fresh docs-gutenberg docs-wtq_tables
+          tar -xzf input/native-bundle.tar.gz -C bundle
+          (cd bundle && sha256sum -c SHA256SUMS)
+          python3 bpe_router_loop/panel.py calibration cache docs-calibration --manifest bpe_router_loop/calibration.json
+          python3 bpe_router_loop/panel.py confirmation cache docs-confirmation --manifest bpe_router_loop/confirmation.json
+          python3 demand_chain/fresh.py cache docs-fresh fresh.json
+          cmp fresh.json demand_chain/receipts/fresh-manifest.json
+          curl -fsSL --retry 2 --max-time 90 https://raw.githubusercontent.com/nltk/nltk_data/5f09e470fe339e1a119dd174ca284129a3c7a5bb/packages/corpora/gutenberg.zip -o gutenberg.zip
+          python3 shared_batch/english_panel.py gutenberg.zip docs-gutenberg gutenberg.json
+          curl -fsSL --retry 2 --max-time 120 https://codeload.github.com/ppasupat/WikiTableQuestions/tar.gz/7d455a5a707b96341ef72aff9428749d443d8aa9 -o tables.tar.gz
+          python3 demand_chain/tables.py tables.tar.gz docs-wtq_tables tables.json
+          cmp tables.json demand_chain/receipts/table-manifest.json
+      - name: Run paired quotient_regime benchmark across calibration and held-out suites
+        run: |
+          mkdir -p "out/${{ matrix.seed }}"
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          grep -m1 'model name' /proc/cpuinfo > "out/${{ matrix.seed }}/cpu.txt"
+          for suite in calibration confirmation fresh gutenberg wtq_tables; do
+            rounds=9
+            if [[ "$suite" == calibration ]]; then rounds=7; fi
+            for v in cl100k_base o200k_base; do
+              BPE_QUOTIENT_SUITE="$suite" taskset -c "$cpu" bundle/bpe-router "$v" bundle "docs-$suite" "${{ matrix.seed }}" "$rounds" > "out/${{ matrix.seed }}/$suite.$v.log"
+            done
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: quotient-results-${{ matrix.seed }}
+          path: out/
+          retention-days: 30
+
+  report:
+    needs: benchmark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: quotient-results-*
+          path: logs
+          merge-multiple: true
+      - name: Evaluate calibration and held-out confirmation results
+        run: |
+          python3 quotient_regime/evaluate.py logs > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: quotient-report
+          path: |
+            report.md
+            logs/summary.json
+          retention-days: 30

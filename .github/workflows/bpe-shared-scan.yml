@@ -1,0 +1,39 @@
+name: BPE shared scan witness audit
+on:
+  push:
+    branches: [bpe-shared-scan-states]
+    paths: ['shared_scan/**', '.github/workflows/bpe-shared-scan.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build the pinned matcher with a shadow trace
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          bash shared_scan/build.sh work
+      - name: Check raw endpoints and find witnesses on both panels
+        run: |
+          mkdir -p out
+          for phase in A B; do
+            python3 endpoint_confirm/panel.py cache "docs-$phase" "out/manifest-$phase.json" "$phase"
+          done
+          mkdir docs
+          cp docs-A/* docs-B/* docs/
+          test "$(find docs -type f | wc -l)" -eq 32
+          for v in cl100k_base o200k_base; do
+            BPE_SHARED_SCAN_PANEL=docs work/bundle/bpe-router "$v" work/bundle docs 401 1 | tee "out/$v.log" "$GITHUB_STEP_SUMMARY"
+            test "$(rg -c '^SHARE_DOC,' "out/$v.log")" -eq 32
+            rg '^SHARE_TOTAL,' "out/$v.log"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: shared-scan-witnesses
+          path: out/

@@ -3,7 +3,7 @@ import sys
 
 work, source = map(Path, sys.argv[1:])
 p = work / "source/rust-gems/crates/bpe-openai/src/lib.rs"
-s = p.read_text()
+s = p.read_text().replace("let (pats, lookahead): (Vec<_>, _)", "let (pats, lookahead): (Vec<_>, Vec<bool>)")
 point = "        let pat = Regex::new_many(&pats)?;"
 assert s.count(point) == 1
 s = s.replace(point, point + """

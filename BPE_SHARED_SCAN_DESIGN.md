@@ -1,0 +1,9 @@
+# Share a scan while preserving endpoint distinctions
+
+A uses the pinned half-match frontend. B batches exact self-loops. C additionally batches paths through different recoverable states. C versus B is the primary algorithm comparison, with an identical BPE kernel, cache and owned IDs.
+
+For a byte class S and DFA state q, define f(q) only when all bytes in S lead from q to the same live successor. A run of k class members has state f^k(q) if all visited rows qualify. For each acceptance along the path, keep the pattern and its raw offset relative to entry. Recover the last such acceptance, or carry the previous record if the block added none. Apply the pattern's lookahead adjustment only at delivery and handle EOF with its transition. Distinct entrances can use the same class scan and recover different configurations. A deployed version needs to recover both values without repeating k transition-table reads.
+
+First shadow the ordered pinned patterns with a dense DFA and verify raw half matches against the pinned meta API. Observe class runs in actual text before the shadow matcher stops. Look for distinct natural entrances which accept the same observed run, remain distinct afterwards and give equal delivered offsets on one continuation and different offsets on another. Constructed suffixes test the witness; they do not enter workload coverage. Shadow counts describe this representation and are not hardware or native meta-engine cost.
+
+B must be allowed to batch self-loops reached within a run, including after scalar transitions. C only adds eligible transitions beyond that strong comparator. Before claiming a speed gain, implement native resumption without restarting from the original cut, retain previous acceptance and EOF semantics, and time complete IDs and frontend in uninstrumented runs. Report code and table memory and fallback re-reading.

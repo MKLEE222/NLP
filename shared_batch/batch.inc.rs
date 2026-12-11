@@ -298,18 +298,92 @@ mod shared_batch {
         intervals: Vec<(u8, Pair)>,
     }
 
+    struct Words {
+        selectors: Vec<[u16;64]>,
+        values: Vec<u32>,
+        direct: Vec<[u32;64]>,
+    }
+
+    impl Words {
+        fn pack(pair: Pair) -> u32 {
+            let state = u32::try_from(pair.state.as_usize()).unwrap();
+            assert!(state < (1 << 28));
+            assert!((1..=2).contains(&pair.consumed));
+            let code = pair.accept.map_or(0, |(offset, pattern)| {
+                assert!(offset < 2 && pattern.as_usize() < 3);
+                1 + 2 * pattern.as_usize() + offset
+            });
+            (state << 4) | ((code as u32) << 1) | ((pair.consumed - 1) as u32)
+        }
+
+        #[inline]
+        fn unpack(word: u32) -> Pair {
+            let code = (word >> 1) & 7;
+            Pair {
+                state: StateID::new((word >> 4) as usize).unwrap(),
+                consumed: (word & 1) as usize + 1,
+                accept: if code == 0 { None } else {
+                    let x = (code - 1) as usize;
+                    Some((x & 1, PatternID::new(x >> 1).unwrap()))
+                },
+            }
+        }
+
+        fn new(rows: &[PackedRow]) -> Self {
+            let mut words = Self {
+                selectors: Vec::with_capacity(rows.len()),
+                values: Vec::with_capacity(rows.iter().map(|r| r.values.len()).sum()),
+                direct: Vec::with_capacity(rows.len()),
+            };
+            for row in rows {
+                let offset = words.values.len();
+                words.values.extend(row.values.iter().copied().map(Self::pack));
+                let mut selectors = [u16::MAX;64];
+                let mut direct = [u32::MAX;64];
+                for (i, &code) in row.map.iter().enumerate() {
+                    if code == u8::MAX { continue; }
+                    selectors[i] = u16::try_from(offset + code as usize).unwrap();
+                    assert_ne!(selectors[i], u16::MAX);
+                    let packed = words.values[selectors[i] as usize];
+                    assert_eq!(Self::unpack(packed), row.values[code as usize]);
+                    direct[i] = packed;
+                }
+                words.selectors.push(selectors);
+                words.direct.push(direct);
+            }
+            words
+        }
+    }
+
     struct PairTable {
         groups: Vec<u16>,
         directory: Vec<[u16; 64]>,
         rows: Vec<PackedRow>,
+        words: Words,
     }
 
     impl PairTable {
         fn new(m: &Matcher, train: BTreeMap<(StateID, u8), Row>) -> Self {
-            let mut table = Self { groups: vec![0; m.rows.len()], directory: Vec::new(), rows: Vec::new() };
+            let mut table = Self {
+                groups: vec![0; m.rows.len()], directory: Vec::new(), rows: Vec::new(),
+                words: Words { selectors: Vec::new(), values: Vec::new(), direct: Vec::new() },
+            };
+            let mut verified = Vec::new();
             for ((q, lead), row) in train {
                 if row.intervals.iter().all(|(_, p)| p.consumed == 1) { continue; }
                 table.insert(m, q, lead, row);
+                verified.push((q,lead));
+            }
+            table.words = Words::new(&table.rows);
+            for (q, lead) in verified {
+                let id = table.lookup(m, q, lead).unwrap();
+                let (low, high) = legal_second(lead).unwrap();
+                for second in low..=high {
+                    let i = (second - 0x80) as usize;
+                    let expected = scalar_pair(&m.dfa,q,lead,second);
+                    assert_eq!(Words::unpack(table.words.values[table.words.selectors[id][i] as usize]), expected);
+                    assert_eq!(Words::unpack(table.words.direct[id][i]), expected);
+                }
             }
             table
         }
@@ -345,11 +419,11 @@ mod shared_batch {
         }
 
         #[inline]
-        fn lookup(&self, m: &Matcher, q: StateID, lead: u8) -> Option<&PackedRow> {
+        fn lookup(&self, m: &Matcher, q: StateID, lead: u8) -> Option<usize> {
             let group = *self.groups.get(q.as_usize() >> m.shift)?;
             if group == 0 { return None; }
             let id = self.directory[group as usize - 1][(lead - 0xC0) as usize];
-            if id == 0 { None } else { Some(&self.rows[id as usize - 1]) }
+            if id == 0 { None } else { Some(id as usize - 1) }
         }
     }
 
@@ -394,12 +468,16 @@ mod shared_batch {
             if ARM != 0 && (0xC2..=0xF4).contains(&first) {
                 if let Some(&second) = bytes.get(pos + 1) {
                     if let Some(row) = table.lookup(m, q, first) {
-                        if ARM != 4 || row.values.len() <= 2 {
+                        {
                             // Input is &str, so a real lead has a legal second byte.
                             let pair = match ARM {
                                 1 => recognized_scalar(m, q, first, second),
-                                3 => row.intervals.iter().find(|(end, _)| second <= *end).unwrap().1,
-                                _ => row.values[row.map[(second - 0x80) as usize] as usize],
+                                2 => {
+                                    let r = &table.rows[row];
+                                    r.values[r.map[(second - 0x80) as usize] as usize]
+                                }
+                                3 => Words::unpack(table.words.values[table.words.selectors[row][(second - 0x80) as usize] as usize]),
+                                _ => Words::unpack(table.words.direct[row][(second - 0x80) as usize]),
                             };
                             if CHECK {
                                 assert_eq!(pair, scalar_pair(dfa, q, first, second));
@@ -471,7 +549,9 @@ mod shared_batch {
         let outcomes = table.rows.iter().map(|r| r.values.capacity()*std::mem::size_of::<Pair>()).sum::<usize>();
         let intervals = table.rows.iter().map(|r| r.intervals.capacity()*std::mem::size_of::<(u8,Pair)>()).sum::<usize>();
         let active = table.directory.iter().flat_map(|g| g.iter()).filter(|&&x| x != 0).count();
-        println!("PAIR_TABLE,{keys},{active},{},{index},{header},{outcomes},{intervals},{train_ns},{table_ns}",table.rows.len());
+        let indirect = table.words.selectors.capacity()*128 + table.words.values.capacity()*4;
+        let direct = table.words.direct.capacity()*256;
+        println!("DIRECT_TABLE,{keys},{active},{},{index},{header},{outcomes},{intervals},{indirect},{direct},{train_ns},{table_ns}",table.rows.len());
         let mut files: Vec<_> = std::fs::read_dir(panel).unwrap().map(|f| f.unwrap().path()).collect();
         files.sort();
         let mut seed = std::env::var("BPE_BATCH_SEED").unwrap().parse::<u64>().unwrap();
@@ -493,6 +573,7 @@ mod shared_batch {
             }
             assert_eq!(claims[1], claims[2]);
             assert_eq!(claims[2], claims[3]);
+            assert_eq!(claims[3], claims[4]);
             let mut rest = text.as_str();
             let mut work = Workload::default();
             while !rest.is_empty() {

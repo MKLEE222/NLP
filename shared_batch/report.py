@@ -8,27 +8,25 @@ p = Path(sys.argv[1])
 work = defaultdict(dict)
 times = defaultdict(dict)
 for row in csv.reader(p.open()):
-    if row[0] == "BATCH_TABLE":
-        print(p.stem, *row)
-    elif row[0] == "BATCH_WORK":
+    if row[0] == "FAIL_WORK":
         _, doc, arm, *stats = row
         work[doc][int(arm)] = tuple(map(int, stats))
-    elif row[0] == "BATCH_TIME":
-        _, doc, kind, round_id, arm, value = row
-        times[doc, int(kind), int(round_id)][int(arm)] = int(value)
-for lang in ("eng_Latn", "zho_Hans", "jpn_Jpan", "arb_Arab"):
-    docs = sorted(doc for doc in work if doc.startswith(lang + "__"))
-    assert len(docs) == 8
-    counts = [sum(work[d][i][2] for d in docs) for i in range(3)]
-    probes = [sum(work[d][i][3] for d in docs) for i in (1, 2)]
-    ratios = []
-    for kind in (0, 1):
-        rows = []
-        for doc in docs:
-            paired = []
-            for rnd in range(11):
-                a, b, c, native = (times[doc, kind, rnd][i] for i in range(4))
-                paired.append((b/c, a/c, native/c))
-            rows.append([median(col) for col in zip(*paired)])
-        ratios.append([round(median(col), 4) for col in zip(*rows)])
-    print("BATCH_GROUP", p.stem, lang, counts, probes, *ratios)
+    elif row[0] == "FAIL_TIME":
+        _, doc, rnd, arm, ns = row
+        times[doc, int(rnd)][int(arm)] = int(ns)
+assert len(work) == 8
+for arm in range(4):
+    print("FAIL_SUM", p.stem, arm, *map(sum, zip(*(v[arm] for v in work.values()))))
+if times:
+    paired = []
+    for doc in sorted(work):
+        values = []
+        for rnd in range(15):
+            a, c, reuse, class_first, both, common = (times[doc, rnd][i] for i in range(6))
+            values.append((a,c,reuse,class_first,both,common,c-a,reuse-a,class_first-a,both-a,
+                           common-c,reuse-common,class_first-common,both-class_first,
+                           (both-class_first)-(reuse-common)))
+        medians = list(map(median, zip(*values)))
+        paired.append(medians)
+        print("FAIL_DOC", p.stem, doc, *medians)
+    print("FAIL_PAIRED", p.stem, *map(median, zip(*paired)))

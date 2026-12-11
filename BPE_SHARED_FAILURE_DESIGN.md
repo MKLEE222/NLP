@@ -1,0 +1,5 @@
+# Reuse failed homogeneous-window proofs
+
+Use the eight existing FLORES English documents and two pinned vocabulary patterns. Census the original C path first. A lookup means a logical recovery-table lookup; no statement about hardware cache events follows. For a mismatch at j after a uniform prefix, each start before j and after the tested start includes the same class change within its WIDTH bytes. Skip only probes. Preserve scalar transitions, delayed acceptance and native EOF. Reset the bound at every new match.
+
+The 2x2 tests lookup-first versus class-first and fresh probes versus local failure reuse. Timed controls include the frozen C and a common-source reconstruction of it, plus ordinary scalar dense A. Enforce identical exact successful block positions and scalar counts in all census arms, same raw endpoints and pattern and exact owned ID arrays. Census separately from timing. Only time a vocabulary if the frozen census has overlapping probes. Output ns paired per round, medians by document and then across documents. Two machines rerun the same documents.

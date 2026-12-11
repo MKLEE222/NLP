@@ -176,64 +176,184 @@ mod shared_batch {
         w
     }
 
-    fn measure<const ARM: usize>(m: &Matcher, regex: &Regex, flags: &[bool], bpe: &BytePairEncoding,
-                                text: &str, reps: usize, full: bool) -> u128 {
-        let t = Instant::now();
-        for _ in 0..reps {
-            if full { black_box(encode::<ARM>(m, regex, flags, bpe, black_box(text))); }
-            else { visit::<ARM>(m, regex, flags, black_box(text), |piece| { black_box(piece); }); }
+
+    #[derive(Default)]
+    struct Audit {
+        scalar: usize,
+        probes: usize,
+        classes: usize,
+        loads: usize,
+        no_class: usize,
+        no_row: usize,
+        mixed: usize,
+        covered: usize,
+        covered_loads: usize,
+        skipped: usize,
+        successes: Vec<(usize, usize)>,
+        piece: usize,
+    }
+
+    #[inline]
+    fn classify<const COUNT: bool>(b: u8, a: &mut Audit) -> Option<usize> {
+        if COUNT { a.classes += 1; }
+        byte_class(b)
+    }
+
+    #[inline]
+    fn probe<const CLASS_FIRST: bool, const REUSE: bool, const COUNT: bool>(
+        m: &Matcher, text: &str, a: &mut Audit,
+    ) -> (usize, PatternID) {
+        let bytes = text.as_bytes();
+        let dfa = &m.dfa;
+        let mut q = dfa.start_state_forward(&Input::new(text).anchored(Anchored::Yes)).unwrap();
+        let (mut pos, mut stop) = (0, 0);
+        let mut accept = None;
+        while pos < bytes.len() {
+            if let Some(block) = bytes.get(pos..pos + WIDTH) {
+                let covered = (COUNT || REUSE) && pos < stop;
+                if REUSE && covered {
+                    if COUNT { a.skipped += 1; }
+                } else {
+                    if COUNT { a.probes += 1; a.covered += covered as usize; }
+                    if let Some(class) = classify::<COUNT>(block[0], a) {
+                        let row = |a: &mut Audit| {
+                            if COUNT { a.loads += 1; a.covered_loads += covered as usize; }
+                            let r = m.rows[q.as_usize() >> m.shift][class];
+                            if COUNT { a.no_row += r.is_none() as usize; }
+                            r
+                        };
+                        let different = |a: &mut Audit| block[1..].iter()
+                            .position(|&b| classify::<COUNT>(b, a) != Some(class));
+                        let (found, bad) = if CLASS_FIRST {
+                            let bad = different(a);
+                            (if bad.is_none() { row(a) } else { None }, bad)
+                        } else if let Some(e) = row(a) {
+                            let bad = different(a);
+                            (if bad.is_none() { Some(e) } else { None }, bad)
+                        } else { (None, None) };
+                        if let Some(k) = bad {
+                            if COUNT { a.mixed += 1; }
+                            // k indexes block[1..]. Keep the proof local to this match.
+                            if COUNT || REUSE { stop = stop.max(pos + k + 1); }
+                        }
+                        if let Some(e) = found {
+                            if COUNT { a.successes.push((a.piece, pos)); }
+                            if let Some((k, pattern)) = e.accept { accept = Some((pos + k, pattern)); }
+                            q = e.end;
+                            pos += WIDTH;
+                            continue;
+                        }
+                    } else if COUNT { a.no_class += 1; }
+                }
+            }
+            if COUNT { a.scalar += 1; }
+            q = dfa.next_state(q, bytes[pos]);
+            if dfa.is_match_state(q) { accept = Some((pos, dfa.match_pattern(q, 0))); }
+            if dfa.is_dead_state(q) { return accept.unwrap(); }
+            assert!(!dfa.is_quit_state(q));
+            pos += 1;
         }
-        t.elapsed().as_nanos() / reps as u128
+        q = dfa.next_eoi_state(q);
+        if dfa.is_match_state(q) { accept = Some((pos, dfa.match_pattern(q, 0))); }
+        accept.unwrap()
+    }
+
+    fn census(m: &Matcher, regex: &Regex, flags: &[bool], mut text: &str) -> [Audit; 4] {
+        let mut a: [Audit; 4] = std::array::from_fn(|_| Audit::default());
+        let mut stock = Work::default();
+        while !text.is_empty() {
+            let r = native(regex, text);
+            assert_eq!(m.raw::<2, true>(text, &mut stock), r);
+            assert_eq!(probe::<false,false,true>(m, text, &mut a[0]), r);
+            assert_eq!(probe::<false,true,true>(m, text, &mut a[1]), r);
+            assert_eq!(probe::<true,false,true>(m, text, &mut a[2]), r);
+            assert_eq!(probe::<true,true,true>(m, text, &mut a[3]), r);
+            for arm in &mut a { arm.piece += 1; }
+            let end = boundary(text, r, flags);
+            assert!(end > 0);
+            text = &text[end..];
+        }
+        assert_eq!((stock.scalar, stock.probes, stock.blocks), (a[0].scalar, a[0].probes, a[0].successes.len()));
+        for arm in &a[1..] {
+            assert_eq!(arm.scalar, a[0].scalar);
+            assert_eq!(arm.successes, a[0].successes);
+        }
+        a
+    }
+
+    fn experimental<const CLASS_FIRST: bool, const REUSE: bool>(
+        m: &Matcher, flags: &[bool], bpe: &BytePairEncoding, mut text: &str,
+    ) -> Vec<u32> {
+        let mut ids = Vec::with_capacity(text.len() / 4);
+        let mut scratch = Vec::new();
+        let mut a = Audit::default();
+        while !text.is_empty() {
+            let event = probe::<CLASS_FIRST,REUSE,false>(m, text, &mut a);
+            let end = boundary(text, event, flags);
+            bpe.research_append_backtrack(&text.as_bytes()[..end], &mut ids, &mut scratch);
+            text = &text[end..];
+        }
+        ids
     }
 
     pub fn run(pats: &[&str], regex: &Regex, flags: &[bool], bpe: &BytePairEncoding, panel: &Path) {
-        let start = Instant::now();
         let m = Matcher::new(pats);
-        println!("BATCH_TABLE,{},{},{}", m.rows.capacity() * std::mem::size_of_val(&m.rows[0]),
-                 m.dfa.memory_usage(), start.elapsed().as_nanos());
         for prefix in ["", "このバンドの運営会社である", " ", "'", "🦀", "\r\n"] {
-            for run in ["HK", "HKAA", "HKAAAAAA", "abcdefghijklmnopqrstuvwxyz", "abcdefgh",
-                        "123456789", "    ", "\t \t ", "あAAＡ"] {
+            for run in ["HK", "HKAA", "abcD", "abcde FGü", "12AB1234", "    ", "\t \t ", "あAAＡ"] {
                 for suffix in ["", "a", "!", "'s", "漢", "１", "\r\n"] {
-                    verify(&m, regex, flags, &format!("{prefix}{run}{suffix}"));
+                    census(&m, regex, flags, &format!("{prefix}{run}{suffix}"));
                 }
             }
         }
         let mut files: Vec<_> = std::fs::read_dir(panel).unwrap().map(|f| f.unwrap().path()).collect();
         files.sort();
-        let mut seed = std::env::var("BPE_BATCH_SEED").unwrap().parse::<u64>().unwrap();
+        let mut all = Vec::new();
+        let mut possible = 0;
         for file in files {
             let name = file.file_name().unwrap().to_str().unwrap();
+            if !name.starts_with("eng_Latn__") { continue; }
             let text = std::fs::read_to_string(&file).unwrap();
-            let w = verify(&m, regex, flags, &text);
-            let reference = encode::<3>(&m, regex, flags, bpe, &text);
-            assert_eq!(encode::<0>(&m, regex, flags, bpe, &text), reference);
-            assert_eq!(encode::<1>(&m, regex, flags, bpe, &text), reference);
-            assert_eq!(encode::<2>(&m, regex, flags, bpe, &text), reference);
-            for (arm, x) in w.iter().enumerate() {
-                assert_eq!(x.scalar + WIDTH * x.blocks, w[0].scalar);
-                println!("BATCH_WORK,{name},{arm},{},{},{},{},{}", text.len(), reference.len(),
-                         x.scalar, x.probes, x.blocks);
+            let stats = census(&m, regex, flags, &text);
+            possible += stats[0].covered;
+            let ids = encode::<3>(&m, regex, flags, bpe, &text);
+            assert_eq!(encode::<0>(&m, regex, flags, bpe, &text), ids);
+            assert_eq!(encode::<2>(&m, regex, flags, bpe, &text), ids);
+            assert_eq!(experimental::<false,true>(&m, flags, bpe, &text), ids);
+            assert_eq!(experimental::<true,false>(&m, flags, bpe, &text), ids);
+            assert_eq!(experimental::<true,true>(&m, flags, bpe, &text), ids);
+            for (arm, x) in stats.iter().enumerate() {
+                println!("FAIL_WORK,{name},{arm},{},{},{},{},{},{},{},{},{},{},{}", x.scalar,
+                         x.successes.len(), x.probes, x.classes, x.loads, x.no_class,
+                         x.no_row, x.mixed, x.covered, x.covered_loads, x.skipped);
             }
-            let reps = (160_000 / text.len().max(1)).clamp(3, 36);
-            for full in [false, true] {
-                for round in 0..11 {
-                    let mut order = [0, 1, 2, 3];
-                    for i in (1..order.len()).rev() {
-                        seed ^= seed << 13;
-                        seed ^= seed >> 7;
-                        seed ^= seed << 17;
-                        order.swap(i, seed as usize % (i + 1));
+            all.push((name.to_owned(), text));
+        }
+        if possible == 0 { println!("FAIL_NO_OVERLAP"); return; }
+        let mut seed = std::env::var("BPE_BATCH_SEED").unwrap().parse::<u64>().unwrap();
+        for (name, text) in all {
+            let reps = (180_000 / text.len().max(1)).clamp(3, 40);
+            for round in 0..15 {
+                let mut order = [0,1,2,3,4,5];
+                for i in (1..order.len()).rev() {
+                    seed ^= seed << 13;
+                    seed ^= seed >> 7;
+                    seed ^= seed << 17;
+                    order.swap(i, seed as usize % (i+1));
+                }
+                for arm in order {
+                    let t = Instant::now();
+                    for _ in 0..reps {
+                        let input = black_box(text.as_str());
+                        black_box(match arm {
+                            0 => encode::<0>(&m, regex, flags, bpe, input),
+                            1 => encode::<2>(&m, regex, flags, bpe, input),
+                            2 => experimental::<false,true>(&m, flags, bpe, input),
+                            3 => experimental::<true,false>(&m, flags, bpe, input),
+                            4 => experimental::<true,true>(&m, flags, bpe, input),
+                            _ => experimental::<false,false>(&m, flags, bpe, input),
+                        });
                     }
-                    for arm in order {
-                        let ns = match arm {
-                            0 => measure::<0>(&m, regex, flags, bpe, &text, reps, full),
-                            1 => measure::<1>(&m, regex, flags, bpe, &text, reps, full),
-                            2 => measure::<2>(&m, regex, flags, bpe, &text, reps, full),
-                            _ => measure::<3>(&m, regex, flags, bpe, &text, reps, full),
-                        };
-                        println!("BATCH_TIME,{name},{},{round},{arm},{ns}", full as usize);
-                    }
+                    println!("FAIL_TIME,{name},{round},{arm},{}", t.elapsed().as_nanos() / reps as u128);
                 }
             }
         }

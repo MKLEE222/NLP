@@ -4,7 +4,7 @@
 
 In English C reduces the scalar reads over B from 35,106 to 27,342 (cl100k) and 35,416 to 27,284 (o200k). This buys 1.1723–1.1875x frontend and 1.0562–1.0628x full-output speed over B. Frontend C is 1.0163–1.0260x faster than A, but full-output A/C is 0.9268–0.9380. Native D/C for full English output is 1.0579–1.0730. Therefore C makes the block strategy stronger and beats the native half-match in warm English testing, while scalar dense remains the fastest full English arm. Chinese, Japanese and Arabic see at most 228 fewer scalar reads out of about 33–60K versus B. Their narrow count improvement does not identify a reliable scanning speed gain.
 
-Extra summary tables occupy 205,184 and 350,848 bytes for cl100k/o200k. Dense transition storage is about 2.00 and 3.23 MB. Construction took about 26.5–50.9 ms. No hardware event or full cold session measurements. Ratios below are paired across rounds and then summarized by document; the two jobs reuse documents.
+Extra summary tables occupy 205,184 and 350,848 bytes for cl100k/o200k. Dense transition storage is about 2.00 and 3.23 MB. Combined dense DFA and recovery-table construction took about 26.5–50.9 ms. The original timer covered the entire constructor and does not isolate the incremental recovery-table build cost. No hardware event or full cold session measurements. Ratios below are paired across rounds and then summarized by document; the two jobs reuse documents.
 
 Columns: scalar counts A/B/C, block probes B/C, frontend ratios [B/C, A/C, D/C], full-output ratios [B/C, A/C, D/C].
 

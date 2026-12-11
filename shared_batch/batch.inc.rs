@@ -32,8 +32,7 @@ mod shared_batch {
     }
 
     impl Matcher {
-        fn new(patterns: &[&str]) -> Self {
-            let dfa = dense::Builder::new().build_many(patterns).unwrap();
+        fn from_dfa(dfa: dense::DFA<Vec<u32>>) -> Self {
             let start = dfa.start_state_forward(&Input::new("").anchored(Anchored::Yes)).unwrap();
             let mut reachable = BTreeSet::from([start]);
             let mut queue = vec![start];
@@ -176,64 +175,139 @@ mod shared_batch {
         w
     }
 
-    fn measure<const ARM: usize>(m: &Matcher, regex: &Regex, flags: &[bool], bpe: &BytePairEncoding,
-                                text: &str, reps: usize, full: bool) -> u128 {
-        let t = Instant::now();
-        for _ in 0..reps {
-            if full { black_box(encode::<ARM>(m, regex, flags, bpe, black_box(text))); }
-            else { visit::<ARM>(m, regex, flags, black_box(text), |piece| { black_box(piece); }); }
+    #[inline(never)]
+    fn consume_at(
+        text: &str, ends: &[usize], index: usize, bpe: &BytePairEncoding,
+        ids: &mut Vec<u32>, scratch: &mut Vec<u64>,
+    ) {
+        let start = if index == 0 { 0 } else { ends[index - 1] };
+        bpe.research_append_backtrack(text.as_bytes().get(start..ends[index]).unwrap(), ids, scratch);
+    }
+
+    fn record<const ARM: usize>(
+        matcher: &Matcher, regex: &Regex, flags: &[bool], text: &str, capacity: usize,
+    ) -> Vec<usize> {
+        let mut ends = Vec::with_capacity(capacity);
+        let mut end = 0;
+        visit::<ARM>(matcher, regex, flags, text, |piece| {
+            end += piece.len();
+            ends.push(end);
+        });
+        ends
+    }
+
+    fn materialize<const ARM: usize, const DEFER: bool>(
+        matcher: &Matcher, regex: &Regex, flags: &[bool], bpe: &BytePairEncoding,
+        text: &str, capacity: usize,
+    ) -> (Vec<usize>, Vec<u32>) {
+        let mut ends = Vec::with_capacity(capacity);
+        let mut ids = Vec::with_capacity(text.len() / 4);
+        let mut scratch = Vec::new();
+        let mut end = 0;
+        visit::<ARM>(matcher, regex, flags, text, |piece| {
+            end += piece.len();
+            ends.push(end);
+            if !DEFER {
+                consume_at(text, &ends, ends.len()-1, bpe, &mut ids, &mut scratch);
+            }
+        });
+        if DEFER {
+            for index in 0..ends.len() {
+                consume_at(text, &ends, index, bpe, &mut ids, &mut scratch);
+            }
         }
-        t.elapsed().as_nanos() / reps as u128
+        (ends, ids)
+    }
+
+    fn replay(bpe: &BytePairEncoding, text: &str, ends: &[usize]) -> Vec<u32> {
+        let mut ids = Vec::with_capacity(text.len() / 4);
+        let mut scratch = Vec::new();
+        for index in 0..ends.len() {
+            consume_at(text, ends, index, bpe, &mut ids, &mut scratch);
+        }
+        ids
+    }
+
+    fn scheduled<const ARM: usize>(
+        matcher: &Matcher, regex: &Regex, flags: &[bool], bpe: &BytePairEncoding, text: &str,
+        ends: &[usize], schedule: usize, reps: usize,
+    ) -> u128 {
+        let start = Instant::now();
+        for _ in 0..reps {
+            let input = black_box(text);
+            match schedule {
+                0 => { black_box(encode::<ARM>(matcher, regex, flags, bpe, input)); }
+                1 => { black_box(materialize::<ARM, false>(matcher, regex, flags, bpe, input, ends.len())); }
+                2 => { black_box(materialize::<ARM, true>(matcher, regex, flags, bpe, input, ends.len())); }
+                3 => { black_box(record::<ARM>(matcher, regex, flags, input, ends.len())); }
+                4 => { black_box(replay(bpe, input, black_box(ends))); }
+                _ => unreachable!(),
+            }
+        }
+        start.elapsed().as_nanos() / reps as u128
     }
 
     pub fn run(pats: &[&str], regex: &Regex, flags: &[bool], bpe: &BytePairEncoding, panel: &Path) {
-        let start = Instant::now();
-        let m = Matcher::new(pats);
-        println!("BATCH_TABLE,{},{},{}", m.rows.capacity() * std::mem::size_of_val(&m.rows[0]),
-                 m.dfa.memory_usage(), start.elapsed().as_nanos());
-        for prefix in ["", "このバンドの運営会社である", " ", "'", "🦀", "\r\n"] {
-            for run in ["HK", "HKAA", "HKAAAAAA", "abcdefghijklmnopqrstuvwxyz", "abcdefgh",
-                        "123456789", "    ", "\t \t ", "あAAＡ"] {
-                for suffix in ["", "a", "!", "'s", "漢", "１", "\r\n"] {
-                    verify(&m, regex, flags, &format!("{prefix}{run}{suffix}"));
+        let mut seed = std::env::var("BPE_BATCH_SEED").unwrap().parse::<u64>().unwrap();
+        fn random(seed: &mut u64) -> usize {
+            *seed ^= *seed << 13;
+            *seed ^= *seed >> 7;
+            *seed ^= *seed << 17;
+            *seed as usize
+        }
+
+        let mut matcher = None;
+        for round in 0..7 {
+            let combined_first = random(&mut seed) % 2;
+            for mode in [combined_first, 1-combined_first] {
+                let t = Instant::now();
+                let dfa = dense::Builder::new().build_many(black_box(pats)).unwrap();
+                let dense_ns = t.elapsed().as_nanos();
+                let table_start = Instant::now();
+                if mode == 1 {
+                    let m = Matcher::from_dfa(dfa);
+                    let table_ns = table_start.elapsed().as_nanos();
+                    black_box(&m);
+                    matcher = Some(m);
+                    println!("CON_BUILD,{round},{mode},{dense_ns},{table_ns}");
+                } else {
+                    black_box(&dfa);
+                    println!("CON_BUILD,{round},{mode},{dense_ns},0");
                 }
             }
         }
+        let matcher = matcher.unwrap();
         let mut files: Vec<_> = std::fs::read_dir(panel).unwrap().map(|f| f.unwrap().path()).collect();
         files.sort();
-        let mut seed = std::env::var("BPE_BATCH_SEED").unwrap().parse::<u64>().unwrap();
         for file in files {
-            let name = file.file_name().unwrap().to_str().unwrap();
+            let doc = file.file_name().unwrap().to_str().unwrap();
+            if !doc.starts_with("eng_Latn__") { continue; }
             let text = std::fs::read_to_string(&file).unwrap();
-            let w = verify(&m, regex, flags, &text);
-            let reference = encode::<3>(&m, regex, flags, bpe, &text);
-            assert_eq!(encode::<0>(&m, regex, flags, bpe, &text), reference);
-            assert_eq!(encode::<1>(&m, regex, flags, bpe, &text), reference);
-            assert_eq!(encode::<2>(&m, regex, flags, bpe, &text), reference);
-            for (arm, x) in w.iter().enumerate() {
-                assert_eq!(x.scalar + WIDTH * x.blocks, w[0].scalar);
-                println!("BATCH_WORK,{name},{arm},{},{},{},{},{}", text.len(), reference.len(),
-                         x.scalar, x.probes, x.blocks);
-            }
-            let reps = (160_000 / text.len().max(1)).clamp(3, 36);
-            for full in [false, true] {
-                for round in 0..11 {
-                    let mut order = [0, 1, 2, 3];
-                    for i in (1..order.len()).rev() {
-                        seed ^= seed << 13;
-                        seed ^= seed >> 7;
-                        seed ^= seed << 17;
-                        order.swap(i, seed as usize % (i + 1));
-                    }
-                    for arm in order {
-                        let ns = match arm {
-                            0 => measure::<0>(&m, regex, flags, bpe, &text, reps, full),
-                            1 => measure::<1>(&m, regex, flags, bpe, &text, reps, full),
-                            2 => measure::<2>(&m, regex, flags, bpe, &text, reps, full),
-                            _ => measure::<3>(&m, regex, flags, bpe, &text, reps, full),
-                        };
-                        println!("BATCH_TIME,{name},{},{round},{arm},{ns}", full as usize);
-                    }
+            verify(&matcher, regex, flags, &text);
+            let ends = record::<3>(&matcher, regex, flags, &text, 0);
+            let ids = encode::<3>(&matcher, regex, flags, bpe, &text);
+            let expected = (ends.clone(), ids.clone());
+            assert_eq!(replay(bpe, &text, &ends), ids);
+            assert_eq!(materialize::<0, false>(&matcher, regex, flags, bpe, &text, ends.len()), expected);
+            assert_eq!(materialize::<2, false>(&matcher, regex, flags, bpe, &text, ends.len()), expected);
+            assert_eq!(materialize::<0, true>(&matcher, regex, flags, bpe, &text, ends.len()), expected);
+            assert_eq!(materialize::<2, true>(&matcher, regex, flags, bpe, &text, ends.len()), expected);
+            assert_eq!(encode::<0>(&matcher, regex, flags, bpe, &text), ids);
+            assert_eq!(encode::<2>(&matcher, regex, flags, bpe, &text), ids);
+            println!("CON_DOC,{doc},{},{},{}", text.len(), ends.len(), ids.len());
+            let reps = (180_000 / text.len().max(1)).clamp(3, 40);
+            for round in 0..15 {
+                let mut order = [0,1,2,3,4,5,6,7,8,9];
+                for i in (1..order.len()).rev() { order.swap(i, random(&mut seed) % (i+1)); }
+                for task in order {
+                    let schedule = task / 2;
+                    let arm = task % 2;
+                    let ns = if arm == 0 {
+                        scheduled::<0>(&matcher, regex, flags, bpe, &text, &ends, schedule, reps)
+                    } else {
+                        scheduled::<2>(&matcher, regex, flags, bpe, &text, &ends, schedule, reps)
+                    };
+                    println!("CON_TIME,{doc},{round},{schedule},{arm},{ns}");
                 }
             }
         }

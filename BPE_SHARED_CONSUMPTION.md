@@ -1,0 +1,5 @@
+# Endpoint consumption ablation
+
+A is the scalar dense DFA, C uses exact width-four shared scans. Compare original fused execution, store-then-immediately-consume, and store-all-then-consume. Both stored paths return the observable ordered endpoint buffer and complete IDs, reserve the same per-document upper capacity before pushing, and use the same non-inlined slice replay routine. The reference boundary count is used for capacity only. Additional controls time recording alone and replaying the identical reference endpoint buffer twice.
+
+Report paired C minus A nanoseconds by document, with schedules randomized per round. Also report paired change from original to recorded-immediate, and from recorded-immediate to deferred. Two runners use the same eight English documents with different order seeds. Scope is warm single-core operation with cache policy and output unchanged. Dense-only and combined builds are interleaved. Both phases of the combined build have separate timers. No hardware events are required to identify a schedule interaction.

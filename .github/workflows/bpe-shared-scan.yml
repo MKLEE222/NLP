@@ -28,9 +28,9 @@ jobs:
           cp docs-A/* docs-B/* docs/
           test "$(find docs -type f | wc -l)" -eq 32
           for v in cl100k_base o200k_base; do
-            BPE_SHARED_SCAN_PANEL=docs work/bundle/bpe-router "$v" work/bundle docs 401 1 | tee "out/$v.log" "$GITHUB_STEP_SUMMARY"
-            test "$(rg -c '^SHARE_DOC,' "out/$v.log")" -eq 32
-            rg '^SHARE_TOTAL,' "out/$v.log"
+            BPE_SHARED_SCAN_PANEL=docs work/bundle/bpe-router "$v" work/bundle docs 401 1 | tee "out/$v.log" -a "$GITHUB_STEP_SUMMARY"
+            test "$(grep -c '^SHARE_DOC,' "out/$v.log")" -eq 32
+            grep '^SHARE_TOTAL,' "out/$v.log"
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

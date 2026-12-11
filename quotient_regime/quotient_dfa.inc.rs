@@ -760,7 +760,7 @@ pub mod quotient_dfa {
                 blk_to_final[blk] = fq as u16;
             }
 
-            let start_q = blk_to_final[block[0]] as usize;
+            let start_q = blk_to_final[block[0] as usize] as usize;
             assert!(start_q > max_live_match_q);
 
             let mut trans16 = vec![0u16; (max_state_q + 1) * 256];
@@ -775,7 +775,7 @@ pub mod quotient_dfa {
                     } else if !can_match_later[v] {
                         m_in[v] as u16
                     } else {
-                        blk_to_final[block[raw_to_live[v]]]
+                        blk_to_final[block[raw_to_live[v]] as usize]
                     };
                     trans16[fq * 256 + b] = nv;
                 }
@@ -783,7 +783,7 @@ pub mod quotient_dfa {
 
             // Verify Moore equivalence on every raw live state and every byte 0..=255.
             for (li, &u) in live_states.iter().enumerate() {
-                let fq = blk_to_final[block[li]] as usize;
+                let fq = blk_to_final[block[li] as usize] as usize;
                 assert_eq!(eoi_q[fq], m_eoi[u] as u16);
                 if fq <= max_live_match_q {
                     assert_eq!(state_to_pat[fq], m_in[u] - 1);
@@ -797,7 +797,7 @@ pub mod quotient_dfa {
                     } else if !can_match_later[v] {
                         m_in[v] as u16
                     } else {
-                        blk_to_final[block[raw_to_live[v]]]
+                        blk_to_final[block[raw_to_live[v]] as usize]
                     };
                     assert_eq!(trans16[fq * 256 + b], expected);
                 }

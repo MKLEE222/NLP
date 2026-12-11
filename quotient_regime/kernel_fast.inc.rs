@@ -17,15 +17,15 @@ impl Default for FastEagerScratch {
 /// for unconditional (zero-dependency) and prefix-covering nodes.
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AcFastEntry {
-    pub longest: ForestNodeId,
-    pub gate: u32, // u32::MAX if verify() reads zero predecessors; otherwise n.skip_len as u32
+struct AcFastEntry {
+    longest: ForestNodeId,
+    gate: u32, // u32::MAX if verify() reads zero predecessors; otherwise n.skip_len as u32
 }
 
 pub struct AdaptiveKernel {
-    pub root_step: [(ACNodeId, ForestNodeId); 256],
-    pub ac_fast: Vec<AcFastEntry>,
-    pub node_emit: Vec<u32>, // ((skip_len as u32) << 24) | repr_id.inner(), u32::MAX if fallback
+    root_step: [(ACNodeId, ForestNodeId); 256],
+    ac_fast: Vec<AcFastEntry>,
+    node_emit: Vec<u32>, // ((skip_len as u32) << 24) | repr_id.inner(), u32::MAX if fallback
     pub total_ac_nodes: usize,
     pub uncond_ac_nodes: usize,
 }

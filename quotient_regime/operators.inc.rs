@@ -335,26 +335,23 @@ mod quotient_ops {
             return;
         }
         if KERNEL >= 2 && (4..=16).contains(&b.len()) {
-            let try_spec = if KERNEL == 2 {
-                unsafe { *b.get_unchecked(0) } < 0x80
-            } else {
-                true
-            };
+            let b0 = unsafe { *b.get_unchecked(0) };
+            let try_spec = if KERNEL == 2 { b0 < 0x80 } else { true };
             if try_spec {
-                if let Some(t1) = g.bpe.next_match(b) {
+                if let Some(t1) = g.bpe.research_next_match(b) {
                     let l1 = g.bpe.token_len(t1);
                     if l1 < b.len() {
                         let rem = unsafe { b.get_unchecked(l1..) };
                         if rem.len() <= 8 {
                             if let Some(t2) = vocab.get_canonical_le8(rem) {
-                                if g.bpe.is_valid_token_pair(t1, t2) {
+                                if g.bpe.research_is_valid_token_pair(t1, t2) {
                                     out.push(t1);
                                     out.push(t2);
                                     return;
                                 }
                             }
                         }
-                        if unsafe { *b.get_unchecked(0) } < 0x80
+                        if b0 < 0x80
                             && g.bpe.research_append_seeded_budgeted(
                                 b,
                                 t1,

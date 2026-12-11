@@ -2,7 +2,7 @@ name: BPE Quotient & Stratified Operators Benchmark
 on:
   push:
     branches: [bpe-quotient-regime-operators]
-    paths: ['quotient_regime/**', '.github/workflows/bpe-quotient-regime.yml']
+    paths: ['quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
   workflow_dispatch:
 
 permissions:
@@ -98,7 +98,7 @@ jobs:
           merge-multiple: true
       - name: Evaluate calibration and held-out confirmation results
         run: |
-          python3 quotient_regime/evaluate.py logs > report.md
+          python3 quotient_regime/evaluate.py logs | tee report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

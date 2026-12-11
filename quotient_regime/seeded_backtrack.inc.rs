@@ -1,6 +1,16 @@
 // Appended to pinned rust-gems crates/bpe/src/byte_pair_encoding.rs alongside fused.inc.rs.
 
 impl BytePairEncoding {
+    #[inline(always)]
+    pub fn research_next_match(&self, text: &[u8]) -> Option<u32> {
+        self.next_match(text)
+    }
+
+    #[inline(always)]
+    pub fn research_is_valid_token_pair(&self, token1: u32, token2: u32) -> bool {
+        self.is_valid_token_pair(token1, token2)
+    }
+
     /// Seeded L-bounded backtracking that reuses already-computed `first_token` at byte 0.
     /// On budget exhaustion, truncates `out` back to initial length and returns `false`.
     #[inline]

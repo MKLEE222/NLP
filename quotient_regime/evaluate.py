@@ -1,4 +1,4 @@
-"""Evaluate quotient_regime calibration selection and 4-panel held-out confirmation."""
+"""Evaluate adaptive quotient_regime calibration selection and 4-panel held-out confirmation."""
 from collections import defaultdict
 import csv
 import json
@@ -18,16 +18,13 @@ CONTROLS = (
 )
 CANDIDATES = (
     "q123_sentinel",
-    "q123_smooth_ascii",
-    "q123_smooth_all",
-    "q1c_sentinel",
-    "q1c_smooth_ascii",
+    "a1_moore_only",
+    "a1_utf8_adapt",
+    "a12_lazy_memo",
+    "a123_moore_kfast",
+    "a123_adapt_kfast",
 )
-ALL_ARMS = CONTROLS + (
-    "q1_pure_eager",
-    "q1_coast_eager",
-    "q12_arena_eager",
-) + CANDIDATES
+ALL_ARMS = CONTROLS + CANDIDATES
 
 
 def cohort_of(suite: str, doc: str) -> str:
@@ -46,7 +43,6 @@ def parse_logs(logs: list[Path]):
     tables = {}
     verifies = {}
     docs = {}
-    # key -> [list of round ns values across all rounds]
     main_times = defaultdict(list)
     nc_times = defaultdict(list)
     front_times = defaultdict(list)
@@ -118,26 +114,43 @@ def main():
     seeds = sorted({s for (s, _, _, _) in docs})
     suites = sorted({suite for (_, suite, _, _) in docs})
 
-    print("# Quotient-Regime Operator Results\n")
+    print("# Adaptive-State Quotient-Regime Results\n")
     print(f"Runners: {', '.join(seeds)} | Suites: {', '.join(suites)}\n")
 
-    print("## 1. Automaton & Stratified Vocab Static Tables\n")
-    print("| Runner | Vocab | Raw states | Live states | Min states | Byte classes | Dense A bytes | Quotient bytes | Ratio (A/Q) | Vocab arena bytes | Verify strings / raw checks / non-canon |")
-    print("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    print("## 1. Automaton, Attractor & Unconditional-Gate Static Tables\n")
+    print("| Runner | Vocab | Raw | Live | Q1 Mealy | A1 Moore16 | DenseA B | Q1 B | A1 B | CJK3 triples | UTF2 pairs | AC uncond / total | Vocab arena B | Verify (strings / raw / non-canon) |")
+    print("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---|")
     for (s, v), vals in sorted(tables.items()):
-        raw_st, live_st, min_st, n_cls, da_b, q_b, q_ns, voc_b, voc_ns, pruned = vals
+        (
+            raw_st,
+            live_st,
+            q1_min,
+            _n_cls,
+            da_b,
+            q1_b,
+            _q1_ns,
+            voc_b,
+            _voc_ns,
+            a1_st,
+            a1_b,
+            cjk3_cnt,
+            utf2_cnt,
+            ac_tot,
+            ac_uncond,
+        ) = vals
         ver = verifies[s, v]
         print(
-            f"| {s} | {v} | {raw_st:,} | {live_st:,} | {min_st:,} | {n_cls} | "
-            f"{da_b:,} | {q_b:,} | {da_b / q_b:.2f}× | {voc_b:,} | {ver[0]:,} / {ver[1]:,} / {ver[2]} |"
+            f"| {s} | {v} | {raw_st:,} | {live_st:,} | {q1_min:,} | {a1_st:,} | "
+            f"{da_b:,} | {q1_b:,} | {a1_b:,} | {cjk3_cnt:,} | {utf2_cnt:,} | "
+            f"{ac_uncond:,} / {ac_tot:,} ({100.0 * ac_uncond / ac_tot:.1f}%) | "
+            f"{voc_b:,} | {ver[0]:,} / {ver[1]:,} / {ver[2]} |"
         )
 
-    # Select best candidate strictly on calibration
     chosen = {}
     if "calibration" in suites:
         print("\n## 2. Calibration Selection (vs `dense_a_eager`, Disjoint from Held-Out Panels)\n")
-        print("| Vocab | Candidate | Worst cohort median | Mean cohort median |")
-        print("|---|---|---:|---:|")
+        print("| Vocab | Candidate | Worst cohort median | Mean cohort median | vs `q123_sentinel` (mean) |")
+        print("|---|---|---:|---:|---:|")
         cal_docs_by_cohort = defaultdict(list)
         cal_all = sorted({d for (s, st, v, d) in docs if st == "calibration" and v == "cl100k_base"})
         for d in cal_all:
@@ -151,20 +164,24 @@ def main():
                     ratio_summary(m, seeds, ds, cand, lambda ts: ts["dense_a_eager"])["median"]
                     for ds in cal_docs_by_cohort.values()
                 ]
+                vs_q = [
+                    ratio_summary(m, seeds, ds, cand, lambda ts: ts["q123_sentinel"])["median"]
+                    for ds in cal_docs_by_cohort.values()
+                ]
                 score = (min(meds), sum(meds) / len(meds))
-                print(f"| {v} | `{cand}` | {score[0]:.3f}× | {score[1]:.3f}× |")
+                print(f"| {v} | `{cand}` | {score[0]:.3f}× | {score[1]:.3f}× | {sum(vs_q) / len(vs_q):.3f}× |")
                 if score > best_score:
                     best_score = score
                     best_c = cand
             chosen[v] = best_c
         print(f"\n**Frozen Calibration Selection:** cl100k_base -> `{chosen['cl100k_base']}`, o200k_base -> `{chosen['o200k_base']}`\n")
     else:
-        chosen = {v: "q123_smooth_ascii" for v in VOCABS}
+        chosen = {v: "a123_adapt_kfast" for v in VOCABS}
 
     heldout = [s for s in suites if s != "calibration"]
-    print("## 3. Held-Out Multi-Cohort Confirmation (Frozen Selection vs Strongest Non-Quotient Controls)\n")
-    print("| Vocab | Cohort | n | Frozen arm | vs Best control | Wins | P95 slow | vs DenseA+Eager | vs DenseA+BT | Q1 only | Q12/Q1 | Q123/Q12 | Runner medians (vs Best) |")
-    print("|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    print("## 3. Held-Out Multi-Cohort Confirmation (Frozen Selection vs Controls & Previous `q123_sentinel`)\n")
+    print("| Vocab | Cohort | n | Frozen arm | vs Best control | Wins | P95 slow | vs `q123_sentinel` | vs `DenseA+Eager` | A1 Moore/Q123 | +UTF8 | +Lazy | +KAdapt | Runner medians (vs Best) |")
+    print("|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|")
     all_summary = {}
     for v in VOCABS:
         cand = chosen[v]
@@ -176,26 +193,30 @@ def main():
                 by_coh[cohort_of(st, d)].append(d)
             for coh, ds in sorted(by_coh.items()):
                 r_best = ratio_summary(m, seeds, ds, cand, lambda ts: min(ts[c] for c in CONTROLS))
+                r_prev = ratio_summary(m, seeds, ds, cand, lambda ts: ts["q123_sentinel"])
                 r_dae = ratio_summary(m, seeds, ds, cand, lambda ts: ts["dense_a_eager"])
-                r_dab = ratio_summary(m, seeds, ds, cand, lambda ts: ts["dense_a_bt"])
-                r_q1 = ratio_summary(m, seeds, ds, "q1_pure_eager", lambda ts: ts["dense_a_eager"])
-                r_q12 = ratio_summary(m, seeds, ds, "q12_arena_eager", lambda ts: ts["q1_pure_eager"])
-                r_q123 = ratio_summary(m, seeds, ds, cand, lambda ts: ts["q12_arena_eager"])
+                r_m0 = ratio_summary(m, seeds, ds, "a1_moore_only", lambda ts: ts["q123_sentinel"])
+                r_m1 = ratio_summary(m, seeds, ds, "a1_utf8_adapt", lambda ts: ts["a1_moore_only"])
+                r_m2 = ratio_summary(m, seeds, ds, "a12_lazy_memo", lambda ts: ts["a1_utf8_adapt"])
+                r_m3 = ratio_summary(m, seeds, ds, "a123_adapt_kfast", lambda ts: ts["a12_lazy_memo"])
                 rmeds = " / ".join(f"{s}:{r_best['seed_medians'][s]:.3f}×" for s in seeds)
                 print(
                     f"| {v} | {coh} | {r_best['n']} | `{cand}` | "
                     f"**{r_best['median']:.3f}×** | {r_best['wins']}/{r_best['n']} | {r_best['p95_slow']:.3f}× | "
-                    f"{r_dae['median']:.3f}× | {r_dab['median']:.3f}× | "
-                    f"{r_q1['median']:.3f}× | {r_q12['median']:.3f}× | {r_q123['median']:.3f}× | {rmeds} |"
+                    f"**{r_prev['median']:.3f}×** | {r_dae['median']:.3f}× | "
+                    f"{r_m0['median']:.3f}× | {r_m1['median']:.3f}× | {r_m2['median']:.3f}× | {r_m3['median']:.3f}× | {rmeds} |"
                 )
                 all_summary[f"{v}:{coh}"] = dict(
-                    best=r_best["median"], wins=r_best["wins"], n=r_best["n"],
-                    vs_dense_a_eager=r_dae["median"], vs_dense_a_bt=r_dab["median"],
+                    best=r_best["median"],
+                    wins=r_best["wins"],
+                    n=r_best["n"],
+                    vs_q123=r_prev["median"],
+                    vs_dense_a_eager=r_dae["median"],
                 )
 
     print("\n## 4. Cache-Forced-OFF Held-Out Contrast\n")
-    nc_arms = ("nc_dense_a_bt", "nc_dense_a_eager", "nc_q123_sentinel", "nc_q123_smooth_ascii", "nc_q1c_smooth_ascii")
-    print("| Vocab | Cohort | n | nc_q123_sentinel / nc_dense_a_eager | nc_q123_smooth_ascii / nc_dense_a_eager | nc_q123_smooth_ascii / nc_dense_a_bt |")
+    nc_arms = ("nc_dense_a_bt", "nc_dense_a_eager", "nc_q123_sentinel", "nc_a123_moore_kfast", "nc_a123_adapt_kfast")
+    print("| Vocab | Cohort | n | nc_a123_moore / nc_dense_a_eager | nc_a123_adapt / nc_dense_a_eager | nc_a123_adapt / nc_q123_sentinel |")
     print("|---|---|---:|---:|---:|---:|")
     for v in VOCABS:
         for st in heldout:
@@ -205,14 +226,14 @@ def main():
             for d in st_docs:
                 by_coh[cohort_of(st, d)].append(d)
             for coh, ds in sorted(by_coh.items()):
-                r1 = ratio_summary(m, seeds, ds, "nc_q123_sentinel", lambda ts: ts["nc_dense_a_eager"])["median"]
-                r2 = ratio_summary(m, seeds, ds, "nc_q123_smooth_ascii", lambda ts: ts["nc_dense_a_eager"])["median"]
-                r3 = ratio_summary(m, seeds, ds, "nc_q123_smooth_ascii", lambda ts: ts["nc_dense_a_bt"])["median"]
+                r1 = ratio_summary(m, seeds, ds, "nc_a123_moore_kfast", lambda ts: ts["nc_dense_a_eager"])["median"]
+                r2 = ratio_summary(m, seeds, ds, "nc_a123_adapt_kfast", lambda ts: ts["nc_dense_a_eager"])["median"]
+                r3 = ratio_summary(m, seeds, ds, "nc_a123_adapt_kfast", lambda ts: ts["nc_q123_sentinel"])["median"]
                 print(f"| {v} | {coh} | {len(ds)} | {r1:.3f}× | {r2:.3f}× | {r3:.3f}× |")
 
-    print("\n## 5. Frontend-Only Held-Out Contrast (`Q1` Quotient vs `DenseA` & `meta::Regex` Half-Match)\n")
-    f_arms = ("f_split", "f_half", "f_dense_a", "f_q1_pure", "f_q1_coast")
-    print("| Vocab | Cohort | n | f_q1_pure / f_dense_a | f_q1_coast / f_dense_a | f_q1_pure / f_half | f_q1_pure / f_split |")
+    print("\n## 5. Frontend-Only Held-Out Contrast (`A1_moore16` & `A1_adapt` vs `DenseA`, `Q1_pure`, and `meta::Regex`)\n")
+    f_arms = ("f_split", "f_half", "f_dense_a", "f_q1_pure", "f_a1_moore16", "f_a1_adapt")
+    print("| Vocab | Cohort | n | f_a1_moore16 / f_dense_a | f_a1_adapt / f_dense_a | f_a1_adapt / f_q1_pure | f_a1_adapt / f_half |")
     print("|---|---|---:|---:|---:|---:|---:|")
     for v in VOCABS:
         for st in heldout:
@@ -222,11 +243,11 @@ def main():
             for d in st_docs:
                 by_coh[cohort_of(st, d)].append(d)
             for coh, ds in sorted(by_coh.items()):
-                r_da = ratio_summary(m, seeds, ds, "f_q1_pure", lambda ts: ts["f_dense_a"])["median"]
-                r_dac = ratio_summary(m, seeds, ds, "f_q1_coast", lambda ts: ts["f_dense_a"])["median"]
-                r_h = ratio_summary(m, seeds, ds, "f_q1_pure", lambda ts: ts["f_half"])["median"]
-                r_s = ratio_summary(m, seeds, ds, "f_q1_pure", lambda ts: ts["f_split"])["median"]
-                print(f"| {v} | {coh} | {len(ds)} | {r_da:.3f}× | {r_dac:.3f}× | {r_h:.3f}× | {r_s:.3f}× |")
+                r_m = ratio_summary(m, seeds, ds, "f_a1_moore16", lambda ts: ts["f_dense_a"])["median"]
+                r_a = ratio_summary(m, seeds, ds, "f_a1_adapt", lambda ts: ts["f_dense_a"])["median"]
+                r_q = ratio_summary(m, seeds, ds, "f_a1_adapt", lambda ts: ts["f_q1_pure"])["median"]
+                r_h = ratio_summary(m, seeds, ds, "f_a1_adapt", lambda ts: ts["f_half"])["median"]
+                print(f"| {v} | {coh} | {len(ds)} | {r_m:.3f}× | {r_a:.3f}× | {r_q:.3f}× | {r_h:.3f}× |")
 
     (out_dir / "summary.json").write_text(json.dumps({"chosen": chosen, "cohorts": all_summary}, indent=2) + "\n")
 

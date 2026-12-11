@@ -20,6 +20,11 @@ This experiment tests whether unifying exact DFA frontend minimization, stratifi
    - Theorem 4: At `i = 0` and `i = 1`, `longest_token_node` in `IncBpeTokenizer` requires zero `verify`/`search` checks; combined with 1-indexed sentinel `ws.eager[0] = FOREST_VIRTUAL_ROOT`, eliminates per-byte bounds checks and clear/push overhead.
    - Theorem 5 (`K_smooth_het`): For `4 <= L <= 16` misses, computes `t1 = bpe.next_match(b)` and checks canonical `t2` on `&b[len(t1)..]` in $O(1)$ (`CANON_BIT`) plus `is_valid_token_pair(t1, t2)`. Non-2-token ASCII misses run `t1`-seeded $L$-bounded backtracking (`limit = L`) falling back to linear $\mathcal{K}_{\text{eager}}^*$ on budget exhaustion.
 
+4. **Adaptive-State Extensions (`A1 + A2 + A3`, targeting isolated CJK/Arabic/table weaknesses):**
+   - **`A1` State-Ordered Unmasked 16-bit Moore Quotient (`AdaptiveMoore16`) + Machine-Verified UTF-8 `\p{Lo}` Attractor Loops:** Reorders Moore equivalence classes into contiguous bands (`0` dead sink, `1..=P` terminal matching sinks, `P+1..=max_live` live matching states, `> max_live` non-matching live states) using direct `(q << 8) + b` `u16` lookup (zero class table indirection, zero masking) and post-loop `state_to_pat` decoding. When a piece's leading byte enters multi-byte UTF-8 (`>= 0xC2`), verified `bmp_lo_mask` (`8 KiB`) and `utf2_lo_mask` (`240 B`) L1 bitmasks step 3-byte CJK and 2-byte Arabic letters at the stabilized attractor state in 1 codepoint per step.
+   - **`A2` Lazy `Dormant -> Active` Miss Memo (`AdaptiveMissMemo`):** Starts unallocated (`0` bytes, `0` memset) until the 4th eligible `4 <= L <= 32` miss, dynamically sizing (`128` vs `512` slots) without hurting `< 4096 B` tables or unrepeated CJK clauses.
+   - **`A3` Precomputed Unconditional-Gate & Packed-Emit AC Kernel (`AdaptiveKernel`):** Marks zero-dependency `IncBpeTokenizer` AC states (`verify()` reads zero predecessors) with `gate = u32::MAX` to skip `forest_data` pointer chases during scan and packs `(skip_len << 24) | repr_id` for single-read backward token emission.
+
 ## Non-Strawman Baseline & Confirmation Protocol
 
 Every candidate emits 100% identical `(raw_endpoint, pattern_id, piece_end)` and full `Vec<u32>` token IDs verified against pinned `tiktoken`, `bpe-openai`, and `meta::Regex`.

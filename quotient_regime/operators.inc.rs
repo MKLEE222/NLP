@@ -4,7 +4,7 @@
 mod quotient_ops {
     use super::{core, paper_model, CoreBPE, IncBpeTokenizer, Tokenizer};
     use bpe_openai::quotient_dfa::{Frontends, QuotientAutomaton};
-    use mtc_inc_bpe::{DemandScratch, FastEagerScratch};
+    use mtc_inc_bpe::{AdaptiveKernel, DemandScratch, FastEagerScratch};
     use rustc_hash::FxBuildHasher;
     use std::hash::BuildHasher;
     use std::hint::black_box;
@@ -320,83 +320,58 @@ mod quotient_ops {
     }
 
     #[inline(always)]
-    fn solve_smooth_miss<const KERNEL: usize>(
-        vocab: &ArenaVocab,
-        g: &Tokenizer,
+    fn solve_eager_choice<const USE_ADAPT_KERNEL: bool>(
         inc: &IncBpeTokenizer,
+        ak: &AdaptiveKernel,
         b: &[u8],
         out: &mut Vec<u32>,
         fast_ws: &mut FastEagerScratch,
-        old_ws: &mut DemandScratch,
-        bt_scratch: &mut Vec<u64>,
     ) {
-        if KERNEL == 0 {
-            inc.research_bytes::<false, false>(b, out, old_ws);
-            return;
+        if USE_ADAPT_KERNEL {
+            inc.research_bytes_adaptive(b, out, fast_ws, ak);
+        } else {
+            inc.research_bytes_fast(b, out, fast_ws);
         }
-        if KERNEL >= 2 && (4..=16).contains(&b.len()) {
-            let b0 = unsafe { *b.get_unchecked(0) };
-            let try_spec = if KERNEL == 2 { b0 < 0x80 } else { true };
-            if try_spec {
-                if let Some(t1) = g.bpe.research_next_match(b) {
-                    let l1 = g.bpe.token_len(t1);
-                    if l1 < b.len() {
-                        let rem = unsafe { b.get_unchecked(l1..) };
-                        if rem.len() <= 8 {
-                            if let Some(t2) = vocab.get_canonical_le8(rem) {
-                                if g.bpe.research_is_valid_token_pair(t1, t2) {
-                                    out.push(t1);
-                                    out.push(t2);
-                                    return;
-                                }
-                            }
-                        }
-                        if b0 < 0x80
-                            && g.bpe.research_append_seeded_budgeted(
-                                b,
-                                t1,
-                                out,
-                                bt_scratch,
-                                b.len(),
-                            )
-                        {
-                            return;
-                        }
-                    }
-                }
-            }
-        }
-        inc.research_bytes_fast(b, out, fast_ws);
     }
 
-    /// Unified Q12 / Q123 encoder with configurable Quotient coasting, Kernel mode, and Miss Memo.
-    /// KERNEL: 0 = original byte_eager, 1 = K_eager_star, 2 = K_smooth_ascii, 3 = K_smooth_all.
-    fn encode_quotient_unified<const COAST: bool, const KERNEL: usize, const MISS_MEMO: bool>(
+    /// Adaptive-state encoder (A1 + A2 + A3):
+    /// - FRONT_MODE: 0 = Q1_pure (Mealy), 1 = A1_moore16 (UTF8_ADAPT=false), 2 = A1_adapt (UTF8_ADAPT=true)
+    /// - LAZY_MEMO: false = >=4096 B fixed 512 slots (Q2), true = A2 dormant-until-4th-miss adaptive memo
+    /// - ADAPT_KERNEL: false = K_eager_star, true = A3 AdaptiveKernel (unconditional AC gates + packed emit)
+    fn encode_adaptive_unified<const FRONT_MODE: usize, const LAZY_MEMO: bool, const ADAPT_KERNEL: bool, const MISS_ENABLE: bool>(
         fe: &Frontends,
         vocab: &ArenaVocab,
-        g: &Tokenizer,
         inc: &IncBpeTokenizer,
+        ak: &AdaptiveKernel,
         text: &str,
     ) -> Vec<u32> {
         let mut out = Vec::with_capacity(text.len() / 4 + 8);
         let mut fast_ws = FastEagerScratch::default();
-        let mut old_ws = DemandScratch::default();
-        let mut bt_scratch = Vec::new();
-        let use_memo = MISS_MEMO && text.len() >= 4096;
-        let mut short_memo = if use_memo {
+
+        let fixed_active = MISS_ENABLE && !LAZY_MEMO && text.len() >= 4096;
+        let mut short_memo = if fixed_active {
             vec![ShortMiss::default(); 512]
         } else {
             Vec::new()
         };
-        let mut long_memo = if use_memo {
+        let mut long_memo = if fixed_active {
             vec![LongMiss::default(); 512]
         } else {
             Vec::new()
         };
+        let mut short_mask = if fixed_active { 511usize } else { 0usize };
+        let mut long_mask = if fixed_active { 511usize } else { 0usize };
+        let mut short_misses = 0u32;
+        let mut long_misses = 0u32;
+        let lazy_slots = if text.len() >= 16384 { 512usize } else { 128usize };
 
         let mut rest = text;
         while !rest.is_empty() {
-            let (piece, tail) = fe.quotient.next_piece::<COAST>(rest);
+            let (piece, tail) = match FRONT_MODE {
+                0 => fe.quotient.next_piece::<false>(rest),
+                1 => fe.moore16.next_piece::<false>(rest),
+                _ => fe.moore16.next_piece::<true>(rest),
+            };
             rest = tail;
             let b = piece.as_bytes();
             let len = b.len();
@@ -428,8 +403,8 @@ mod quotient_ops {
                     let word = pack_short(b);
                     if let Some(meta) = vocab.get_short_meta(word, len) {
                         out.push(meta & ID_MASK);
-                    } else if use_memo {
-                        let slot_idx = hash_short(word, len) & 511;
+                    } else if MISS_ENABLE && (!LAZY_MEMO && fixed_active || LAZY_MEMO && short_mask != 0) {
+                        let slot_idx = hash_short(word, len) & short_mask;
                         let hit = unsafe { *short_memo.get_unchecked(slot_idx) };
                         let expected_len = (len as u32) << 16;
                         if hit.word == word && (hit.pack & 0xFFFF_0000) == expected_len {
@@ -439,16 +414,7 @@ mod quotient_ops {
                             continue;
                         }
                         let start = out.len();
-                        solve_smooth_miss::<KERNEL>(
-                            vocab,
-                            g,
-                            inc,
-                            b,
-                            &mut out,
-                            &mut fast_ws,
-                            &mut old_ws,
-                            &mut bt_scratch,
-                        );
+                        solve_eager_choice::<ADAPT_KERNEL>(inc, ak, b, &mut out, &mut fast_ws);
                         unsafe {
                             *short_memo.get_unchecked_mut(slot_idx) = ShortMiss {
                                 word,
@@ -457,39 +423,35 @@ mod quotient_ops {
                             };
                         }
                     } else {
-                        solve_smooth_miss::<KERNEL>(
-                            vocab,
-                            g,
-                            inc,
-                            b,
-                            &mut out,
-                            &mut fast_ws,
-                            &mut old_ws,
-                            &mut bt_scratch,
-                        );
+                        let start = out.len();
+                        solve_eager_choice::<ADAPT_KERNEL>(inc, ak, b, &mut out, &mut fast_ws);
+                        if MISS_ENABLE && LAZY_MEMO {
+                            short_misses += 1;
+                            if short_misses == 4 {
+                                short_memo = vec![ShortMiss::default(); lazy_slots];
+                                short_mask = lazy_slots - 1;
+                                let slot_idx = hash_short(word, len) & short_mask;
+                                short_memo[slot_idx] = ShortMiss {
+                                    word,
+                                    out_start: start as u32,
+                                    pack: ((len as u32) << 16) | ((out.len() - start) as u32),
+                                };
+                            }
+                        }
                     }
                 }
                 _ => {
                     if let Some(id) = vocab.get_long(b) {
                         out.push(id);
-                    } else if use_memo && len <= 32 {
-                        let slot_idx = (FxBuildHasher.hash_one(b) as usize) & 511;
+                    } else if MISS_ENABLE && len <= 32 && ((!LAZY_MEMO && fixed_active) || (LAZY_MEMO && long_mask != 0)) {
+                        let slot_idx = (FxBuildHasher.hash_one(b) as usize) & long_mask;
                         let hit = unsafe { *long_memo.get_unchecked(slot_idx) };
                         if hit.key == b {
                             out.extend_from_within((hit.out_start as usize)..(hit.out_end as usize));
                             continue;
                         }
                         let start = out.len();
-                        solve_smooth_miss::<KERNEL>(
-                            vocab,
-                            g,
-                            inc,
-                            b,
-                            &mut out,
-                            &mut fast_ws,
-                            &mut old_ws,
-                            &mut bt_scratch,
-                        );
+                        solve_eager_choice::<ADAPT_KERNEL>(inc, ak, b, &mut out, &mut fast_ws);
                         unsafe {
                             *long_memo.get_unchecked_mut(slot_idx) = LongMiss {
                                 key: b,
@@ -498,16 +460,21 @@ mod quotient_ops {
                             };
                         }
                     } else {
-                        solve_smooth_miss::<KERNEL>(
-                            vocab,
-                            g,
-                            inc,
-                            b,
-                            &mut out,
-                            &mut fast_ws,
-                            &mut old_ws,
-                            &mut bt_scratch,
-                        );
+                        let start = out.len();
+                        solve_eager_choice::<ADAPT_KERNEL>(inc, ak, b, &mut out, &mut fast_ws);
+                        if MISS_ENABLE && LAZY_MEMO && len <= 32 {
+                            long_misses += 1;
+                            if long_misses == 4 {
+                                long_memo = vec![LongMiss::default(); lazy_slots];
+                                long_mask = lazy_slots - 1;
+                                let slot_idx = (FxBuildHasher.hash_one(b) as usize) & long_mask;
+                                long_memo[slot_idx] = LongMiss {
+                                    key: b,
+                                    out_start: start as u32,
+                                    out_end: out.len() as u32,
+                                };
+                            }
+                        }
                     }
                 }
             }
@@ -634,6 +601,7 @@ mod quotient_ops {
         c: &CoreBPE,
         g: &Tokenizer,
         inc: &IncBpeTokenizer,
+        ak: &AdaptiveKernel,
         fe: &Frontends,
         vocab_data: &ArenaVocab,
         vocab: &str,
@@ -652,6 +620,10 @@ mod quotient_ops {
         ];
         let mut named = vec![
             "a猫亚洲AVx".to_owned(),
+            "猫猫猫猫猫".to_owned(),
+            " 猫猫猫猫".to_owned(),
+            " نماذج اللغة الكبيرة الحديثة".to_owned(),
+            "الالالال".to_owned(),
             "HK".to_owned(),
             "HKa".to_owned(),
             "このバンドの運営会社であるHK".to_owned(),
@@ -660,7 +632,7 @@ mod quotient_ops {
             "ABc".repeat(6000),
             "hello world abcdefghijklmnop ".repeat(32),
             "\r\n  \r\n   x".to_owned(),
-            "\u{4dc0}\u{4dc1}\u{4dc2}".to_owned(),
+            "\u{4dc0}\u{4dc1}\u{4dc2}\u{4dc3}".to_owned(),
             "".to_owned(),
         ];
         for _ in 0..2000 {
@@ -673,7 +645,6 @@ mod quotient_ops {
 
         let mut raw_checked = 0usize;
         for text in &named {
-            // Check exact regex half-match equivalence on every piece split!
             let mut rem = text.as_str();
             while !rem.is_empty() {
                 let expected_raw = fe.native_half_raw(rem);
@@ -684,33 +655,40 @@ mod quotient_ops {
                     "{vocab} Q1_pure {rem:?}"
                 );
                 assert_eq!(
-                    fe.quotient.raw_usize::<true>(rem),
+                    fe.moore16.raw_usize::<false>(rem),
                     expected_raw,
-                    "{vocab} Q1_coast {rem:?}"
+                    "{vocab} A1_moore16 {rem:?}"
+                );
+                assert_eq!(
+                    fe.moore16.raw_usize::<true>(rem),
+                    expected_raw,
+                    "{vocab} A1_adapt {rem:?}"
                 );
                 let (p_ref, t_ref) = fe.dense_a.next_piece(rem);
                 let (p_q0, t_q0) = fe.quotient.next_piece::<false>(rem);
-                let (p_q1, t_q1) = fe.quotient.next_piece::<true>(rem);
+                let (p_m0, t_m0) = fe.moore16.next_piece::<false>(rem);
+                let (p_m1, t_m1) = fe.moore16.next_piece::<true>(rem);
                 assert_eq!(p_q0, p_ref);
                 assert_eq!(t_q0, t_ref);
-                assert_eq!(p_q1, p_ref);
-                assert_eq!(t_q1, t_ref);
+                assert_eq!(p_m0, p_ref);
+                assert_eq!(t_m0, t_ref);
+                assert_eq!(p_m1, p_ref);
+                assert_eq!(t_m1, t_ref);
                 raw_checked += 1;
                 rem = t_ref;
             }
             let expected = g.encode(text.as_str());
             assert_eq!(encode_dense_a_bt(c, fe, g, text), expected);
             assert_eq!(encode_frontend_eager::<0>(c, fe, inc, text), expected);
-            assert_eq!(encode_frontend_eager::<1>(c, fe, inc, text), expected);
-            assert_eq!(encode_frontend_eager::<2>(c, fe, inc, text), expected);
-            assert_eq!(encode_quotient_unified::<false, 0, true>(fe, vocab_data, g, inc, text), expected);
-            assert_eq!(encode_quotient_unified::<false, 1, true>(fe, vocab_data, g, inc, text), expected);
-            assert_eq!(encode_quotient_unified::<false, 2, true>(fe, vocab_data, g, inc, text), expected);
-            assert_eq!(encode_quotient_unified::<false, 3, true>(fe, vocab_data, g, inc, text), expected);
-            assert_eq!(encode_quotient_unified::<true, 1, true>(fe, vocab_data, g, inc, text), expected);
-            assert_eq!(encode_quotient_unified::<true, 2, true>(fe, vocab_data, g, inc, text), expected);
-            assert_eq!(encode_quotient_unified::<false, 1, false>(fe, vocab_data, g, inc, text), expected);
-            assert_eq!(encode_quotient_unified::<false, 2, false>(fe, vocab_data, g, inc, text), expected);
+            assert_eq!(encode_adaptive_unified::<0, false, false, true>(fe, vocab_data, inc, ak, text), expected);
+            assert_eq!(encode_adaptive_unified::<1, false, false, true>(fe, vocab_data, inc, ak, text), expected);
+            assert_eq!(encode_adaptive_unified::<2, false, false, true>(fe, vocab_data, inc, ak, text), expected);
+            assert_eq!(encode_adaptive_unified::<2, true, false, true>(fe, vocab_data, inc, ak, text), expected);
+            assert_eq!(encode_adaptive_unified::<1, true, true, true>(fe, vocab_data, inc, ak, text), expected);
+            assert_eq!(encode_adaptive_unified::<2, true, true, true>(fe, vocab_data, inc, ak, text), expected);
+            assert_eq!(encode_adaptive_unified::<0, false, false, false>(fe, vocab_data, inc, ak, text), expected);
+            assert_eq!(encode_adaptive_unified::<1, true, true, false>(fe, vocab_data, inc, ak, text), expected);
+            assert_eq!(encode_adaptive_unified::<2, true, true, false>(fe, vocab_data, inc, ak, text), expected);
         }
         println!(
             "Q_VERIFY,{vocab},{},{raw_checked},{}",
@@ -736,10 +714,11 @@ mod quotient_ops {
         };
         let fe = Frontends::from_last_recorded();
         let inc = paper_model(&c);
+        let ak = inc.build_adaptive_kernel();
         let vocab_data = ArenaVocab::new(&c, &g);
 
         println!(
-            "Q_TABLES,{vocab},{},{},{},{},{},{},{},{},{},{}",
+            "Q_TABLES,{vocab},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
             fe.quotient.raw_states,
             fe.quotient.live_states,
             fe.quotient.min_states,
@@ -749,10 +728,15 @@ mod quotient_ops {
             fe.quotient.build_ns,
             vocab_data.bytes_total,
             vocab_data.build_ns,
-            fe.quotient.raw_states - fe.quotient.min_states,
+            fe.moore16.min_states,
+            fe.moore16.table_bytes,
+            fe.moore16.cjk3_triples_enabled,
+            fe.moore16.utf2_pairs_enabled,
+            ak.total_ac_nodes,
+            ak.uncond_ac_nodes,
         );
 
-        verify_all_invariants(&c, &g, &inc, &fe, &vocab_data, vocab);
+        verify_all_invariants(&c, &g, &inc, &ak, &fe, &vocab_data, vocab);
 
         let mut files: Vec<_> = std::fs::read_dir(dir)
             .unwrap()
@@ -760,12 +744,6 @@ mod quotient_ops {
             .collect();
         files.sort_unstable();
 
-        // Arms:
-        // 0: tiktoken, 1: rust_gems, 2: flat_fused, 3: byte_eager,
-        // 4: dense_a_bt, 5: dense_a_eager,
-        // 6: q1_pure_eager, 7: q1_coast_eager, 8: q12_arena_eager,
-        // 9: q123_sentinel, 10: q123_smooth_ascii, 11: q123_smooth_all,
-        // 12: q1c_sentinel, 13: q1c_smooth_ascii
         let arm_names = [
             "tiktoken",
             "rust_gems",
@@ -773,14 +751,12 @@ mod quotient_ops {
             "byte_eager",
             "dense_a_bt",
             "dense_a_eager",
-            "q1_pure_eager",
-            "q1_coast_eager",
-            "q12_arena_eager",
             "q123_sentinel",
-            "q123_smooth_ascii",
-            "q123_smooth_all",
-            "q1c_sentinel",
-            "q1c_smooth_ascii",
+            "a1_moore_only",
+            "a1_utf8_adapt",
+            "a12_lazy_memo",
+            "a123_moore_kfast",
+            "a123_adapt_kfast",
         ];
 
         for file in files {
@@ -790,19 +766,18 @@ mod quotient_ops {
             let stock = g.encode(text.as_str());
             assert_eq!(stock, gold, "stock reference mismatch on {vocab} {name}");
 
-            // Check piece partitions against g.split() and exact IDs across ALL 14 cache-on + 4 cache-off arms.
             let stock_pieces: Vec<&str> = g.split(&text).collect();
             let mut rem = text.as_str();
             let mut idx = 0usize;
             while !rem.is_empty() {
                 let (pa, ta) = fe.dense_a.next_piece(rem);
-                let (pq0, tq0) = fe.quotient.next_piece::<false>(rem);
-                let (pq1, tq1) = fe.quotient.next_piece::<true>(rem);
+                let (pm0, tm0) = fe.moore16.next_piece::<false>(rem);
+                let (pm1, tm1) = fe.moore16.next_piece::<true>(rem);
                 assert_eq!(pa, stock_pieces[idx]);
-                assert_eq!(pq0, stock_pieces[idx]);
-                assert_eq!(pq1, stock_pieces[idx]);
-                assert_eq!(ta, tq0);
-                assert_eq!(tq0, tq1);
+                assert_eq!(pm0, stock_pieces[idx]);
+                assert_eq!(pm1, stock_pieces[idx]);
+                assert_eq!(ta, tm0);
+                assert_eq!(tm0, tm1);
                 rem = ta;
                 idx += 1;
             }
@@ -810,13 +785,13 @@ mod quotient_ops {
             let _ = collect_pieces_quotient::<false>(&fe.quotient, &text);
 
             for arm_idx in 0..arm_names.len() {
-                let got = run_arm(arm_idx, &c, &g, &inc, &fe, &vocab_data, &text);
+                let got = run_arm(arm_idx, &c, &g, &inc, &ak, &fe, &vocab_data, &text);
                 assert_eq!(got, gold, "{vocab} {name} {}", arm_names[arm_idx]);
             }
             assert_eq!(encode_dense_a_eager_nc(&c, &fe, &inc, &text), gold);
-            assert_eq!(encode_quotient_unified::<false, 1, false>(&fe, &vocab_data, &g, &inc, &text), gold);
-            assert_eq!(encode_quotient_unified::<false, 2, false>(&fe, &vocab_data, &g, &inc, &text), gold);
-            assert_eq!(encode_quotient_unified::<true, 2, false>(&fe, &vocab_data, &g, &inc, &text), gold);
+            assert_eq!(encode_adaptive_unified::<0, false, false, false>(&fe, &vocab_data, &inc, &ak, &text), gold);
+            assert_eq!(encode_adaptive_unified::<1, true, true, false>(&fe, &vocab_data, &inc, &ak, &text), gold);
+            assert_eq!(encode_adaptive_unified::<2, true, true, false>(&fe, &vocab_data, &inc, &ak, &text), gold);
 
             println!(
                 "Q_DOC,{suite},{vocab},{name},{},{},{}",
@@ -839,7 +814,7 @@ mod quotient_ops {
                 for arm_idx in order {
                     let t0 = Instant::now();
                     for _ in 0..reps {
-                        black_box(run_arm(arm_idx, &c, &g, &inc, &fe, &vocab_data, black_box(&text)));
+                        black_box(run_arm(arm_idx, &c, &g, &inc, &ak, &fe, &vocab_data, black_box(&text)));
                     }
                     let ns = t0.elapsed().as_nanos() / (reps as u128);
                     println!("Q_TIME,{suite},{vocab},{name},{round},{},{ns}", arm_names[arm_idx]);
@@ -851,8 +826,8 @@ mod quotient_ops {
                 "nc_dense_a_bt",
                 "nc_dense_a_eager",
                 "nc_q123_sentinel",
-                "nc_q123_smooth_ascii",
-                "nc_q1c_smooth_ascii",
+                "nc_a123_moore_kfast",
+                "nc_a123_adapt_kfast",
             ];
             for round in 0..rounds {
                 let mut order: Vec<usize> = (0..nc_names.len()).collect();
@@ -868,9 +843,9 @@ mod quotient_ops {
                         let res = match arm_idx {
                             0 => encode_dense_a_bt(&c, &fe, &g, black_box(&text)),
                             1 => encode_dense_a_eager_nc(&c, &fe, &inc, black_box(&text)),
-                            2 => encode_quotient_unified::<false, 1, false>(&fe, &vocab_data, &g, &inc, black_box(&text)),
-                            3 => encode_quotient_unified::<false, 2, false>(&fe, &vocab_data, &g, &inc, black_box(&text)),
-                            _ => encode_quotient_unified::<true, 2, false>(&fe, &vocab_data, &g, &inc, black_box(&text)),
+                            2 => encode_adaptive_unified::<0, false, false, false>(&fe, &vocab_data, &inc, &ak, black_box(&text)),
+                            3 => encode_adaptive_unified::<1, true, true, false>(&fe, &vocab_data, &inc, &ak, black_box(&text)),
+                            _ => encode_adaptive_unified::<2, true, true, false>(&fe, &vocab_data, &inc, &ak, black_box(&text)),
                         };
                         black_box(res);
                     }
@@ -880,7 +855,7 @@ mod quotient_ops {
             }
 
             // 3. Frontend-only paired timing
-            let f_names = ["f_split", "f_half", "f_dense_a", "f_q1_pure", "f_q1_coast"];
+            let f_names = ["f_split", "f_half", "f_dense_a", "f_q1_pure", "f_a1_moore16", "f_a1_adapt"];
             for round in 0..rounds {
                 let mut order: Vec<usize> = (0..f_names.len()).collect();
                 for i in (1..order.len()).rev() {
@@ -912,10 +887,18 @@ mod quotient_ops {
                                     r = t;
                                 }
                             }
+                            4 => {
+                                let mut r = s;
+                                while !r.is_empty() {
+                                    let (p, t) = fe.moore16.next_piece::<false>(r);
+                                    black_box(p);
+                                    r = t;
+                                }
+                            }
                             _ => {
                                 let mut r = s;
                                 while !r.is_empty() {
-                                    let (p, t) = fe.quotient.next_piece::<true>(r);
+                                    let (p, t) = fe.moore16.next_piece::<true>(r);
                                     black_box(p);
                                     r = t;
                                 }
@@ -935,6 +918,7 @@ mod quotient_ops {
         c: &CoreBPE,
         g: &Tokenizer,
         inc: &IncBpeTokenizer,
+        ak: &AdaptiveKernel,
         fe: &Frontends,
         vocab_data: &ArenaVocab,
         text: &str,
@@ -946,14 +930,12 @@ mod quotient_ops {
             3 => super::demand_doc::<false, false>(c, g, inc, text).0,
             4 => encode_dense_a_bt(c, fe, g, text),
             5 => encode_frontend_eager::<0>(c, fe, inc, text),
-            6 => encode_frontend_eager::<1>(c, fe, inc, text),
-            7 => encode_frontend_eager::<2>(c, fe, inc, text),
-            8 => encode_quotient_unified::<false, 0, true>(fe, vocab_data, g, inc, text),
-            9 => encode_quotient_unified::<false, 1, true>(fe, vocab_data, g, inc, text),
-            10 => encode_quotient_unified::<false, 2, true>(fe, vocab_data, g, inc, text),
-            11 => encode_quotient_unified::<false, 3, true>(fe, vocab_data, g, inc, text),
-            12 => encode_quotient_unified::<true, 1, true>(fe, vocab_data, g, inc, text),
-            _ => encode_quotient_unified::<true, 2, true>(fe, vocab_data, g, inc, text),
+            6 => encode_adaptive_unified::<0, false, false, true>(fe, vocab_data, inc, ak, text),
+            7 => encode_adaptive_unified::<1, false, false, true>(fe, vocab_data, inc, ak, text),
+            8 => encode_adaptive_unified::<2, false, false, true>(fe, vocab_data, inc, ak, text),
+            9 => encode_adaptive_unified::<2, true, false, true>(fe, vocab_data, inc, ak, text),
+            10 => encode_adaptive_unified::<1, true, true, true>(fe, vocab_data, inc, ak, text),
+            _ => encode_adaptive_unified::<2, true, true, true>(fe, vocab_data, inc, ak, text),
         }
     }
 }

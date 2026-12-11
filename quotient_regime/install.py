@@ -21,7 +21,7 @@ inc_bpe.write_text(
 )
 mtc_lib = work / "source/mtc/src/lib.rs"
 mtc_lib.write_text(
-    mtc_lib.read_text(encoding="utf-8") + "\npub use inc_bpe::FastEagerScratch;\n",
+    mtc_lib.read_text(encoding="utf-8") + "\npub use inc_bpe::{AdaptiveKernel, FastEagerScratch};\n",
     encoding="utf-8",
     newline="\n",
 )

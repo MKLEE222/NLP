@@ -15,6 +15,8 @@ done
 patch -s -d "$work/source/rust-gems/crates/bpe-openai" -p1 < "$base/endpoint_confirm/frontend.patch"
 cat "$base/native_critical_path/fused.inc.rs" "$base/bpe_router_loop/budget.inc.rs" \
   >> "$work/source/rust-gems/crates/bpe/src/byte_pair_encoding.rs"
+cp -R "$work/source/mtc" "$work/source/pristine"
+(cd "$work/source/pristine" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$work/upstream.sha256"
 python3 "$base/demand_chain/apply.py" "$work/source/mtc"
 cp -R "$base/native_critical_path/probe" "$work/"
 cp "$base/demand_chain/front.inc.rs" "$work/probe/src/"
@@ -24,7 +26,11 @@ for v in cl100k_base o200k_base; do
   gzip -dc "$work/source/rust-gems/crates/bpe-openai/data/$v.tiktoken.gz" > "$work/bundle/ranks/$v"
 done
 python3 "$base/dag/build.py" "$work"
+python3 "$base/g0/pristine.py" "$work"
+python3 "$base/cost/profile.py" "$work"
 cargo +1.100.1 build --locked --release --manifest-path "$work/probe/Cargo.toml"
+(cd "$work/source/pristine" && sha256sum --check --quiet ../../upstream.sha256)
+sha256sum "$work/upstream.sha256"
 cp "$work/probe/target/release/bpe-boundary-baseline" "$work/bundle/bpe-router"
 strip "$work/bundle/bpe-router"
 (cd "$work/bundle" && sha256sum bpe-router *.pattern ranks/* > SHA256SUMS)

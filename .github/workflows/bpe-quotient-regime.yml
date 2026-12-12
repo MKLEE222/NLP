@@ -1,8 +1,8 @@
-name: AC two-byte root-reset vs frozen Root3 dual
+name: Warm stability and separated stage probes
 on:
   push:
-    branches: [bpe-ac-pair-root-dual]
-    paths: ['ac_pair/**', 'dag/**', 'history/*.py', 'g0/**', 'root_seed/**', 'quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
+    branches: [bpe-stability-cost-1212]
+    paths: ['cost/**', 'dag/**', 'history/*.py', 'g0/**', 'root_seed/**', 'quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
           python3 g0/install.py
           python3 history/install.py
           python3 history/a1.py
-          sed -i '/python3 .*dag\/build.py/a\python3 "$base/ac_pair/build.py" "$work"' quotient_regime/build.sh
+
           bash quotient_regime/build.sh work-build
           mkdir -p build-audit
           objdump -Cd work-build/probe/target/release/bpe-boundary-baseline > build-audit/disassembly.txt || true
@@ -46,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [401, 973]
+        seed: [401, 973, 523, 811]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -55,7 +55,7 @@ jobs:
         with:
           name: quotient-bundle
           path: input
-      - name: Reconstruct byte-pinned calibration and four held-out panels
+      - name: Reconstruct byte-pinned calibration and four development panels
         run: |
           mkdir -p bundle docs-calibration docs-confirmation docs-fresh docs-gutenberg docs-wtq_tables
           tar -xzf input/native-bundle.tar.gz -C bundle
@@ -109,7 +109,8 @@ jobs:
           merge-multiple: true
       - name: Evaluate development only
         run: |
-          python3 ac_pair/report.py logs | tee report.md
+          set -eo pipefail
+          python3 cost/report.py logs | tee report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

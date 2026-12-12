@@ -23,6 +23,7 @@ cp "$base/native_critical_path/"*.pattern "$work/bundle/"
 for v in cl100k_base o200k_base; do
   gzip -dc "$work/source/rust-gems/crates/bpe-openai/data/$v.tiktoken.gz" > "$work/bundle/ranks/$v"
 done
+python3 "$base/dag/build.py" "$work"
 cargo +1.100.1 build --locked --release --manifest-path "$work/probe/Cargo.toml"
 cp "$work/probe/target/release/bpe-boundary-baseline" "$work/bundle/bpe-router"
 strip "$work/bundle/bpe-router"

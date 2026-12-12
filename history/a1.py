@@ -4,7 +4,7 @@ from pathlib import Path
 kernel = Path("quotient_regime/kernel_fast.inc.rs")
 src = kernel.read_text()
 start = src.index("    pub fn research_bytes_fast(")
-end = src.index("    /// Adaptive unconditional", start)
+end = src.index("    #[inline]", start)
 dual = src[start:end].replace("research_bytes_fast(", "a1_dual(")
 dual = dual.replace("        &self,", "        &self,\n        records: &mut Vec<(u32,u32)>,", 1)
 dual = dual.replace("        let len = b.len();", """        let len = b.len();

@@ -37,4 +37,4 @@ D counts **positions**, not distinct forest IDs or a universal decode lower boun
 The untimed probe uses nested Q = {n} ∪ {positive multiples of stride ≤ n}, in order endpoint, 8, 4, 2, 1. It counts actual residual solver calls after direct lookup, short-piece solving and memoization. The probe checks endpoint coverage against emitted ID count and all-prefix coverage against n. Positions reset per invocation. No multi-query execution times are inferred.
 
 
-Run `python3 history/replay.py path/to/results-401.zip path/to/results-973.zip` on the two original downloads from this run. The Actions summary includes the primary comparison, with supplemental controls recomputed from raw times.
+Run `python3 analysis/g2_history.py path/to/results-401.zip path/to/results-973.zip` on the two original downloads from this run. The Actions summary includes the primary comparison, with supplemental controls recomputed from raw times.

@@ -39,8 +39,8 @@ module = """
 """ + model.replace("fn pristine_model(", "pub(super) fn pristine_model(") + "\n    }\n"
 s = s[:start] + module + body + s[start:]
 s = s.replace("let inc = paper_model(&c);", "let inc = paper_model(&c);\n        let clean = upstream::pristine_model(&c);")
-s = s.replace("run_arm(arm_idx, &c,", "run_arm(arm_idx, &clean, &c,")
-s = s.replace("run_arm(arm, c,", "run_arm(arm, clean, c,")
+s = s.replace("run_arm(arm_idx, &c,", "run_arm(&clean, arm_idx, &c,")
+s = s.replace("run_arm(arm, c,", "run_arm(clean, arm, c,")
 s = s.replace("    fn run_arm(\n", "    fn run_arm(\n        clean: &pristine::IncBpeTokenizer,\n")
 s = s.replace('"official_flat",', '"official_flat", "pristine_matched", "pristine_tokenize",')
 s = s.replace("28,29];", "28,29,30,31];")
@@ -60,5 +60,5 @@ s = s.replace("            29 => super::encode", """            30 => if dense_t
                 out
             }
             29 => super::encode""")
-assert "28,29,30,31];" in s and s.count("run_arm(arm_idx, &clean") == 2
+assert "28,29,30,31];" in s and s.count("run_arm(&clean, arm_idx") == 2
 path.write_text(s)

@@ -1,8 +1,8 @@
-name: G2 Sentinel history ablation
+name: G2 A1 history and query closure
 on:
   push:
-    branches: [bpe-g2-sentinel-history]
-    paths: ['g0/**', 'root_seed/**', 'quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
+    branches: [bpe-g2-a1-query-closure]
+    paths: ['history/*.py', 'g0/**', 'root_seed/**', 'quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,7 @@ jobs:
           python3 root_seed/install.py
           python3 g0/install.py
           python3 history/install.py
+          python3 history/a1.py
           bash quotient_regime/build.sh work-build
           mkdir -p build-audit
           objdump -Cd work-build/probe/target/release/bpe-boundary-baseline > build-audit/disassembly.txt || true
@@ -107,8 +108,7 @@ jobs:
           merge-multiple: true
       - name: Evaluate development only
         run: |
-          sed -i 's/official_tokenize/forest_only/g;s/official_reuse/dual_history/g;s/density_root3/forest_only/g;s/density_a1 forest_only/density_a1 density_root3/g' g0/report.py
-          python3 g0/report.py logs | tee report.md
+          python3 history/paired.py logs | tee report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

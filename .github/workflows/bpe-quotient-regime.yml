@@ -58,7 +58,7 @@ jobs:
           python3 bpe_router_loop/panel.py calibration cache docs-calibration --manifest bpe_router_loop/calibration.json
           python3 bpe_router_loop/panel.py confirmation cache docs-confirmation --manifest bpe_router_loop/confirmation.json
           python3 demand_chain/fresh.py cache docs-fresh fresh.json
-          sed 's/(64,288,512,736)/(96,160,320,384,544,608,768,832)/' demand_chain/fresh.py > demand_chain/disjoint.py
+          sed 's/(64,288,512,736)/(128,192,352,416,576,640,800,864)/' demand_chain/fresh.py > demand_chain/disjoint.py
           python3 demand_chain/disjoint.py cache docs-disjoint disjoint.json
           test "$(ls docs-disjoint | wc -l)" = 32
           cmp fresh.json demand_chain/receipts/fresh-manifest.json

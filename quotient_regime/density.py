@@ -35,19 +35,19 @@ def ratio(key, baseline):
         values = []
         for rnd in range(rounds):
             t = times[key, seed, str(rnd)]
-            assert set(t) == set(CONTROLS + CANDIDATES + ("density_dispatch",))
-            values.append(min(t[a] for a in baseline) / t["density_dispatch"])
+            assert set(t) == set(CONTROLS + CANDIDATES + ("density_dispatch", "density_a1"))
+            values.append(min(t[a] for a in baseline) / t["density_a1"])
         paired.append(median(values))
     return median(paired)
 
-print("Full IDs, baseline time / dispatch time. Above 1 favors dispatch.")
+print("Full IDs, baseline time / density_a1 time. Above 1 favors dispatch.")
 print("Only disjoint uses new windows. Other panels are exploratory.\n")
-print("|Vocab|Group|N|Adaptive routes|Moore|Adaptive|Q123|Best external/six controls|Fastest old candidate each round|")
+print("|Vocab|Group|N|Adaptive routes|A1 scalar|A1 adaptive|Previous dispatch|Moore|Adaptive|Q123|Best external/six controls|Fastest old candidate each round|")
 print("|---|---|---:|---:|---:|---:|---:|---:|---:|")
 for (vocab, group), docs in sorted(groups.items()):
     count = sum(routes[k] == "true" for k in docs)
     print(f"|{vocab}|{group}|{len(docs)}|{count}|", end="")
-    for arms in (("a123_moore_kfast",), ("a123_adapt_kfast",), ("q123_sentinel",), CONTROLS, CANDIDATES):
+    for arms in (("a1_moore_only",), ("a1_utf8_adapt",), ("density_dispatch",), ("a123_moore_kfast",), ("a123_adapt_kfast",), ("q123_sentinel",), CONTROLS, CANDIDATES):
         values = [ratio(k, arms) for k in docs]
         print(f"{median(values):.3f} ({sum(x > 1 for x in values)}/{len(docs)})|", end="")
     print()

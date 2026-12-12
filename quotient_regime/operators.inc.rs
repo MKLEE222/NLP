@@ -758,6 +758,7 @@ mod quotient_ops {
             "a123_moore_kfast",
             "a123_adapt_kfast",
             "density_dispatch",
+            "density_a1",
         ];
 
         for file in files {
@@ -958,6 +959,10 @@ mod quotient_ops {
             11 => encode_adaptive_unified::<2, true, true, true>(fe, vocab_data, inc, ak, text),
             12 => {
                 let arm = if dense_triples(text) { 11 } else { 10 };
+                run_arm(arm, c, g, inc, ak, fe, vocab_data, text)
+            }
+            13 => {
+                let arm = if dense_triples(text) { 8 } else { 7 };
                 run_arm(arm, c, g, inc, ak, fe, vocab_data, text)
             }
             _ => unreachable!(),

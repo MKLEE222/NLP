@@ -1,8 +1,8 @@
-name: Density A1 and exact history crossover
+name: G0 official incremental API and matched kernel
 on:
   push:
-    branches: [bpe-density-root-history]
-    paths: ['root_seed/**', 'quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
+    branches: [bpe-g0-official-incremental]
+    paths: ['g0/**', 'root_seed/**', 'quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,7 @@ jobs:
         run: |
           rustup toolchain install 1.100.1 --profile minimal
           python3 root_seed/install.py
+          python3 g0/install.py
           bash quotient_regime/build.sh work-build
           mkdir -p build-audit
           objdump -Cd work-build/probe/target/release/bpe-boundary-baseline > build-audit/disassembly.txt || true
@@ -76,7 +77,7 @@ jobs:
           mkdir -p "out/${{ matrix.seed }}"
           cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
           grep -m1 'model name' /proc/cpuinfo > "out/${{ matrix.seed }}/cpu.txt"
-          for suite in calibration confirmation fresh gutenberg wtq_tables disjoint transfer; do
+          for suite in calibration transfer; do
             rounds=9
             if [[ "$suite" == calibration ]]; then rounds=7; fi
             for v in cl100k_base o200k_base; do
@@ -103,9 +104,9 @@ jobs:
           pattern: quotient-results-*
           path: logs
           merge-multiple: true
-      - name: Evaluate calibration and held-out confirmation results
+      - name: Evaluate development only
         run: |
-          python3 root_seed/crossover.py logs | tee report.md
+          python3 g0/report.py logs | tee report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

@@ -1,8 +1,8 @@
-name: AC two-byte root-reset vs frozen Root3 dual
+name: Certified 3+3 split vs frozen Root3 dual
 on:
   push:
-    branches: [bpe-ac-pair-root-dual]
-    paths: ['ac_pair/**', 'dag/**', 'history/*.py', 'g0/**', 'root_seed/**', 'quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
+    branches: [bpe-certified-split-dev-1212]
+    paths: ['split_dev/**', 'dag/**', 'history/*.py', 'g0/**', 'root_seed/**', 'quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
           python3 g0/install.py
           python3 history/install.py
           python3 history/a1.py
-          sed -i '/python3 .*dag\/build.py/a\python3 "$base/ac_pair/build.py" "$work"' quotient_regime/build.sh
+          sed -i '/python3 .*dag\/build.py/a\python3 "$base/split_dev/build.py" "$work"' quotient_regime/build.sh
           bash quotient_regime/build.sh work-build
           mkdir -p build-audit
           objdump -Cd work-build/probe/target/release/bpe-boundary-baseline > build-audit/disassembly.txt || true
@@ -109,7 +109,9 @@ jobs:
           merge-multiple: true
       - name: Evaluate development only
         run: |
-          python3 ac_pair/report.py logs | tee report.md
+          set -eo pipefail
+          cat logs/*/cpu.txt
+          python3 split_dev/report.py logs | tee report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

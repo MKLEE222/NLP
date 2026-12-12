@@ -66,6 +66,7 @@ G1 之后停止性能调参。G2 只允许分析和已登记消融。只有正�
 
 | 门/截止 | 主张及适用范围 | 执行/复核 | 协议与代码 SHA | 数据清单、Actions、原始回执 | 主表/图与段落 | 最强反证和处理 | 状态/日期 |
 |---|---|---|---|---|---|---|---|
+| G0 / 12-15 | 官方依赖与强化整文对照已接通（开发实测） | 内部复算，身份待登记 | [构建与适配](https://github.com/MKLEE222/NLP/commit/aa04df62a65c25c8aa425f7a3418515bc166e532) | [首轮](https://github.com/MKLEE222/NLP/actions/runs/48945744081) · [纯净依赖回放](https://github.com/MKLEE222/NLP/actions/runs/48947024411) · [复算与能力矩阵](https://github.com/MKLEE222/NLP/blob/27472e6ada3ad526e847d101fea901586ad6582d/G0_PRISTINE_RESULTS.md) | 表1、方法附录 | 复用同一面板，限暖态整文；官方路径核验通过，独立竞争归 G3 | 通过 / 12-12 |
 | G1 / 12-22 | 固定根恢复可复现 Sentinel 前缀活状态（相对原核的构造证明） | 内部复核，身份待登记 | [原生实现](https://github.com/MKLEE222/NLP/commit/87bf2611e5b8572f12617c2b54ef38d853341f3c) | [证明与成本](https://github.com/MKLEE222/NLP/blob/711e77641f24f91ff01c00ac5f1501a941237f98/analysis/ROOT_INTERACTION.md) | Method、附录 | 尚缺端到端正确性矩阵及单一版本锁定 | 待验 / 12-12 |
 | G2 / 12-29 | Density-A1 × Root2/3 已完成交叉实测，中日文开发面板支持增量 | 内部复算，身份待登记 | [复算代码](https://github.com/MKLEE222/NLP/blob/711e77641f24f91ff01c00ac5f1501a941237f98/analysis/interaction.py) | [双机回执](https://github.com/MKLEE222/NLP/actions/runs/48944573581) · [差中差](https://github.com/MKLEE222/NLP/blob/711e77641f24f91ff01c00ac5f1501a941237f98/analysis/ROOT_INTERACTION.md) | 图2、机制分析 | 英文跨机反向，日文交互有反例，限于条件增量 | 缩窄 / 12-12 |
 
@@ -73,8 +74,8 @@ G1 之后停止性能调参。G2 只允许分析和已登记消融。只有正�
 
 本次仅同步已完成的开发证据。第 3 节日程和第 4 节验收规则继续生效。[整合结果](https://github.com/MKLEE222/NLP/blob/af14e19c4b1502cdade87426b0c6c2e5c9e39e4f/ROOT_DENSITY_RESULTS.md)中的 24 份校准、100 份既有文档和 32 个 transfer 窗口全部登记为开发数据。两台运行器读取相同文本。结果归档在 Actions，复算页列出原 ZIP 校验值，过期前需落实持久保存。
 
-- G0 优先核实 ModelTC 官方完整输出路径与上游版本，列清相对自写 byte_eager 的差异。主命题限定为固定词表、合法 UTF-8 普通整文与完整 ID 输出，在预登记独立来源上同时战胜官方路径和最强可部署对照，按第 4 节主指标判定。
-- G1 已有整合实现。只在开发证据内选择单一实现，明确冷启动、内存、正确性和回退。当前三字节记录无整行重复，字段拆分将额外种子载荷由 1.75 降至 1.25 MiB，未实测独立部署 RSS 降幅。
+- G0 已核实 ModelTC 0.9.2（6fcbe980ebb77c0e840169eefe9a368fae547bab）公开 API 与未改源码的独立依赖，同一二进制中保留扩展版。开发面板上 Density-A1 和 Density-Root3 各自对 pristine_matched 均为 128/128；Root3 对 A1 为 102/128，日文和阿拉伯文各有回退组。G3 保留 pristine_matched、official_matched、official_flat、内部强对照与原生公开路径。主命题限定为固定词表、合法 UTF-8 普通整文与完整 ID 输出，在预登记独立来源上同时战胜官方路径和最强可部署对照，按第 4 节主指标判定。
+- G1 已有整合实现和[规范分支下省去逐前缀 token 记录的条件证明](https://github.com/MKLEE222/NLP/blob/27472e6ada3ad526e847d101fea901586ad6582d/G0_PRISTINE_RESULTS.md)。只在开发证据内选择单一实现，明确冷启动、内存、正确性和回退。当前三字节记录无整行重复，字段拆分将额外种子载荷由 1.75 降至 1.25 MiB，未实测独立部署 RSS 降幅。
 - G2 将“在选定前端上有净增量”和“换前端后增量进一步扩大”分列。前者看同源配对时间，后者看同轮绝对时间差中差。补识别成本、实际入核工作与失败案例。入口不确定性仍为假说，跨阶段比较不能证明因果。
 - G3 保留一次开封。两台平台分别报告；新来源、独立簇、实用门槛与持久化回执方案齐备后再执行。G4、G5 依第 3 节交稿与裁决。
 

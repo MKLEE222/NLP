@@ -1,8 +1,8 @@
-name: BPE document density paired trial
+name: BPE exact root seed
 on:
   push:
-    branches: [bpe-run-density-trial]
-    paths: ['quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
+    branches: [bpe-exact-root-seed]
+    paths: ['root_seed/**', 'quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,7 @@ jobs:
       - name: Install pinned Rust and build quotient_regime bundle
         run: |
           rustup toolchain install 1.100.1 --profile minimal
+          python3 root_seed/install.py
           bash quotient_regime/build.sh work-build
           mkdir -p build-audit
           objdump -Cd work-build/probe/target/release/bpe-boundary-baseline > build-audit/disassembly.txt || true
@@ -101,7 +102,7 @@ jobs:
           merge-multiple: true
       - name: Evaluate calibration and held-out confirmation results
         run: |
-          python3 quotient_regime/density.py logs | tee report.md
+          python3 root_seed/report.py logs | tee report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

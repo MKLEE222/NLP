@@ -757,11 +757,13 @@ mod quotient_ops {
             "a12_lazy_memo",
             "a123_moore_kfast",
             "a123_adapt_kfast",
+            "density_dispatch",
         ];
 
         for file in files {
             let name = file.file_name().unwrap().to_str().unwrap();
             let text = std::fs::read_to_string(&file).unwrap();
+            println!("Q_ROUTE,{suite},{vocab},{name},{}", dense_triples(&text));
             let gold = c.encode_ordinary(&text);
             let stock = g.encode(text.as_str());
             assert_eq!(stock, gold, "stock reference mismatch on {vocab} {name}");
@@ -912,6 +914,24 @@ mod quotient_ops {
         }
     }
 
+    // Sample four spans without decoding or touching the tokenizer state.
+    // Require at least 1/3 of sampled bytes in adjacent 3-byte characters.
+    fn dense_triples(text: &str) -> bool {
+        let bytes = text.as_bytes();
+        if bytes.len() < 128 {
+            return false;
+        }
+        let mut pairs = 0usize;
+        for i in 0..4 {
+            let start = i * ((bytes.len() - 32) / 3);
+            let window = &bytes[start..start + 32];
+            for j in 0..29 {
+                pairs += ((window[j] & 0xf0 == 0xe0) & (window[j + 3] & 0xf0 == 0xe0)) as usize;
+            }
+        }
+        pairs >= 13
+    }
+
     #[inline(never)]
     fn run_arm(
         arm_idx: usize,
@@ -935,7 +955,12 @@ mod quotient_ops {
             8 => encode_adaptive_unified::<2, false, false, true>(fe, vocab_data, inc, ak, text),
             9 => encode_adaptive_unified::<2, true, false, true>(fe, vocab_data, inc, ak, text),
             10 => encode_adaptive_unified::<1, true, true, true>(fe, vocab_data, inc, ak, text),
-            _ => encode_adaptive_unified::<2, true, true, true>(fe, vocab_data, inc, ak, text),
+            11 => encode_adaptive_unified::<2, true, true, true>(fe, vocab_data, inc, ak, text),
+            12 => {
+                let arm = if dense_triples(text) { 11 } else { 10 };
+                run_arm(arm, c, g, inc, ak, fe, vocab_data, text)
+            }
+            _ => unreachable!(),
         }
     }
 }

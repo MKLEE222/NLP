@@ -1,7 +1,7 @@
-name: BPE Quotient & Stratified Operators Benchmark
+name: BPE document density paired trial
 on:
   push:
-    branches: [bpe-quotient-regime-operators]
+    branches: [bpe-run-density-trial]
     paths: ['quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
   workflow_dispatch:
 
@@ -58,6 +58,9 @@ jobs:
           python3 bpe_router_loop/panel.py calibration cache docs-calibration --manifest bpe_router_loop/calibration.json
           python3 bpe_router_loop/panel.py confirmation cache docs-confirmation --manifest bpe_router_loop/confirmation.json
           python3 demand_chain/fresh.py cache docs-fresh fresh.json
+          sed 's/(64,288,512,736)/(96,160,320,384,544,608,768,832)/' demand_chain/fresh.py > demand_chain/disjoint.py
+          python3 demand_chain/disjoint.py cache docs-disjoint disjoint.json
+          test "$(ls docs-disjoint | wc -l)" = 32
           cmp fresh.json demand_chain/receipts/fresh-manifest.json
           curl -fsSL --retry 2 --max-time 90 https://raw.githubusercontent.com/nltk/nltk_data/5f09e470fe339e1a119dd174ca284129a3c7a5bb/packages/corpora/gutenberg.zip -o gutenberg.zip
           python3 shared_batch/english_panel.py gutenberg.zip docs-gutenberg gutenberg.json
@@ -69,7 +72,7 @@ jobs:
           mkdir -p "out/${{ matrix.seed }}"
           cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
           grep -m1 'model name' /proc/cpuinfo > "out/${{ matrix.seed }}/cpu.txt"
-          for suite in calibration confirmation fresh gutenberg wtq_tables; do
+          for suite in calibration confirmation fresh gutenberg wtq_tables disjoint; do
             rounds=9
             if [[ "$suite" == calibration ]]; then rounds=7; fi
             for v in cl100k_base o200k_base; do
@@ -98,12 +101,12 @@ jobs:
           merge-multiple: true
       - name: Evaluate calibration and held-out confirmation results
         run: |
-          python3 quotient_regime/evaluate.py logs | tee report.md
+          python3 quotient_regime/density.py logs | tee report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: quotient-report
           path: |
             report.md
-            logs/summary.json
+            logs/*/disjoint.*.log
           retention-days: 30

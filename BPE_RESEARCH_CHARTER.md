@@ -19,7 +19,7 @@
 
 ## 2. 起跑线与资源上限
 
-- 保留 [Q123 历史结果](https://github.com/MKLEE222/NLP/blob/15521278730f402c04ee7c36025d7603a64d82ad/quotient_regime/RESULTS.md)、[密度分支](https://github.com/MKLEE222/NLP/commit/15521278730f402c04ee7c36025d7603a64d82ad)和 [Root 前缀恢复](https://github.com/MKLEE222/NLP/commit/21e445269689fd1593bd55b159e1ed77f253d144)。密度版为当前待挑战基座；Root2/3 是候选，尚未证明能叠加到密度版。已有 FLORES、Gutenberg、项目、表格及其已读窗口均视作开发资料，保留当时冻结结论，不再算本轮盲测。
+- 保留 [Q123 历史结果](https://github.com/MKLEE222/NLP/blob/15521278730f402c04ee7c36025d7603a64d82ad/quotient_regime/RESULTS.md)、[密度分支](https://github.com/MKLEE222/NLP/commit/15521278730f402c04ee7c36025d7603a64d82ad)和 [Root 前缀恢复](https://github.com/MKLEE222/NLP/commit/21e445269689fd1593bd55b159e1ed77f253d144)。Density-A1 为同源参照。Root2/3 已完成整合开发实测，Root3 在中日文上取得配对增量，跨前端的交互效应与整批收益随负载和运行器变化。详见第 5 节证据账。已有 FLORES、Gutenberg、项目、表格及其已读窗口均视作开发资料，保留当时冻结结论，不再算本轮盲测。
 - 只开一个整合实验族：密度前端 × 原核、Root2、Root3，加固定前端的匹配对照。若存在真正独立的新算子，最多用一次替换机会，须先登记它消去什么、所付代价和可否决预测。开发最多两轮；新想法进候补，不滚动推迟日期。
 - 不重启 [arm 5 默认替换](https://github.com/MKLEE222/NLP/blob/c1d6ea4746e6e1dd0e62c32abfbb5386f0670b09/BPE_ARM5_INDEPENDENT_RESULTS.md)、[任意入口两字节表](https://github.com/MKLEE222/NLP/blob/a98b21f8437e97f0b401aa6cf3ae2b9bbd85e6d7/BPE_UTF8_PAIR_DIRECT_RESULTS.md)或失败区间复用；旧 o200k Rule B 假阳性不得入正向汇总。只有具体新证据改变原失败原因才可另立项目。
 - 每道门设一名执行人、一名复核人，开工时填 GitHub 身份；同一人或同一流程的复算标作内部复核。未指定时由项目负责人负责裁决，不能虚构独立审计。
@@ -66,7 +66,17 @@ G1 之后停止性能调参。G2 只允许分析和已登记消融。只有正�
 
 | 门/截止 | 主张及适用范围 | 执行/复核 | 协议与代码 SHA | 数据清单、Actions、原始回执 | 主表/图与段落 | 最强反证和处理 | 状态/日期 |
 |---|---|---|---|---|---|---|---|
-| G_ / 日期 | 一句可反驳的话 | 身份 | 固定链接 | 固定链接 | 位置 | 一句 | 待验 |
+| G1 / 12-22 | 固定根恢复可复现 Sentinel 前缀活状态（相对原核的构造证明） | 内部复核，身份待登记 | [原生实现](https://github.com/MKLEE222/NLP/commit/87bf2611e5b8572f12617c2b54ef38d853341f3c) | [证明与成本](https://github.com/MKLEE222/NLP/blob/711e77641f24f91ff01c00ac5f1501a941237f98/analysis/ROOT_INTERACTION.md) | Method、附录 | 尚缺端到端正确性矩阵及单一版本锁定 | 待验 / 12-12 |
+| G2 / 12-29 | Density-A1 × Root2/3 已完成交叉实测，中日文开发面板支持增量 | 内部复算，身份待登记 | [复算代码](https://github.com/MKLEE222/NLP/blob/711e77641f24f91ff01c00ac5f1501a941237f98/analysis/interaction.py) | [双机回执](https://github.com/MKLEE222/NLP/actions/runs/48944573581) · [差中差](https://github.com/MKLEE222/NLP/blob/711e77641f24f91ff01c00ac5f1501a941237f98/analysis/ROOT_INTERACTION.md) | 图2、机制分析 | 英文跨机反向，日文交互有反例，限于条件增量 | 缩窄 / 12-12 |
+
+### 2026-12-12 进度更新与交接
+
+本次仅同步已完成的开发证据。第 3 节日程和第 4 节验收规则继续生效。[整合结果](https://github.com/MKLEE222/NLP/blob/af14e19c4b1502cdade87426b0c6c2e5c9e39e4f/ROOT_DENSITY_RESULTS.md)中的 24 份校准、100 份既有文档和 32 个 transfer 窗口全部登记为开发数据。两台运行器读取相同文本。结果归档在 Actions，复算页列出原 ZIP 校验值，过期前需落实持久保存。
+
+- G0 优先核实 ModelTC 官方完整输出路径与上游版本，列清相对自写 byte_eager 的差异。主命题限定为固定词表、合法 UTF-8 普通整文与完整 ID 输出，在预登记独立来源上同时战胜官方路径和最强可部署对照，按第 4 节主指标判定。
+- G1 已有整合实现。只在开发证据内选择单一实现，明确冷启动、内存、正确性和回退。当前三字节记录无整行重复，字段拆分将额外种子载荷由 1.75 降至 1.25 MiB，未实测独立部署 RSS 降幅。
+- G2 将“在选定前端上有净增量”和“换前端后增量进一步扩大”分列。前者看同源配对时间，后者看同轮绝对时间差中差。补识别成本、实际入核工作与失败案例。入口不确定性仍为假说，跨阶段比较不能证明因果。
+- G3 保留一次开封。两台平台分别报告；新来源、独立簇、实用门槛与持久化回执方案齐备后再执行。G4、G5 依第 3 节交稿与裁决。
 
 最低成稿资产：图1从一段真实输入展示消去什么及何时回退；表1区分近邻任务、保证与成本；表2独立整文主结果；图2工作量与净收益是否同时迁移；表3冷暖成本、尾部与内存；附录含证明、正确性、失败账和复算命令。摘要最后写，只取通过的主张。私稿不随公开协议上传。
 

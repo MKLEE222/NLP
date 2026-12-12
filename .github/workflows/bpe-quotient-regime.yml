@@ -1,7 +1,7 @@
-name: BPE exact root seed
+name: Density A1 and exact history crossover
 on:
   push:
-    branches: [bpe-exact-root-seed]
+    branches: [bpe-density-root-history]
     paths: ['root_seed/**', 'quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
   workflow_dispatch:
 
@@ -62,6 +62,9 @@ jobs:
           sed 's/(64,288,512,736)/(128,192,352,416,576,640,800,864)/' demand_chain/fresh.py > demand_chain/disjoint.py
           python3 demand_chain/disjoint.py cache docs-disjoint disjoint.json
           test "$(ls docs-disjoint | wc -l)" = 32
+          sed "s@cache/'old'@cache/'fresh'@;s/(64,288,512,736)/(32,128,256,352,480,576,704,800)/" demand_chain/fresh.py > demand_chain/transfer.py
+          python3 demand_chain/transfer.py cache docs-transfer transfer.json
+          test "$(ls docs-transfer | wc -l)" = 32
           cmp fresh.json demand_chain/receipts/fresh-manifest.json
           curl -fsSL --retry 2 --max-time 90 https://raw.githubusercontent.com/nltk/nltk_data/5f09e470fe339e1a119dd174ca284129a3c7a5bb/packages/corpora/gutenberg.zip -o gutenberg.zip
           python3 shared_batch/english_panel.py gutenberg.zip docs-gutenberg gutenberg.json
@@ -73,7 +76,7 @@ jobs:
           mkdir -p "out/${{ matrix.seed }}"
           cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
           grep -m1 'model name' /proc/cpuinfo > "out/${{ matrix.seed }}/cpu.txt"
-          for suite in calibration confirmation fresh gutenberg wtq_tables disjoint; do
+          for suite in calibration confirmation fresh gutenberg wtq_tables disjoint transfer; do
             rounds=9
             if [[ "$suite" == calibration ]]; then rounds=7; fi
             for v in cl100k_base o200k_base; do
@@ -102,12 +105,12 @@ jobs:
           merge-multiple: true
       - name: Evaluate calibration and held-out confirmation results
         run: |
-          python3 root_seed/report.py logs | tee report.md
+          python3 root_seed/crossover.py logs | tee report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: quotient-report
           path: |
             report.md
-            logs/*/disjoint.*.log
+            logs/*/transfer.*.log
           retention-days: 30

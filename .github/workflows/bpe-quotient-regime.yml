@@ -1,7 +1,7 @@
-name: G0 official incremental API and matched kernel
+name: G0 pristine ModelTC matched dependency replay
 on:
   push:
-    branches: [bpe-g0-official-incremental]
+    branches: [bpe-g0-pristine-check]
     paths: ['g0/**', 'root_seed/**', 'quotient_regime/**', '!quotient_regime/*.md', '.github/workflows/bpe-quotient-regime.yml']
   workflow_dispatch:
 

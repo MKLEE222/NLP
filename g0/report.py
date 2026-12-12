@@ -2,7 +2,7 @@ from pathlib import Path
 from collections import defaultdict
 from statistics import median
 import csv,sys
-arms='tiktoken rust_gems byte_eager dense_a_eager q123_sentinel density_a1 density_root3 official_tokenize official_reuse official_matched official_flat'.split()
+arms='tiktoken rust_gems byte_eager dense_a_eager q123_sentinel density_a1 density_root3 official_tokenize official_reuse official_matched official_flat pristine_matched pristine_tokenize'.split()
 print('Time(ref)/time(density_root3); '+str(arms))
 for path in sorted(Path(sys.argv[1]).glob('*/*.log')):
  t=defaultdict(dict)

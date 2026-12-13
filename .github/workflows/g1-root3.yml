@@ -1,0 +1,40 @@
+name: G1 Density-Root3 ordinary regression
+on:
+  push:
+    branches: [bpe-g1-root3-rule-b-regression]
+    paths: ['g1/**', '.github/workflows/g1-root3.yml', 'quotient_regime/**', 'root_seed/**', 'g0/**', 'history/**', 'dag/**', 'cost/**', 'native_critical_path/**', 'demand_chain/**', 'bpe_router_loop/**', 'endpoint_confirm/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build the pinned harness with the regression driver
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          python3 root_seed/install.py
+          python3 g0/install.py
+          python3 history/install.py
+          python3 history/a1.py
+          sed -i '/^cargo +.* build /i python3 "$base/g1/rule_b.py" "$work"' quotient_regime/build.sh
+          bash quotient_regime/build.sh work-build
+          cd work-build/bundle
+          sha256sum -c SHA256SUMS
+      - name: Compare complete ordered IDs and verify negative controls
+        run: |
+          set -euo pipefail
+          cd work-build
+          for v in cl100k_base o200k_base; do
+            BPE_QUOTIENT_SUITE=rule_b bundle/bpe-router "$v" bundle rule_cases 401 1 | tee "$v.log"
+            test "$(grep -c "^RULE_PASS,$v," "$v.log")" = 49
+            grep -q "^RULE_PASS,$v,.*true$" "$v.log"
+            grep -q "^RULE_PASS,$v,.*false$" "$v.log"
+          done
+          test "$(grep -c '^RULE_NEGATIVE,o200k_base,' o200k_base.log)" = 2

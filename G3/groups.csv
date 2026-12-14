@@ -1,0 +1,7 @@
+source,group,scope,clusters,reserve
+S1,N1,English prose,64,16
+S1,N2,Chinese prose,64,16
+S1,N3,Japanese prose,64,16
+S1,N4,Arabic prose,64,16
+S2,C1,Python source,64,16
+S2,C2,structured JSON,64,16

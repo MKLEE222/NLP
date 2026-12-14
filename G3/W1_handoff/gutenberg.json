@@ -1,0 +1,133 @@
+{
+  "archive_sha256": "2d3c3ab548c653944310f37f536443ec85d0a0ad855fcae217a0c9efdce2d611",
+  "windows": [
+    {
+      "name": "austen-emma__1",
+      "encoding": "utf-8",
+      "start": 295720,
+      "end": 299862,
+      "member_sha256": "71b0923d75fcf2f1faa897b22da8de8e2476d7478a2b22388eb58a3420e00215",
+      "sha256": "931a55446fd9b6239455b8c4232a72a9ffa820aff84347360f664635b24f1e10"
+    },
+    {
+      "name": "austen-emma__2",
+      "encoding": "utf-8",
+      "start": 591427,
+      "end": 595553,
+      "member_sha256": "71b0923d75fcf2f1faa897b22da8de8e2476d7478a2b22388eb58a3420e00215",
+      "sha256": "40be0c81f3c88962ecfdc9e3f3ed4c1d45b6c3841fdb109fe074786b0c6a1954"
+    },
+    {
+      "name": "bible-kjv__1",
+      "encoding": "utf-8",
+      "start": 1444229,
+      "end": 1448332,
+      "member_sha256": "3f56c9f0bbc796312aacc5fcb49a799f5c5f729f00db3f86bff26319a93bfede",
+      "sha256": "18369e89d1fb1af40f36bbdff948323597fa497ddbdad95acfb1aa01d4b0abec"
+    },
+    {
+      "name": "bible-kjv__2",
+      "encoding": "utf-8",
+      "start": 2888430,
+      "end": 2892554,
+      "member_sha256": "3f56c9f0bbc796312aacc5fcb49a799f5c5f729f00db3f86bff26319a93bfede",
+      "sha256": "010b636ef802414f658bbd15d531e5fd5f5949fa88814b868c928b09cb1907bb"
+    },
+    {
+      "name": "bryant-stories__1",
+      "encoding": "utf-8",
+      "start": 83172,
+      "end": 87273,
+      "member_sha256": "c87f2c50a00055010f02edb6bb643aabe2473465da7f62db43cb4cda1a1c768d",
+      "sha256": "722b8e5e2e79a9e5c86eab8637a2c3f42b4021bd6e8e7f05886fbce7ed891d17"
+    },
+    {
+      "name": "bryant-stories__2",
+      "encoding": "utf-8",
+      "start": 166362,
+      "end": 170509,
+      "member_sha256": "c87f2c50a00055010f02edb6bb643aabe2473465da7f62db43cb4cda1a1c768d",
+      "sha256": "21c6e0ff190f783103ccef43fd103d5b0257bd70ec88d0c4b65af6a040ef194d"
+    },
+    {
+      "name": "burgess-busterbrown__1",
+      "encoding": "utf-8",
+      "start": 28222,
+      "end": 32348,
+      "member_sha256": "7d8b1648ffeaa7268819c62852e5653f2f295528411c8c895ce3941581146331",
+      "sha256": "e7bdad775d4419066f0e4fe0a87f7db86f02f86e02da2d7ae2774ce1e4ac2256"
+    },
+    {
+      "name": "burgess-busterbrown__2",
+      "encoding": "utf-8",
+      "start": 56472,
+      "end": 60632,
+      "member_sha256": "7d8b1648ffeaa7268819c62852e5653f2f295528411c8c895ce3941581146331",
+      "sha256": "bf6743d52bb01d44969d58c1568e436c54a52343318268ba30a1901aa04966f3"
+    },
+    {
+      "name": "carroll-alice__1",
+      "encoding": "utf-8",
+      "start": 48140,
+      "end": 52274,
+      "member_sha256": "5ce9042c0d8536b072b61d4c7c4e6d70c72d9dbb5f3d816261326d9280749266",
+      "sha256": "62b933dc99055a294a656241232b072c2aea2052a61d07f3c657e9afb88cd96a"
+    },
+    {
+      "name": "carroll-alice__2",
+      "encoding": "utf-8",
+      "start": 96273,
+      "end": 100384,
+      "member_sha256": "5ce9042c0d8536b072b61d4c7c4e6d70c72d9dbb5f3d816261326d9280749266",
+      "sha256": "32e69fad1cb39118b833ae38a5bdf54f1fa41072547b5e7bf758ac01ad76918a"
+    },
+    {
+      "name": "chesterton-ball__1",
+      "encoding": "latin-1",
+      "start": 152490,
+      "end": 156645,
+      "member_sha256": "c6b6d4e8c09a3f49a09f37f4e47663d4d6f048b62d86c70ccafdfd8f27059a58",
+      "sha256": "c5f00afcc095957137d7f89a0d32598820c5a0f0ea0cce88c1e04c0c0d381781"
+    },
+    {
+      "name": "chesterton-ball__2",
+      "encoding": "latin-1",
+      "start": 305010,
+      "end": 309142,
+      "member_sha256": "c6b6d4e8c09a3f49a09f37f4e47663d4d6f048b62d86c70ccafdfd8f27059a58",
+      "sha256": "ad5132056d8428373d3a786c4a8aeba6d801c5207397799db6a892081adf26b1"
+    },
+    {
+      "name": "edgeworth-parents__1",
+      "encoding": "utf-8",
+      "start": 311731,
+      "end": 315891,
+      "member_sha256": "543b2162782f839b9917b88956acbd7507df37c543286c16c228b36dda0cf950",
+      "sha256": "09645d08b7d58fb3d46582262f5fe77166c3d194002943e9667a5e9044ba4af6"
+    },
+    {
+      "name": "edgeworth-parents__2",
+      "encoding": "utf-8",
+      "start": 623464,
+      "end": 627619,
+      "member_sha256": "543b2162782f839b9917b88956acbd7507df37c543286c16c228b36dda0cf950",
+      "sha256": "fbbe6e7bfd052231fb341d13c4053967cf6b13e93d5f7b2d3656bb148ec55881"
+    },
+    {
+      "name": "melville-moby_dick__1",
+      "encoding": "utf-8",
+      "start": 414364,
+      "end": 418487,
+      "member_sha256": "dc2466ee3c2e6e2ea1f86233d142e4b5578fdc1d6f0ca657bee7572202a980c7",
+      "sha256": "a7cf2735731781887a229e153aabb69ca087c6a0e7f6cef300539c3b2570145e"
+    },
+    {
+      "name": "melville-moby_dick__2",
+      "encoding": "utf-8",
+      "start": 828683,
+      "end": 832807,
+      "member_sha256": "dc2466ee3c2e6e2ea1f86233d142e4b5578fdc1d6f0ca657bee7572202a980c7",
+      "sha256": "6919b7008793fa47414fc55af5d86ef987533700ca33d69f9c3163dc77eaf76c"
+    }
+  ]
+}

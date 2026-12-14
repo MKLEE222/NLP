@@ -1,0 +1,2 @@
+models/cl100k_base.json tier=3 n_ids=100256 n_added=0 max_text=536870912 paths=3
+models/o200k_base.json tier=3 n_ids=199998 n_added=0 max_text=536870912 paths=3

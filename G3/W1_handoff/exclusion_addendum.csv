@@ -1,0 +1,3 @@
+panel,id,sha256,scope,authority
+toks_smoke,gutenberg_1342,81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500,Jane Austen Pride and Prejudice all editions and translations,ce7f6d191b84fbce81d03b5716f5bc28de9caa65
+toks_smoke,synthetic,,exclude all smoke-generated materials archive d33fbf75eec1bbfed0b6168e47f1e518582adb5445341231f2d3b957e3d34f22,ce7f6d191b84fbce81d03b5716f5bc28de9caa65

@@ -1,0 +1,14 @@
+id,arm,role,entry,cache
+0,tiktoken,reference_and_A,CoreBPE.encode_ordinary,stock
+1,rust_gems,A,Tokenizer.encode,stock
+5,dense_a_eager,A,encode_frontend_eager_0,request
+6,q123_sentinel,A,unified_0_0,request
+13,density_a1,A,unified_1_or_2_0,request
+23,density_root3,A,unified_1_or_2_3,request
+28,official_matched,A,unified_1_or_2_9,request
+29,official_flat,A,encode_15,request
+34,pristine_matched,B_and_A,clean_matched_1_or_2_9,request
+35,pristine_tokenize,A,stock_split_then_pristine_tokenize,per_piece
+36,mask,internal_only,unified_1_or_2_100,request
+37,D,D0,unified_1_100_or_2_101,request
+62,toks,A_proposed_W2_review,toks_encode_54,scratch_init_every_request

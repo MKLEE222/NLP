@@ -1,0 +1,5 @@
+synthetic tie and order PASS
+missing rejected
+duplicated rejected
+timeout rejected
+wrong order rejected

@@ -1,0 +1,18 @@
+Paired log effects. Refs: ['pristine_matched', 'mask3']
+cl100k_base N1 28 RMS log SD [0.07894678 0.07899147]
+cl100k_base N2 12 RMS log SD [0.04587172 0.05270124]
+cl100k_base N3 12 RMS log SD [0.05663012 0.05804195]
+cl100k_base N4 12 RMS log SD [0.07745153 0.07310139]
+cl100k_base C1 5 RMS log SD [0.06896024 0.06610692]
+cl100k_base C2 missing
+o200k_base N1 28 RMS log SD [0.07042893 0.08356074]
+o200k_base N2 12 RMS log SD [0.05598961 0.06016828]
+o200k_base N3 12 RMS log SD [0.05813526 0.05893317]
+o200k_base N4 12 RMS log SD [0.07907245 0.06766922]
+o200k_base C1 5 RMS log SD [0.0442706  0.03614636]
+o200k_base C2 missing
+max homogeneous SD for 5% half-width 0.45991072716391923
+assumed cluster log SD 0.2 half-width factor 1.0214439183685455
+assumed cluster log SD 0.4 half-width factor 1.043347678372088
+assumed cluster log SD 0.5 half-width factor 1.0544750722817422
+assumed cluster log SD 0.6 half-width factor 1.0657211408171106

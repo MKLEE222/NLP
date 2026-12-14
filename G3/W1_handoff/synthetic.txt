@@ -1,0 +1,38 @@
+positive 5651d501e5cab24e39e20e327f42b9f92604784bd4ac8a05fa49196275d93741 179712
+N1 ['density_root3', 'pristine_matched'] [[1.09993889 1.09996371]
+ [1.09995256 1.09997954]]
+N2 ['density_root3', 'pristine_matched'] [[1.09995098 1.09996479]
+ [1.09995056 1.09993144]]
+N3 ['density_root3', 'pristine_matched'] [[1.09997597 1.09996308]
+ [1.09995612 1.09991131]]
+N4 ['density_root3', 'pristine_matched'] [[1.09992832 1.09993673]
+ [1.09993674 1.09991444]]
+C1 ['density_root3', 'pristine_matched'] [[1.09994923 1.09993965]
+ [1.09991967 1.09993466]]
+C2 ['density_root3', 'pristine_matched'] [[1.09994504 1.09995549]
+ [1.09996623 1.09998678]]
+{'SYN'} ['density_root3', 'pristine_matched'] ['cl100k_base', 'o200k_base'] GM [1.0999469  1.09994989] CI [[1.09993101 1.09993447]
+ [1.09996279 1.09996544]] by vocab [[1.09994784 1.09995232]
+ [1.09994597 1.09994745]] P95 [[0.90940446 0.90939828]
+ [0.9094121  0.9094193 ]]
+statistical criteria True
+time budgets only; RSS checked separately True
+tie db8bfbf10e905f2b52efb30d7fca2f166bd0723725b79f2e6e39d667f4721c43 179712
+N1 ['density_root3', 'pristine_matched'] [[52. 52.]
+ [52. 52.]]
+N2 ['density_root3', 'pristine_matched'] [[52. 52.]
+ [52. 52.]]
+N3 ['density_root3', 'pristine_matched'] [[52. 52.]
+ [52. 52.]]
+N4 ['density_root3', 'pristine_matched'] [[52. 52.]
+ [52. 52.]]
+C1 ['density_root3', 'pristine_matched'] [[0.01923077 0.01923077]
+ [0.01923077 0.01923077]]
+C2 ['density_root3', 'pristine_matched'] [[0.01923077 0.01923077]
+ [0.01923077 0.01923077]]
+{'SYN'} ['density_root3', 'pristine_matched'] ['cl100k_base', 'o200k_base'] GM [1. 1.] CI [[1. 1.]
+ [1. 1.]] by vocab [[1. 1.]
+ [1. 1.]] P95 [[52. 52.]
+ [52. 52.]]
+statistical criteria True
+time budgets only; RSS checked separately False

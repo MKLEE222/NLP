@@ -1,0 +1,38 @@
+name: One-shot public Linux CPU probe
+on:
+  push:
+    branches: [ci/x64-runner-probe-20261219]
+    paths: [.github/workflows/x64-runner-probe.yml]
+permissions: {}
+jobs:
+  probe:
+    if: github.event.head_commit.message == 'CI: run one public x64 CPU probe'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Inspect CPU and effective affinity
+        shell: bash
+        run: |
+          set -euo pipefail
+          lscpu
+          lscpu -C
+          python3 - <<'PY'
+          import os, pathlib, time
+          cpus = sorted(os.sched_getaffinity(0))
+          assert cpus
+          cpu = cpus[-1]
+          os.sched_setaffinity(0, {cpu})
+          assert os.sched_getaffinity(0) == {cpu}
+          print("initial_allowed_cpus =", cpus, "pinned_cpu =", cpu)
+          records = [dict(tuple(x.strip() for x in l.split(":", 1)) for l in block.splitlines() if ":" in l)
+                     for block in pathlib.Path("/proc/cpuinfo").read_text().split("\n\n")]
+          r = next(r for r in records if r.get("processor") == str(cpu))
+          for key in ("vendor_id", "model name", "cpu family", "model", "stepping"):
+              print(key, "=", r.get(key, "unknown"))
+          flags = set(r.get("flags", "").split())
+          print("selected ISA flags =", {k: k in flags for k in ("avx2", "bmi2", "fma", "sse4_2", "popcnt")})
+          w, c = time.monotonic_ns(), time.thread_time_ns()
+          sum(range(10000))
+          assert time.monotonic_ns() > w and time.thread_time_ns() > c
+          print("wall and thread CPU clocks advanced")
+          PY
